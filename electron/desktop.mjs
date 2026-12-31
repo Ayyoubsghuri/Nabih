@@ -119,6 +119,8 @@ function createWindow() {
       ? { trafficLightPosition: { x: 20, y: 25 } }
       : { titleBarOverlay: { ...BUTTONS, height: TITLEBAR_HEIGHT } }),
     webPreferences: {
+      // An answer is read aloud without a click just before it.
+      autoplayPolicy: "no-user-gesture-required",
       preload: path.join(here, "preload.cjs"),
       contextIsolation: true,
       sandbox: true,

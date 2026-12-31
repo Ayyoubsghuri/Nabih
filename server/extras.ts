@@ -67,12 +67,12 @@ const inArabic = (text: string) => (text.match(/[\u0600-\u06FF]/g) ?? []).length
 export const tongueOf = (text: string) => (inArabic(text) ? "ar" : /[éèêàçùœ]|\b(le|la|les|des|est|une|dans|pour)\b/i.test(text) ? "fr" : "en");
 const TONGUES: Record<string, string> = { ar: "Arabic", fr: "French", en: "English", es: "Spanish", de: "German", it: "Italian", pt: "Portuguese", nl: "Dutch" };
 /** The voice of Windows for this language, in a WAV. Gives its name. */
-export async function windowsVoice(text: string, lang: string, out: string, speed: number): Promise<string> {
+export async function windowsVoice(text: string, lang: string, out: string, speed: number, wait = 300000): Promise<string> {
   if (!WIN) throw new Error(`${TONGUES[lang] ?? "this language"} is read with the voices of Windows: it works in the Windows version only`);
   const txt = path.join(os.tmpdir(), `nabih_${process.pid}_${Date.now()}.txt`), tmp = `${txt}.wav`;
   fs.writeFileSync(txt, text, "utf-8");
   try {
-    const r = await powershell(TTS, { NABIH_TEXT: txt, NABIH_WAV: tmp, NABIH_LANG: lang, NABIH_RATE: String(speed) }, 300000);
+    const r = await powershell(TTS, { NABIH_TEXT: txt, NABIH_WAV: tmp, NABIH_LANG: lang, NABIH_RATE: String(speed) }, wait);
     if (/^NOVOICE/m.test(r.out)) throw new Error(`this Windows has no ${TONGUES[lang]} voice (it has: ${r.out.replace(/^NOVOICE /, "") || "none"}). Tell the user how to add it: Windows Settings > Time & language > Speech > Add voices. It is free.`);
     if (r.code || !fs.existsSync(tmp)) throw new Error(`Windows could not read the text: ${r.err || r.out}`);
     fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -149,24 +149,31 @@ export async function speak(a: Record<string, any>, say?: (s: string) => void, s
 export async function sayAloud(said: string, piece: (wav: Buffer) => void, say: (s: string) => void, signal: AbortSignal): Promise<void> {
   const text = plainSpeech(said).slice(0, 4000);
   if (!text) return;
-  const lang = tongueOf(text), dir = fs.mkdtempSync(path.join(os.tmpdir(), "nabih_say_")), out = path.join(dir, "all.wav");
-  try {
-    let why = "", given = 0;
-    const windows = async () => { await windowsVoice(text, lang, out, 1); piece(fs.readFileSync(out)); };
-    // The Arabic voice is 3.6 GB: in the middle of a conversation the voice of Windows answers when there is one.
-    if (lang === "ar" && WIN && !(await import("./darija.ts")).arabicVoice().here) try { return await windows(); } catch { /* no Arabic voice in this Windows */ }
+  const lang = tongueOf(text), { fetchQuickVoice, quickSay, quickVoiceHere } = await import("./quickVoice.ts"), { wavBytes } = await import("./audio.ts"), { numbersInArabic } = await import("./arabicNumbers.ts");
+  const windows = async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nabih_say_")), out = path.join(dir, "all.wav");
     try {
-      const { pocket } = await import("./audio.ts");
-      await pocket(text, lang, "", 1, out, say, { dir, count: 0, ready: (n) => { while (given < n) piece(fs.readFileSync(path.join(dir, `${++given}.wav`))); } }, signal);
-      if (!given && !signal.aborted) piece(fs.readFileSync(out));
-      return;
-    } catch (e: any) {
-      if (signal.aborted || given) return;
-      why = String(e?.message ?? e);
+      await windowsVoice(text, lang, out, 1, 20_000);
+      if (!signal.aborted) piece(fs.readFileSync(out));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
-    await windows().catch((e) => { throw new Error(why || String(e?.message ?? e)); });
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+  };
+  // While its own voice is on the way (once), the voice of Windows answers, when it has one for this language.
+  if (!quickVoiceHere()) {
+    const coming = fetchQuickVoice(say);
+    coming.catch(() => {});
+    if (WIN) try { return await windows(); } catch { /* none for this language: wait for its own */ }
+    await coming;
+  }
+  if (signal.aborted) return;
+  let given = 0;
+  try {
+    await quickSay(lang === "ar" ? numbersInArabic(text) : text, lang, (rate, pcm) => { given++; piece(wavBytes(rate, pcm)); }, signal);
+  } catch (e: any) {
+    if (signal.aborted) return;
+    if (given || !WIN) throw e;
+    await windows().catch((w) => { throw new Error(`${e?.message ?? e}; ${w?.message ?? w}`); });
   }
 }
 

@@ -787,6 +787,13 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
     res.on("close", () => stop.abort());
     res.setHeader("Content-Type", "application/x-ndjson");
     try {
+      // The conversation was opened: the voice is made ready while the user speaks.
+      if (req.body?.ready) {
+        const { fetchQuickVoice, openQuickVoice } = await import("./quickVoice.ts");
+        await fetchQuickVoice((status) => give({ status }));
+        await openQuickVoice();
+        return void res.end();
+      }
       const { sayAloud } = await import("./extras.ts");
       await sayAloud(String(req.body?.text ?? ""), (wav) => give({ wav: wav.toString("base64") }), (status) => give({ status }), stop.signal);
     } catch (e: any) {

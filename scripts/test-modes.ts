@@ -105,12 +105,28 @@ try {
   is("voice: short words, no plan and no check", /SPOKEN conversation/.test(JSON.stringify(got[0])) && !got.some((g) => g.format) && got[0].think === false && /ten o'clock/.test(r.text), [got.length, got[0]?.think, r.text]);
   const say = await fetch(`http://127.0.0.1:${port}/api/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "  " }) });
   is("voice: nothing to say is no error", say.ok && (await say.text()) === "");
+  is("voice: Darija is answered in standard Arabic", /Darija[^.]*standard Arabic/.test(JSON.stringify(got[0])));
+  const { readable, sentences } = await import("../server/quickVoice.ts");
+  is("voice: the first sentence is said alone, long ones are cut", sentences("نعم. فتحت الملف. ماذا تريد؟").length === 2 && sentences("kalima ".repeat(200)).every((x) => x.length <= 240) && sentences("… !").length === 0, sentences("نعم. فتحت الملف. ماذا تريد؟"));
+  is("voice: signs are made plain", readable("Oui — « ok » 😀") === 'Oui - " ok "', readable("Oui — « ok » 😀"));
+  if (process.env.NABIH_QUICK_VOICE_DIR) {
+    for (const text of ["المجموع هو 42 درهما. ماذا تريد الآن؟", "Le total est de 42. C'est dans le fichier.", "The total is 42."]) {
+      const lines = (await (await fetch(`http://127.0.0.1:${port}/api/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })).text()).trim().split("\n").map((l) => JSON.parse(l));
+      const size = lines.reduce((n, l) => n + (l.wav ? Buffer.from(l.wav, "base64").length : 0), 0) / 88200;
+      is(`voice: "${text.slice(0, 20)}" is heard`, size > 1 && size < 12 && !lines.some((l) => l.error), [size, lines.map((l) => Object.keys(l)[0] + (l.error ?? ""))]);
+    }
+  }
 
   // Where a sentence ends.
   const run = (levels: Array<[number, number]>, noise = 0.004) => { let at = 0; const e = new Ear(0); for (const [level, ms] of levels) for (const end = at + ms; at < end; at += 80) { const h = e.hear(level || noise, at); if (h === "done" || h === "empty") return [h, at]; } return ["", at]; };
   const one = run([[0, 2000], [0.3, 900], [0, 700], [0.25, 1200], [0, 3000]]);
   is("ear: a short pause does not cut the sentence, a long one ends it", one[0] === "done" && Number(one[1]) > 6000 && Number(one[1]) < 6400, one);
   is("ear: a click is not a word", run([[0, 1000], [0.5, 80], [0, 3000]])[0] === "", run([[0, 1000], [0.5, 80], [0, 3000]]));
+  for (const [what, noise, voice] of [["a fan", 0.05, 0.4], ["a loud room", 0.1, 0.5], ["a weak microphone", 0.0008, 0.02]] as const) {
+    const r = run([[0, 2000], [voice, 500], [0, 200], [voice, 500], [0, 200], [voice, 500], [0, 4000]], noise);
+    is(`ear: hears the sentence and its end with ${what}`, r[0] === "done" && Number(r[1]) > 5000 && Number(r[1]) < 5800, r);
+  }
+  is("ear: a fan alone is not a voice", run([[0, 25_000]], 0.05)[0] === "empty", run([[0, 25_000]], 0.05));
   is("ear: a noisy room is not a voice, and is started again", run([[0, 25_000]], 0.018)[0] === "empty", run([[0, 25_000]], 0.018));
 
   // Calls that no tool can take.

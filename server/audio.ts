@@ -436,7 +436,7 @@ export function voiceOf(language: string, voice: string): string {
   return /^(woman|female|femme|f[ée]minin\w*|girl|lady|f\d?|estelle|alba|anna|eve|mary|lola|jane|cosette|azelma|eponine|fantine|vera)$/i.test(voice) || /امرأة|مرأة|مرا|بنت|أنثى|سيدة|نساء/.test(voice) ? "woman" : "man";
 }
 /** 16 bits, one channel. */
-function wavBytes(rate: number, pcm: Buffer): Buffer {
+export function wavBytes(rate: number, pcm: Buffer): Buffer {
   const head = Buffer.alloc(44);
   head.write("RIFF", 0), head.writeUInt32LE(36 + pcm.length, 4), head.write("WAVEfmt ", 8), head.writeUInt32LE(16, 16), head.writeUInt16LE(1, 20), head.writeUInt16LE(1, 22);
   head.writeUInt32LE(rate, 24), head.writeUInt32LE(rate * 2, 28), head.writeUInt16LE(2, 32), head.writeUInt16LE(16, 34), head.write("data", 36), head.writeUInt32LE(pcm.length, 40);

@@ -1148,7 +1148,7 @@ export default function App() {
             )}
           >
             <div className={cn("flex min-h-0 flex-1 flex-col", !showRightPane && "mx-auto w-full max-w-3xl")}>
-            {talking && <VoiceTalk send={(a) => sendNow.current("", [a])} stop={() => abortRef.current?.abort()} question={(asked.find((q) => q.conv === activeId) ?? null) !== null} onClose={closeTalk} />}
+            {talking && <VoiceTalk send={(a) => sendNow.current("", [a])} stop={() => abortRef.current?.abort()} question={(asked.find((q) => q.conv === activeId) ?? null) !== null} doing={activeConversation?.messages.at(-1)?.reasoning?.find((r) => r.id === "thought_audio" && r.status === "thinking")?.text.trim().split("\n").slice(1).pop() ?? ""} onClose={closeTalk} />}
             {voice && <VoiceStage level={voiceLevel} onClose={() => voice.cancel()} onDone={() => voice.done()} startedAt={voice.startedAt} />}
             <div ref={chatBoxRef} className={cn("relay-scroll flex-1 overflow-y-auto px-5", activeConversation && "chat-stream-mask", (voice || talking) && "hidden")}>
               <div ref={chatContentRef} className="flex min-h-full flex-col justify-end pb-3 pt-5">
