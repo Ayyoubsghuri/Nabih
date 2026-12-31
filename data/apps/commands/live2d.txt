@@ -1,0 +1,45 @@
+add-expr <model_path> --name text --file text  # Add an expression to the model.
+add-motion <model_path> --group text --file text [--fade-in float] [--fade-out float]  # Add a motion to a group (creates group if needed).
+atlas <model_path> [--merge] [--split] [--max-size integer]  # Analyze and manage texture atlases.
+backup-clean <model_path> [--keep integer] [--dry-run]  # Clean old backups, keep only the N most recent.
+batch <directory> [--set-fade-in float] [--set-fade-out float] [--add-motion-group text] [--add-motion-file text] [--add-expr-name text] [--add-expr-file text] [--set-moc3 text] [--dry-run]  # Batch-edit multiple models in a directory.
+compare <model_a> <model_b>  # Compare two Live2D models.
+deps <model_path>  # Show dependency graph: which motions/expressions use which parameters.
+diff <model_a> <model_b>  # Detailed diff between two models (field, motion, expression, texture level).
+edit-model <model_path> [--moc3 text] [--physics text] [--pose text] [--userdata text]  # Edit model-level file references (moc3, physics, pose, userdata).
+edit-motion <model_path> --group text --index integer [--fade-in float] [--fade-out float] [--file text]  # Edit a motion's fade times or file path.
+edit-texture <model_path> --index integer --path text  # Replace a texture file path.
+export <model_path> [--format json|csv] [--out path]  # Export model summary as JSON or CSV.
+expr-info <expression_path>  # Detailed analysis of a .exp3.json file.
+expressions <model_path>  # List all expressions in a Live2D model.
+find-replace <model_path> --find text --replace text [--dry-run]  # Batch rename file references (textures, motions, expressions).
+flatten <model_path> --out-dir text [--dry-run]  # Flatten model directory structure (all files in one dir) for deployment.
+gen-expr <name> [--fade-in float] [--fade-out float] [--out path]  # Generate a skeleton .exp3.json file.
+gen-motion <name> [--duration float] [--fps float] [--loop] [--out path]  # Generate a skeleton .motion3.json file.
+init <name> [--dir path]  # Generate a Live2D model template/skeleton.
+inspect <model_path>  # Inspect a Live2D model (.model3.json).
+lint <model_path> [--level error|warning|info]  # Lint a model for best practices (naming, textures, structure).
+manifest <model_path> [--out path]  # Generate a manifest of all model files with checksums and sizes.
+migrate <model_path> [--target-version integer] [--dry-run]  # Migrate a model to a newer format version.
+moc3 <moc3_path>  # Show .moc3 binary file info.
+motion-info <motion_path>  # Detailed analysis of a .motion3.json file.
+motions <model_path> [--group text]  # List all motions in a Live2D model.
+orphan <model_path>  # Find files in the model directory that aren't referenced by the model.
+pack <model_path> [--out path] [--no-motions] [--no-expressions]  # Package a model and all dependencies into a zip.
+param-edit <expression_path> --param-id text --value float [--fade-in float] [--fade-out float]  # Edit a parameter value inside an expression file (.exp3.json).
+param-list <model_path>  # List all unique parameters used across motions and expressions.
+params <model_path>  # Show model parameter groups (from model3.json).
+physics <physics_path>  # Show physics simulation configuration.
+rename-group <model_path> --old text --new text  # Rename a motion group.
+restore-file <model_path> --file text [--backup text]  # Restore a specific file from backup.
+rm-expr <model_path> --name text [--yes]  # Remove an expression from the model.
+rm-motion <model_path> --group text --index integer [--yes]  # Remove a motion from a group.
+runtime-check <model_path> [--target cubism-viewer|web-sdk|yoyo|all]  # Check model compatibility with specific Live2D runtimes.
+scan <directory> [--validate]  # Scan a directory for all Live2D models.
+snapshot <model_path> [--out path] [--embed]  # Generate an HTML preview of the model.
+stats <directory>  # Project overview: model count, motions, expressions, textures, disk usage.
+textures <model_path>  # List all textures with dimensions and sizes.
+undo <model_path> [--list] [--backup text]  # Undo last edit by restoring from auto-backup.
+validate <model_path> [--verbose] [--strict] [--min-moc3-size integer]  # Validate a Live2D model — check all referenced files exist.
+watch <directory> [--interval float]  # Watch directory for changes and auto-validate Live2D models.
+yoyo-check <model_path> [--require-motion text (several times)]  # Check whether a Live2D export is ready for the Yoyo desktop pet.

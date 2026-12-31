@@ -1,0 +1,62 @@
+Before the command: [--url text] [--api-key text]
+completions <shell>  # Generate shell completion script (bash, zsh, fish).
+config set <key> <value>  # Set a config value (base_url, api_key).
+config show  # Show current configuration (API key is always masked).
+config test  # Test connection to your n8n instance.
+credential create <json_data>  # Create a credential from JSON.
+credential delete <credential_id> [--yes]  # Delete a credential.
+credential schema <credential_type>  # Get credential schema for a type.
+credential transfer <credential_id> <project_id>  # Transfer a credential to another project.
+execution delete <execution_id>  # Delete an execution.
+execution errors [--workflow-id text] [--limit integer] [--details]  # Show recent failed executions (shortcut for list --status error).
+execution get <execution_id> [--no-data]  # Get execution details.
+execution list [--status error|success|waiting|running|new] [--workflow-id text] [--limit integer] [--cursor text] [--include-data]  # List executions.
+execution retry <execution_id>  # Retry a failed execution.
+execution watch [--workflow-id text] [--interval integer] [--limit integer]  # Watch executions in real-time (poll mode). Press Ctrl+C to stop.
+expression <expr>  # Validate an n8n expression (e.g., '={{$json.name}}').
+health [--diagnostic]  # Check n8n instance health and connectivity.
+node info <package_name>  # Get detailed info about an n8n node package from npm.
+node search <query> [--limit integer]  # Search n8n community nodes on npm (26,000+ packages).
+status  # Show a quick overview of your n8n instance.
+tag create <name>  # Create a tag.
+tag delete <tag_id>  # Delete a tag.
+tag get <tag_id>  # Get tag details.
+tag list [--limit integer]  # List all tags.
+tag update <tag_id> <name>  # Update a tag name.
+template deploy <template_id> [--name text]  # Deploy a template from n8n.io directly to your n8n instance.
+template get <template_id>  # Get template details from n8n.io.
+template search <query> [--limit integer]  # Search templates on n8n.io by keyword.
+variable create <key> <value>  # Create a variable.
+variable delete <variable_id>  # Delete a variable.
+variable list  # List all variables.
+variable update <variable_id> <key> <value>  # Update a variable.
+workflow activate <workflow_id>  # Activate a workflow.
+workflow autofix <source> [--apply] [--save text]  # Auto-fix common workflow issues. Preview by default, --apply to save.
+workflow backup-all [--dir text] [--active-only]  # Backup ALL workflows to a folder (one JSON per workflow).
+workflow bulk-activate [--tag text] [--search text]  # Activate multiple workflows by tag or name search.
+workflow bulk-deactivate [--tag text] [--search text]  # Deactivate multiple workflows by tag or name search.
+workflow create <json_data>  # Create a workflow from JSON (inline or @file.json). Workflows are created inactive.
+workflow deactivate <workflow_id>  # Deactivate a workflow.
+workflow delete <workflow_id> [--yes]  # Delete a workflow.
+workflow diff <source> <target>  # Compare two workflows. Use workflow IDs or @file.json paths.
+workflow export <workflow_id> [--output text]  # Export a workflow to a JSON file.
+workflow get <workflow_id>  # Get workflow details.
+workflow import <file_path> [--name text]  # Import a workflow from a JSON file.
+workflow list [--active/--inactive] [--tags text] [--name text] [--limit integer] [--cursor text]  # List workflows.
+workflow patch <workflow_id> [--rename text] [--enable-node text] [--disable-node text] [--remove-node text] [--connect text] [--disconnect text]  # Apply incremental changes to a workflow without replacing it entirely.
+workflow patterns  # List available scaffold patterns.
+workflow restore-all <backup_dir> [--dry-run]  # Restore workflows from a backup folder.
+workflow scaffold <pattern> [--name text] [--deploy] [--output text]  # Generate a workflow from a proven pattern.
+workflow search <query> [--active/--inactive]  # Search workflows by name (case-insensitive).
+workflow set-tags <workflow_id> <tag_ids_json>  # Set workflow tags (JSON array of {id} objects).
+workflow tags <workflow_id>  # Get workflow tags.
+workflow test <workflow_id> [--data text]  # Test a workflow by triggering its webhook (workflow must be active with a webhook trigger).
+workflow transfer <workflow_id> <project_id>  # Transfer a workflow to another project.
+workflow update <workflow_id> <json_data>  # Update a workflow. Does not change active status — use activate/deactivate.
+workflow validate <source>  # Validate a workflow structure. Use workflow ID or @file.json.
+workflow versions diff <workflow_id> <version_a> <version_b>  # Compare two versions of a workflow.
+workflow versions list <workflow_id> [--limit integer]  # List stored versions for a workflow.
+workflow versions prune <workflow_id> [--keep integer]  # Delete old versions, keeping the N most recent.
+workflow versions rollback <workflow_id> [--version integer]  # Rollback a workflow to a previous version.
+workflow versions show <workflow_id> <version_number>  # Show a specific version's snapshot.
+workflow versions stats  # Show version storage statistics.

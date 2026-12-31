@@ -1,0 +1,14 @@
+Before the command: [--api-key text] [--model text]
+chat --prompt text [--model text] [--temperature float] [--max-tokens integer]  # Chat with the MiniMax API.
+config delete <key>  # Delete a configuration value.
+config get [key]  # Get a configuration value (or show all).
+config path  # Show the config file path.
+config set <key> <value>  # Set a configuration value.
+models [--tts]  # List available MiniMax models.
+session clear  # Clear session history.
+session history [--limit integer]  # Show command history.
+session status  # Show session status.
+stream --prompt text [--model text] [--temperature float] [--max-tokens integer]  # Stream chat completion from MiniMax.
+test [--model text]  # Test MiniMax API connectivity.
+tts --text text [--model text] [--voice text] [--output path] [--speed float range] [--vol float range] [--pitch integer range] [--sample-rate 8000|16000|22050|24000|32000|44100] [--bitrate 32000|64000|128000|256000] [--format mp3|pcm|flac] [--channel 1|2]  # Synthesize text to speech using MiniMax TTS.
+voices  # List available TTS voice IDs.

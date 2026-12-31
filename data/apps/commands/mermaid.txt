@@ -1,0 +1,13 @@
+Before the command: [--project text] [--dry-run]
+diagram set [--text text] [--file text]
+diagram show
+export render <output_path> [--format svg|png] [--overwrite]
+export share [--mode edit|view]
+project info
+project new [--sample text] [--theme text] [--output text]
+project open <path>
+project samples
+project save [path]
+session redo
+session status
+session undo

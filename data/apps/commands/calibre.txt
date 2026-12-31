@@ -1,0 +1,23 @@
+Before the command: [--library text]
+books add <files...> [--automerge ignore|overwrite|new_record]  # Add book files to the library.
+books export [book_ids] --to-dir text [--formats text] [--all]  # Export books to a directory.
+books export-chapters <book_id> --to-dir text [--chapters text]  # Export each chapter of a book as a separate PDF file.
+books list [--search text] [--sort text] [--limit integer] [--fields text]  # List books in the library.
+books remove <book_ids> [--permanent]  # Remove books from the library. BOOK_IDS is a comma-separated list.
+books search <query> [--limit integer]  # Search books using Calibre query language. Returns book IDs.
+books show <book_id>  # Show full metadata for a book.
+catalog <output_path> [--format epub|csv|opds] [--title text]  # Generate a catalog of the library at OUTPUT_PATH.
+custom add <label> <name> <datatype> [--multiple]  # Add a custom LABEL column with NAME and DATATYPE.
+custom list  # List all custom columns in the library.
+custom remove <label>  # Remove a custom column by LABEL.
+custom set <book_id> <label> <value>  # Set a custom field LABEL to VALUE for a book.
+formats add <book_id> <file_path>  # Add a format file to a book in the library.
+formats convert <book_id> <input_fmt> <output_fmt> [--output text] [--no-add] [--option text (several times)]  # Convert a book from INPUT_FMT to OUTPUT_FMT using ebook-convert.
+formats list <book_id>  # List available formats for a book.
+formats remove <book_id> <fmt>  # Remove a format from a book.
+library check  # Verify library integrity using calibredb check_library.
+library connect <path>  # Set the active Calibre library path.
+library info  # Show library statistics.
+meta embed <book_ids>  # Embed library metadata into the actual book files. BOOK_IDS is comma-separated.
+meta get <book_id> [field]  # Get metadata for a book. Optionally specify a single FIELD.
+meta set <book_id> <field> <value>  # Set a metadata FIELD on a book to VALUE.

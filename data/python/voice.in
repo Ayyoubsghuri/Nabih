@@ -1,0 +1,5 @@
+# The voices of Pocket TTS (Kyutai: code MIT, voices and model CC-BY 4.0), in their own Python. Compiled with:
+# uv pip compile --universal --python-version 3.12 --generate-hashes data/python/voice.in -o data/python/voice.txt
+pocket-tts==4.0.1
+# 1.0 took away what pocket-tts 4.0.1 calls.
+tokenizers<1

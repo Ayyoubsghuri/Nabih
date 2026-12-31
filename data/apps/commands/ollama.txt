@@ -1,0 +1,14 @@
+Before the command: [--host text]
+embed text --model text --input text (several times)  # Generate embeddings for text.
+generate chat --model text [--message text (several times)] [--file path] [--no-stream] [--temperature float] [--continue-chat]  # Send a chat completion request.
+generate text --model text --prompt text [--system text] [--no-stream] [--temperature float] [--top-p float] [--num-predict integer]  # Generate text from a prompt.
+model copy <source> <destination>  # Copy a model to a new name.
+model list  # List locally available models.
+model ps  # List models currently loaded in memory.
+model pull <name> [--no-stream]  # Download a model from the Ollama library.
+model rm <name>  # Delete a model from local storage.
+model show <name>  # Show model details (parameters, template, license).
+server status  # Check if Ollama server is running.
+server version  # Show Ollama server version.
+session history  # Show chat history for current session.
+session status  # Show current session state.

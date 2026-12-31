@@ -1,0 +1,16 @@
+Before the command: [--url text]
+activity list [--limit integer]  # List recent activity.
+agent list  # List all pipeline agents.
+issue create --title text [--description text] [--priority text]  # Create a new issue.
+issue delete <issue_id>  # Delete an issue.
+issue list [--status text] [--priority text] [--search text] [--limit integer]  # List issues from the board.
+issue move <issue_id> --column text  # Move an issue to a different column.
+issue status <issue_id> --set text  # Update issue status.
+pipeline resume --issue text  # Resume a paused pipeline.
+pipeline start --issue text [--mode auto|manual]  # Start the pipeline for an issue.
+pipeline status --issue text  # Get pipeline status for an issue.
+pipeline stop --issue text  # Stop a running pipeline.
+scheduler add --name text --cron text [--repo text]  # Add a new schedule configuration.
+scheduler list  # List all schedule configurations.
+scheduler sync <schedule_id>  # Trigger a manual sync for a schedule.
+server health  # Check backend health.

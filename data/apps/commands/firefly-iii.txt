@@ -1,0 +1,104 @@
+Before the command: [--base-url text] [--pat text] [--preset default|full|basic|budget|reporting|admin|automation]
+accounts create --name text --type asset|expense|revenue|liability [--currency-code text] [--opening-balance text] [--account-role text] [--iban text] [--bic text] [--account-number text] [--notes text]  # Create a new account
+accounts delete --id integer [--yes]  # Delete an account
+accounts get --id integer  # Get account details
+accounts list [--type asset|expense|revenue|liability|all] [--limit integer] [--page integer]  # List all accounts
+accounts update --id integer [--name text] [--opening-balance text] [--notes text]  # Update an existing account
+autocomplete accounts [--query text] [--limit integer] [--date text] [--types text]  # Autocomplete accounts
+autocomplete bills [--query text] [--limit integer]  # Autocomplete bills
+autocomplete budgets [--query text] [--limit integer]  # Autocomplete budgets
+autocomplete categories [--query text] [--limit integer]  # Autocomplete categories
+autocomplete currencies [--query text] [--limit integer]  # Autocomplete currencies
+autocomplete object-groups [--query text] [--limit integer]  # Autocomplete object groups
+autocomplete piggy-banks [--query text] [--limit integer]  # Autocomplete piggy banks
+autocomplete recurring [--query text] [--limit integer]  # Autocomplete recurring transactions
+autocomplete rule-groups [--query text] [--limit integer]  # Autocomplete rule groups
+autocomplete rules [--query text] [--limit integer]  # Autocomplete rules
+autocomplete tags [--query text] [--limit integer]  # Autocomplete tags
+autocomplete transaction-types [--query text] [--limit integer]  # Autocomplete transaction types
+autocomplete transactions [--query text] [--limit integer]  # Autocomplete transactions
+bills create --name text --amount-min text --amount-max text [--currency-code text] [--frequency weekly|monthly|quarterly|half-yearly|yearly] [--start-date text] [--end-date text] [--pay-date text] [--payment-date text] [--notes text]  # Create a new bill
+bills delete --id integer [--yes]  # Delete a bill
+bills get --id integer  # Get bill details
+bills list [--limit integer] [--page integer]  # List all bills
+bills update --id integer [--name text] [--amount-min text] [--amount-max text] [--currency-code text] [--frequency weekly|monthly|quarterly|half-yearly|yearly] [--start-date text] [--end-date text] [--pay-date text] [--payment-date text] [--notes text] [--active boolean]  # Update an existing bill
+budgets create --name text [--notes text]  # Create a new budget
+budgets delete --id integer [--yes]  # Delete a budget
+budgets get --id integer  # Get budget details
+budgets limit-create --budget-id integer --amount text --start text --end text [--currency-code text]  # Create a budget limit
+budgets limit-delete --id integer [--yes]  # Delete a budget limit
+budgets limit-update --id integer [--amount text]  # Update a budget limit
+budgets limits --budget-id integer [--start text] [--end text]  # List budget limits for a budget
+budgets list [--limit integer] [--page integer]  # List all budgets
+budgets update --id integer [--name text] [--notes text]  # Update an existing budget
+categories create --name text [--notes text]  # Create a new category
+categories delete --id integer [--yes]  # Delete a category
+categories get --id integer  # Get category details
+categories list [--limit integer] [--page integer]  # List all categories
+categories update --id integer [--name text] [--notes text]  # Update an existing category
+currencies create --code text --name text --symbol text [--decimal-places integer] [--enabled boolean]  # Create a new currency
+currencies delete --id integer [--yes]  # Delete a currency
+currencies exchange-rates [--from text] [--to text]  # Get currency exchange rates
+currencies get --id integer  # Get currency details
+currencies list [--limit integer] [--page integer]  # List all currencies
+currencies update --id integer [--name text] [--symbol text] [--decimal-places integer] [--enabled boolean]  # Update an existing currency
+export accounts [--type csv]  # Export accounts
+export budgets [--type csv]  # Export budgets
+export categories [--type csv]  # Export categories
+export transactions --start text --end text [--accounts text] [--type csv]  # Export transactions
+info about  # Get Firefly III system information
+info status  # Check Firefly III connection status
+insights expense --start text --end text [--group-by expense|asset|bill|budget|category|tag] [--accounts text]  # View expense insights
+insights income --start text --end text [--group-by revenue|asset|category] [--accounts text]  # View income insights
+insights overview --start text --end text  # View account overview chart data
+insights transfer --start text --end text [--accounts text]  # View transfer insights
+piggy-banks add-money --id integer --amount text [--date text] [--note text]  # Add money to piggy bank
+piggy-banks create --name text --account-id integer [--target-amount text] [--start-date text] [--notes text]  # Create a new piggy bank
+piggy-banks delete --id integer [--yes]  # Delete a piggy bank
+piggy-banks events --id integer  # List piggy bank events
+piggy-banks get --id integer  # Get piggy bank details
+piggy-banks list [--limit integer] [--page integer]  # List all piggy banks
+piggy-banks update --id integer [--name text] [--target-amount text] [--start-date text] [--end-date text] [--notes text] [--active boolean]  # Update an existing piggy bank
+recurrences create --title text --type withdrawal|deposit|transfer --amount text [--currency-code text] --source-account text [--destination-account text] --frequency daily|weekly|monthly|quarterly|half-yearly|yearly [--start-date text] [--end-date text] [--description text] [--notes text] [--tags text]  # Create a new recurring transaction
+recurrences delete --id integer [--yes]  # Delete a recurring transaction
+recurrences get --id integer  # Get recurring transaction details
+recurrences list [--limit integer] [--page integer]  # List all recurring transactions
+recurrences update --id integer [--title text] [--type withdrawal|deposit|transfer] [--amount text] [--currency-code text] [--source-account text] [--destination-account text] [--frequency daily|weekly|monthly|quarterly|half-yearly|yearly] [--start-date text] [--end-date text] [--description text] [--notes text] [--tags text]  # Update an existing recurring transaction
+rule-groups create --title text [--description text] [--priority integer]  # Create a new rule group
+rule-groups delete --id integer [--yes]  # Delete a rule group
+rule-groups execute --id integer  # Execute all rules in a rule group
+rule-groups get --id integer  # Get rule group details
+rule-groups list [--limit integer] [--page integer]  # List all rule groups
+rule-groups update --id integer [--title text] [--description text] [--priority integer] [--active boolean]  # Update an existing rule group
+rules create --title text --trigger text --value text --action set_category|add_tag|remove_tag|set_description|set_source_account|set_destination_account [--action-value text] [--rule-group-id integer] [--priority integer] [--notes text]  # Create a new rule
+rules delete --id integer [--yes]  # Delete a rule
+rules execute --id integer  # Execute a rule against existing transactions
+rules get --id integer  # Get rule details
+rules list [--limit integer] [--page integer]  # List all rules
+rules test --id integer [--data text]  # Test a rule against sample data
+rules update --id integer [--title text] [--trigger text] [--value text] [--action set_category|add_tag|remove_tag|set_description|set_source_account|set_destination_account] [--action-value text] [--rule-group-id integer] [--priority integer] [--notes text] [--active boolean]  # Update an existing rule
+search transactions --query text [--limit integer] [--page integer]  # Search transactions
+summary account-summary --start text --end text [--accounts text]  # Get account summary
+summary available-budget --start text --end text  # Get available budget summary
+summary bill-summary --start text --end text  # Get bill summary
+summary budget-summary --start text --end text  # Get budget summary
+summary category-summary --start text --end text  # Get category summary
+summary default-set --start text --end text  # Get default summary set
+summary tag-summary --start text --end text  # Get tag summary
+summary transfer-summary --start text --end text  # Get transfer summary
+tags create --tag text [--description text] [--date text]  # Create a new tag
+tags delete --id text [--yes]  # Delete a tag
+tags get --id text  # Get tag details
+tags list [--limit integer] [--page integer]  # List all tags
+tags update --id text [--tag text] [--description text] [--date text]  # Update an existing tag
+transactions create --description text --amount text --source-account text [--destination-account text] [--type withdrawal|deposit|transfer] [--date text] [--category text] [--tags text] [--budget text] [--notes text]  # Create a new transaction
+transactions delete --id integer [--yes]  # Delete a transaction
+transactions get --id integer  # Get transaction details
+transactions list [--limit integer] [--page integer] [--start text] [--end text] [--type withdrawal|deposit|transfer] [--source-account text] [--destination-account text]  # List transactions
+transactions update --id integer [--description text] [--amount text] [--category text] [--tags text] [--notes text]  # Update an existing transaction
+webhooks create --title text --trigger create|update|delete --url text [--secret text] [--active boolean] [--events ANY|TRANSACTION_STORE|TRANSACTION_UPDATE|TRANSACTION_DESTROY|JOURNAL_CREATE|JOURNAL_UPDATE|JOURNAL_DESTROY (several times)]  # Create a new webhook
+webhooks delete --id integer [--yes]  # Delete a webhook
+webhooks get --id integer  # Get webhook details
+webhooks list [--limit integer] [--page integer]  # List all webhooks
+webhooks trigger --id integer  # Trigger a webhook manually
+webhooks update --id integer [--title text] [--trigger create|update|delete] [--url text] [--secret text] [--active boolean] [--events ANY|TRANSACTION_STORE|TRANSACTION_UPDATE|TRANSACTION_DESTROY|JOURNAL_CREATE|JOURNAL_UPDATE|JOURNAL_DESTROY (several times)]  # Update an existing webhook

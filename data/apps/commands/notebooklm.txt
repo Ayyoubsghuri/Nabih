@@ -1,0 +1,15 @@
+Before the command: [--notebook text]
+artifact generate-report [--notebook text]  # Generate a report artifact.
+artifact list [--notebook text]  # List notebook artifacts.
+auth check  # Run a lightweight authentication check.
+auth login  # Open the browser login flow.
+auth status  # Check authentication status.
+chat ask <prompt> [--notebook text]  # Ask a question against a notebook.
+chat history [--notebook text]  # Show chat history.
+download report <output_path> [--notebook text]  # Download the latest report artifact.
+notebook create <name>  # Create a notebook.
+notebook list  # List notebooks.
+notebook summary  # Summarize the active notebook.
+share status [--notebook text]  # Inspect notebook sharing state.
+source add-url <url> [--notebook text]  # Add a URL source.
+source list [--notebook text]  # List sources for a notebook.

@@ -1,0 +1,60 @@
+Before the command: [--session text] [--project text] [--dry-run]
+composite blend-modes  # List all available blend modes.
+composite get-blend <track_index>  # Get the current blend mode for a track.
+composite pip <track_index> <clip_index> [--x text] [--y text] [--width text] [--height text] [--opacity float]  # Set picture-in-picture position for a clip.
+composite set-blend <track_index> <blend_mode>  # Set the blend mode for a track.
+composite set-opacity <track_index> <opacity>  # Set the opacity of a track (0.0-1.0).
+export preset-info <preset_name>  # Show details of an export preset.
+export presets  # List available export presets.
+export render <output_path> [--preset text] [--width integer] [--height integer] [--overwrite]  # Render the project to a video file.
+filter add <filter_name> [--track integer] [--clip integer] [--param text (several times)]  # Add a filter to a clip, track, or globally.
+filter duck [--track integer] [--clip integer] --window text (several times) [--normal float] [--duck float] [--attack text] [--release text]  # Apply a simple ducking envelope over one or more windows.
+filter info <filter_name>  # Show detailed info about a filter and its parameters.
+filter list [--track integer] [--clip integer]  # List active filters on a target.
+filter list-available [--category video|audio]  # List all available filters.
+filter remove <filter_index> [--track integer] [--clip integer]  # Remove a filter by index.
+filter set <filter_index> <param_name> <param_value> [--track integer] [--clip integer]  # Set a parameter on a filter.
+filter volume-envelope [--track integer] [--clip integer] --point text (several times)  # Create or replace a keyframed volume envelope on a track or clip.
+media check  # Check all media files for existence.
+media import <resource> [--caption text]  # Import a media file into the project bin.
+media list  # List all media clips in the current project.
+media probe <filepath>  # Analyze a media file's properties.
+media thumbnail <filepath> --output text [--time text] [--width integer] [--height integer]  # Generate a thumbnail from a video file.
+preview capture [--recipe text] [--force] [--root-dir text]  # Capture a preview bundle for the active project.
+preview latest [--recipe text] [--root-dir text]  # Show the latest preview bundle manifest.
+preview live push [--recipe text] [--force] [--root-dir text] [--poll-ms integer]  # Publish a fresh bundle into the live preview session.
+preview live start [--recipe text] [--force] [--root-dir text] [--poll-ms integer] [--mode poll|manual] [--source-poll-ms integer] [--open]  # Start a live preview session and publish the latest bundle.
+preview live status [--recipe text] [--root-dir text]  # Show live preview session metadata.
+preview live stop [--recipe text] [--root-dir text]  # Stop the live preview session without deleting artifacts.
+preview recipes  # List available preview recipes.
+project info  # Show detailed project information.
+project new [--profile text] [--output text]  # Create a new blank project.
+project open <path>  # Open an existing .mlt project file.
+project profiles  # List available video profiles.
+project save [path]  # Save the current project. Optionally specify a new path.
+project xml  # Print the raw MLT XML of the current project.
+session list  # List all saved sessions.
+session redo  # Redo the last undone operation.
+session save  # Save session state to disk.
+session status  # Show current session status.
+session undo  # Undo the last operation.
+timeline add-blank <track_index> --length text  # Add a blank gap to a track.
+timeline add-clip <clip_id> --track integer [--in text] [--out text] [--position integer] [--at text] [--caption text]  # Add an imported clip to a track by clip_id.
+timeline add-track [--type video|audio] [--name text]  # Add a new track to the timeline.
+timeline clips <track_index>  # List all clips on a track.
+timeline hide <track_index> [--unhide]  # Hide or unhide a video track.
+timeline move-clip <from_track> <clip_index> --to-track integer [--to-position integer]  # Move a clip between tracks or positions.
+timeline mute <track_index> [--unmute]  # Mute or unmute a track.
+timeline remove-clip <track_index> <clip_index> [--no-ripple]  # Remove a clip from a track.
+timeline remove-track <track_index>  # Remove a track by index.
+timeline set-name <track_index> <name>  # Set a track's display name.
+timeline show  # Show the timeline overview.
+timeline split <track_index> <clip_index> --at text  # Split a clip into two at the given timecode.
+timeline tracks  # List all tracks.
+timeline trim <track_index> <clip_index> [--in text] [--out text]  # Trim a clip's in/out points.
+transition add <transition_name> --track integer --clip integer [--duration integer] [--param text (several times)]  # Add a transition between two adjacent clips on a track.
+transition info <transition_name>  # Show detailed info about a transition type.
+transition list  # List all transitions on the timeline.
+transition list-available [--category video|audio]  # List all available transition types.
+transition remove <transition_index>  # Remove a transition by index.
+transition set <transition_index> <param_name> <param_value>  # Set a parameter on a transition.

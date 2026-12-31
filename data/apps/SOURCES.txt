@@ -1,0 +1,22 @@
+What is in this folder and where it comes from
+================================================
+
+cli_anything/, guides/ and the programs of catalog.json
+  CLI-Anything, HKUDS and its contributors, https://github.com/HKUDS/CLI-Anything
+  Commit 34f519533bc175d2fe287ab8316b0dd99bb9cc43
+  Apache License 2.0 (LICENSE-Apache-2.0.txt)
+  Changed by Nabih: the tests, readme files and setup files are not here; the packages that do not work on Windows, or need
+  large libraries of their own, are not here; the installation part of each guide is taken out. The code is as it was published.
+  Its hub ("cli-hub") is not used: Nabih sends no statistics.
+
+The online services of catalog.json
+  Awesome Agent-Native Services, https://github.com/haoruilee/awesome-agent-native-services
+  Commit 6993c818f2ca739640904d181adb16f7763ca898
+  CC0 1.0 (public domain)
+
+The MCP servers of catalog.json
+  goose, Agentic AI Foundation, https://github.com/aaif-goose/goose (documentation/static/servers.json)
+  Commit 2c15ebd09365436b0e81a1d482f0e9bfef1708f8
+  Apache License 2.0 (LICENSE-Apache-2.0.txt)
+
+commands/ is written by scripts/app-commands.py from the programs themselves. run.py and pc.ps1: see the head of each file.

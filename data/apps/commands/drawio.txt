@@ -1,0 +1,33 @@
+Before the command: [--session text] [--project text] [--dry-run]
+connect add <source_id> <target_id> [--style straight|orthogonal|curved|entity-relation] [--label text] [--page integer] [--id text]  # Add a connector between two shapes.
+connect label <edge_id> <label> [--page integer]  # Update a connector's label.
+connect list [--page integer]  # List all connectors on a page.
+connect remove <edge_id> [--page integer]  # Remove a connector by ID.
+connect style <edge_id> <key> <value> [--page integer]  # Set a style property on a connector.
+connect styles  # List available edge styles.
+export formats  # List available export formats.
+export render <output_path> [--format png|pdf|svg|vsdx|xml] [--page integer] [--scale float] [--width integer] [--height integer] [--transparent] [--crop] [--overwrite]  # Export the diagram to a file.
+page add [--name text] [--width integer] [--height integer]  # Add a new page.
+page list  # List all pages.
+page remove <page_index>  # Remove a page by index.
+page rename <page_index> <name>  # Rename a page.
+project info  # Show detailed project information.
+project new [--preset 16:9|4:3|a3|a4|custom|letter|square] [--width integer] [--height integer] [--output text]  # Create a new blank diagram.
+project open <path>  # Open an existing .drawio project file.
+project presets  # List available page size presets.
+project save [path]  # Save the current project.
+project xml  # Print the raw XML of the current project.
+session list  # List all saved sessions.
+session redo  # Redo the last undone operation.
+session save-state  # Save session state to disk.
+session status  # Show current session status.
+session undo  # Undo the last operation.
+shape add [shape_type] [--label text] [--x float] [--y float] [--width float] [--height float] [--page integer] [--id text]  # Add a shape to the diagram.
+shape info <cell_id> [--page integer]  # Show detailed info about a shape.
+shape label <cell_id> <label> [--page integer]  # Update a shape's label text.
+shape list [--page integer]  # List all shapes on a page.
+shape move <cell_id> --x float --y float [--page integer]  # Move a shape to new coordinates.
+shape remove <cell_id> [--page integer]  # Remove a shape by ID.
+shape resize <cell_id> --width float --height float [--page integer]  # Resize a shape.
+shape style <cell_id> <key> <value> [--page integer]  # Set a style property on a shape.
+shape types  # List all available shape types.

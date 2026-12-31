@@ -1,0 +1,79 @@
+Before the command: [--project text]
+asset compile <asset_path>  # Compile an asset using s&box resource compiler.
+asset find-refs <asset_path>  # Find every scene/prefab in the project that references the given asset.
+asset find-unused [--type text (several times)]  # Find project assets that aren't referenced by any scene or prefab.
+asset info <asset_path>  # Show asset details.
+asset list [--type text]  # List project assets.
+asset move <old_path> <new_path> [--dry-run]  # Move an asset to a new path (different directory) and update every reference.
+asset rename <old_path> <new_name> [--dry-run]  # Rename an asset (in same directory) and update every reference in scenes/prefabs.
+codegen class --name text [--base-class text] [--static] [--properties text] [--methods text] [--output text]  # Generate a plain C# class.
+codegen component --name text [--output text] [--properties text] [--methods text] [--networked] [--interfaces text] [--rpc-methods text]  # Generate a C# component class.
+codegen editor-menu --name text [--menu-path text] [--output text]  # Generate an editor menu class.
+codegen gameresource --name text [--display-name text] [--extension text] [--output text] [--properties text]  # Generate a GameResource class.
+codegen panel-component --name text [--namespace text] [--properties text] [--root-class text] [--z-index integer] [--opacity float] [--output text] [--scene text]  # Scaffold a PanelComponent + sibling ScreenPanel on the same GameObject.
+codegen razor --name text [--inherits text] [--properties text] [--root-class text] [--output text]  # Generate a Razor UI component.
+collision add-layer --name text [--default Collide|Trigger|Ignore]  # Add a collision layer.
+collision add-rule --layer-a text --layer-b text [--result Collide|Trigger|Ignore]  # Add a collision pair rule.
+collision list  # List collision layers and rules.
+collision remove-layer --name text  # Remove a custom collision layer.
+collision remove-rule --layer-a text --layer-b text  # Remove a collision pair rule.
+input add --name text [--group text] [--keyboard text] [--gamepad text] [--title text]  # Add an input action.
+input list [config_path]  # List input actions.
+input remove --name text  # Remove an input action.
+input set --name text [--keyboard text] [--gamepad text] [--group text]  # Modify an input action.
+launch  # Open project in the s&box editor.
+localization bulk-set <file_path> --keys text  # Set multiple translation keys at once.
+localization get <file_path> --key text  # Get a translation value by key.
+localization list <file_path>  # List translation keys.
+localization new [--lang text] [--output text]  # Create a new translation file.
+localization remove <file_path> --key text  # Remove a translation key.
+localization set <file_path> --key text --value text  # Set a translation key-value pair.
+material info <material_path>  # Show material properties.
+material list  # List materials in the project.
+material new --name text [--shader text] [--color-texture text] [--normal-texture text] [--roughness-texture text] [--metalness float] [--tint text] [--output text]  # Create a new material.
+material set <material_path> [--shader text] [--color-texture text] [--normal-texture text] [--metalness float] [--tint text]  # Update properties of an existing material.
+prefab add-component <prefab_path> <component_type> [--properties text]  # Add a component to a prefab's root object.
+prefab diff <prefab_a> <prefab_b>  # Structural diff between two prefabs (root + children by Name).
+prefab from-scene <scene_path> <object_guid> [--output text]  # Extract a GameObject from a scene as a prefab.
+prefab info <prefab_path>  # Show prefab info.
+prefab list  # List prefabs in the project.
+prefab modify-component <prefab_path> [--component-guid text] [--component-type text] [--object-guid text] --properties text  # Modify properties of a component within a prefab.
+prefab new --name text [--output text] [--components text]  # Create a new prefab.
+prefab refs <prefab_path>  # Extract every asset reference from a prefab, grouped by category.
+prefab remove-component <prefab_path> [--component-guid text] [--component-type text]  # Remove a component from a prefab's root object.
+project add-package <package_ref>  # Add a package reference to the project.
+project config [--title text] [--max-players integer] [--tick-rate integer] [--network-type text] [--startup-scene text]  # Update project settings.
+project info  # Show project info.
+project new --name text [--type game|addon|library] [--output-dir text] [--max-players integer] [--tick-rate integer]  # Create a new s&box project.
+project remove-package <package_ref>  # Remove a package reference from the project.
+project validate [--no-refs] [--no-guids] [--no-inputs]  # Validate project: broken asset refs, duplicate GUIDs, malformed inputs.
+scene add-component <scene_path> <object_guid> <component_type> [--properties text]  # Add a component to a GameObject.
+scene add-object <scene_path> <name> [--position text] [--rotation text] [--scale text] [--tags text] [--components text] [--parent text]  # Add a GameObject to a scene.
+scene bulk-modify <scene_path> [--has-component text] [--has-tag text] [--name-match text] [--name-regex text] [--in-bounds text] [--filter-enabled/--filter-disabled] [--position text] [--rotation text] [--scale text] [--tags text] [--enable/--disable]  # Apply the same modification to every object matching the filters.
+scene clone-object <scene_path> [--guid text] [--name-match text] [--new-name text] [--position text]  # Clone (duplicate) a GameObject with new GUIDs.
+scene diff <scene_a> <scene_b>  # Structural diff between two scenes (objects added/removed/modified by Name).
+scene get-object <scene_path> [--guid text] [--name text]  # Get full details of a single GameObject.
+scene info <scene_path>  # Show scene info.
+scene instantiate-prefab <scene_path> <prefab_path> [--name text] [--position text] [--rotation text] [--scale text] [--parent-guid text]  # Insert a prefab reference into a scene as a new GameObject (PrefabSource).
+scene list <scene_path>  # List GameObjects in a scene.
+scene list-presets  # List available component preset names.
+scene modify-component <scene_path> <object_guid> [--component-guid text] [--component-type text] --properties text  # Modify properties of an existing component.
+scene modify-object <scene_path> [--guid text] [--name-match text] [--name text] [--position text] [--rotation text] [--scale text] [--tags text] [--enabled/--disabled]  # Modify an existing GameObject in a scene.
+scene new [--name text] [--output text] [--no-defaults]  # Create a new scene.
+scene query <scene_path> [--has-component text] [--has-tag text] [--name-match text] [--name-regex text] [--in-bounds text] [--enabled/--disabled]  # Find GameObjects matching one or more filters (AND-combined).
+scene refs <scene_path>  # Extract every asset reference from a scene, grouped by category.
+scene remove-component <scene_path> <object_guid> [--component-guid text] [--component-type text]  # Remove a component from a GameObject.
+scene remove-object <scene_path> [--name text] [--guid text]  # Remove a GameObject from a scene.
+scene set-navmesh <scene_path> [--enabled/--disabled] [--agent-height float] [--agent-radius float] [--agent-step-size float] [--agent-max-slope float]  # Configure NavMesh properties for a scene.
+scene set-property <scene_path> [--fixed-update-freq integer] [--network-freq integer] [--timescale float] [--network-interpolation/--no-network-interpolation] [--physics-sub-steps integer]  # Modify SceneProperties of a scene.
+server info  # Show server executable path and version.
+server start --game text [--map text]  # Launch a dedicated server.
+session redo  # Redo last undone operation.
+session status  # Show session state.
+session undo  # Undo last operation.
+sound info <sound_path>  # Show sound event details.
+sound list  # List sound events in the project.
+sound new --name text [--sounds text] [--volume text] [--pitch text] [--decibels integer] [--ui/--no-ui] [--output text]  # Create a new sound event.
+sound set <sound_path> [--sounds text] [--volume text] [--pitch text] [--decibels integer] [--is-ui/--no-is-ui] [--occlusion/--no-occlusion]  # Update properties of an existing sound event.
+test run [--strategies text] [--sizes text] [--seeds text] [--seed-count integer] [--timeout float]  # Run map generation tests across strategy/size/seed combos.
+test setup  # First-run setup: verify paths, create test scene.

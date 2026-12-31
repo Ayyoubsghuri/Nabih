@@ -1,0 +1,276 @@
+Before the command: [--project path] [--dry-run]
+assembly add-part <asm_index> <part_index> [--transform text]  # Add a part to an assembly.
+assembly add-sim-step <asm_index> <sim_index> --joint integer [--start float] [--end float]  # Add a motion step to a simulation (FreeCAD 1.1).
+assembly bom <asm_index>  # Generate bill of materials for an assembly.
+assembly collapse <asm_index>  # Collapse (reset) assembly transforms.
+assembly constrain <asm_index> <constraint_type> --components text [--param text (several times)]  # Add a constraint between assembly components.
+assembly create-simulation <asm_index> [--name text] [--duration float] [--fps integer]  # Create a joint motion simulation (FreeCAD 1.1).
+assembly dof <asm_index>  # Estimate degrees of freedom for an assembly.
+assembly explode <asm_index> [--factor float]  # Explode assembly for visualization.
+assembly get <index>  # Get assembly details.
+assembly insert-part <asm_index> [--type text] [--name text] [--param text (several times)] [--transform text]  # Insert a new inline part into an assembly (FreeCAD 1.1).
+assembly list  # List all assemblies.
+assembly new [--name text]  # Create a new assembly.
+assembly remove-part <asm_index> <component_index>  # Remove a component from an assembly.
+assembly solve <asm_index>  # Solve assembly constraints.
+body additive-box <body_index> [--length float] [--width float] [--height float] [--position text] [--rotation text]  # Add an additive box primitive.
+body additive-cone <body_index> [--radius1 float] [--radius2 float] [--height float] [--position text] [--rotation text]  # Add an additive cone primitive.
+body additive-cylinder <body_index> [--radius float] [--height float] [--position text] [--rotation text]  # Add an additive cylinder primitive.
+body additive-helix <body_index> <sketch_index> [--pitch float] [--height float] [--turns float]  # Add an additive helix feature.
+body additive-loft <body_index> <sketch_indices> [--solid/--no-solid] [--ruled]  # Add an additive loft feature (comma-separated sketch indices).
+body additive-pipe <body_index> <profile_sketch_index> <path_sketch_index>  # Add an additive pipe (sweep) feature.
+body additive-sphere <body_index> [--radius float] [--position text] [--rotation text]  # Add an additive sphere primitive.
+body additive-torus <body_index> [--radius1 float] [--radius2 float] [--position text] [--rotation text]  # Add an additive torus primitive.
+body additive-wedge <body_index> [--param text (several times)] [--position text] [--rotation text]  # Add an additive wedge primitive.
+body chamfer <body_index> [--size float] [--edges text]  # Add a chamfer feature to a body.
+body datum-line <body_index> [--point text] [--direction text] [--attachment-mode text] [--attachment-refs text]  # Add a datum line to a body.
+body datum-plane <body_index> [--offset float] [--reference XY|XZ|YZ] [--attachment-mode text] [--attachment-refs text]  # Add a datum plane to a body.
+body datum-point <body_index> [--position text] [--attachment-mode text] [--attachment-refs text]  # Add a datum point to a body.
+body draft-feature <body_index> <angle> [--faces text] [--pull-direction text]  # Add a draft (taper) feature.
+body fillet <body_index> [--radius float] [--edges text]  # Add a fillet feature to a body.
+body get <index>  # Get body details.
+body groove <body_index> <sketch_index> [--angle float] [--axis X|Y|Z] [--reversed]  # Add a groove (subtractive revolution) feature.
+body hole <body_index> <sketch_index> [--diameter float] [--depth float] [--threaded] [--thread-pitch float] [--thread-standard metric|BSW|BSF|BSP|NPT] [--tapered] [--taper-angle float]  # Add a hole feature to a body.
+body linear-pattern <body_index> [--direction text] [--length float] [--occurrences integer]  # Add a linear pattern feature.
+body list  # List all bodies.
+body local-coordinate-system <body_index> [--position text] [--x-axis text] [--y-axis text] [--z-axis text]  # Add a local coordinate system to a body (FreeCAD 1.1).
+body mirrored <body_index> [--plane XY|XZ|YZ]  # Add a mirrored feature.
+body multi-transform <body_index> <transforms_json>  # Add a multi-transform feature (JSON array of transformations).
+body new [--name text]  # Create a new PartDesign body.
+body pad <body_index> <sketch_index> [--length float] [--symmetric] [--reversed]  # Add a pad (extrusion) feature to a body.
+body pocket <body_index> <sketch_index> [--length float] [--symmetric] [--reversed]  # Add a pocket (cut extrusion) feature to a body.
+body polar-pattern <body_index> [--axis X|Y|Z] [--angle float] [--occurrences integer]  # Add a polar pattern feature.
+body revolution <body_index> <sketch_index> [--angle float] [--axis X|Y|Z] [--reversed]  # Add a revolution feature to a body.
+body shape-binder <body_index> <source_body_index> [--feature-ref text]  # Add a shape binder referencing geometry from another body.
+body subtractive-box <body_index> [--length float] [--width float] [--height float] [--position text] [--rotation text]  # Add a subtractive box primitive.
+body subtractive-cone <body_index> [--radius1 float] [--radius2 float] [--height float] [--position text] [--rotation text]  # Add a subtractive cone primitive.
+body subtractive-cylinder <body_index> [--radius float] [--height float] [--position text] [--rotation text]  # Add a subtractive cylinder primitive.
+body subtractive-helix <body_index> <sketch_index> [--pitch float] [--height float] [--turns float]  # Add a subtractive helix feature.
+body subtractive-loft <body_index> <sketch_indices> [--solid/--no-solid] [--ruled]  # Add a subtractive loft feature (comma-separated sketch indices).
+body subtractive-pipe <body_index> <profile_sketch_index> <path_sketch_index>  # Add a subtractive pipe (sweep cut) feature.
+body subtractive-sphere <body_index> [--radius float] [--position text] [--rotation text]  # Add a subtractive sphere primitive.
+body subtractive-torus <body_index> [--radius1 float] [--radius2 float] [--position text] [--rotation text]  # Add a subtractive torus primitive.
+body subtractive-wedge <body_index> [--param text (several times)] [--position text] [--rotation text]  # Add a subtractive wedge primitive.
+body thickness-feature <body_index> <thickness_val> [--faces text] [--join arc|tangent|intersection]  # Add a thickness (shell) feature.
+body toggle-freeze <body_index> <feature_index>  # Toggle frozen state of a feature (FreeCAD 1.1).
+cam add-drilling <job_index> [--holes text] [--depth float] [--peck-depth float]  # Add a drilling operation.
+cam add-facing <job_index> [--depth float] [--step-over float]  # Add a facing operation.
+cam add-pocket <job_index> [--faces text] [--depth float] [--step-down float] [--step-over float]  # Add a pocket operation.
+cam add-profile <job_index> [--faces text] [--depth float] [--step-down float] [--passes integer] [--finishing-pass]  # Add a profile (contour) operation.
+cam add-tapping <job_index> [--holes text] [--depth float] [--thread-pitch float] [--left-hand]  # Add a tapping operation G84/G74 (FreeCAD 1.1).
+cam export-gcode <job_index> <path>  # Export G-code to a file.
+cam export-tool-library <job_index> <path>  # Export CAM job tool library.
+cam generate-gcode <job_index>  # Generate G-code for a job.
+cam import-tool-library <job_index> <path>  # Import a FreeCAD 1.1 tool library file.
+cam new-job <part_index> [--name text]  # Create a new CAM job for a part.
+cam set-stock <job_index> [--stock-type box|cylinder|from_part] [--extra-x float] [--extra-y float] [--extra-z float]  # Define raw stock for a CAM job.
+cam set-tool <job_index> [--tool-number integer] [--diameter float] [--flutes integer] [--type endmill|ballnose|drill|chamfer|vbit|facemill] [--material text] [--coating text]  # Define a cutting tool.
+cam simulate <job_index>  # Simulate a CAM job.
+document info  # Show document information.
+document new [--name text] [--units text] [--profile text] [--output path]  # Create a new FreeCAD document.
+document open <path>  # Open an existing document.
+document profiles  # List available document profiles.
+document save [--output path]  # Save the current document.
+draft array-linear <index> [--x-count integer] [--y-count integer] [--x-interval float] [--y-interval float] [--name text]  # Create a linear array of a draft object.
+draft array-path <index> <path_index> [--count integer] [--name text]  # Create a path array of a draft object.
+draft array-polar <index> [--count integer] [--angle float] [--center text] [--name text]  # Create a polar array of a draft object.
+draft bezier <points_str> [--name text]  # Create a Bezier curve from semicolon-separated x,y,z control points.
+draft bspline <points_str> [--closed] [--name text]  # Create a B-spline from semicolon-separated x,y,z points.
+draft circle [--radius float] [--name text] [--position text]  # Create a 2D circle.
+draft clone <index> [--name text]  # Create a clone (linked copy) of a draft object.
+draft copy <index> [--name text]  # Copy a draft object.
+draft dimension --start text --end text [--dim-line text] [--name text]  # Create a linear dimension annotation.
+draft downgrade <index>  # Downgrade a draft object (e.g. face -> wires).
+draft ellipse [--major-radius float] [--minor-radius float] [--name text] [--position text]  # Create a 2D ellipse.
+draft extrude <index> [--vector text] [--name text]  # Extrude a 2D draft object into 3D.
+draft fillet-2d <index> [--radius float] [--edges text]  # Apply a 2D fillet to a draft object.
+draft get <index>  # Get draft object details.
+draft hatch <target_index> [--pattern text] [--scale float] [--name text]  # Apply a hatch pattern to a draft object.
+draft join <indices> [--name text]  # Join multiple draft wires (comma-separated indices).
+draft label <target_point> [--text text] [--name text]  # Create a label pointing to a target point (x,y,z).
+draft list  # List all draft objects.
+draft mirror <index> [--point text] [--name text]  # Create a mirrored copy of a draft object.
+draft move <index> <vector> [--copy]  # Move a draft object by a vector (x,y,z).
+draft offset <index> [--distance float] [--copy/--no-copy] [--name text]  # Offset a draft object.
+draft point [--point text] [--name text]  # Create a draft point.
+draft polygon [--sides integer] [--radius float] [--name text] [--position text]  # Create a regular polygon.
+draft rectangle [--length float] [--height float] [--name text] [--position text]  # Create a 2D rectangle.
+draft remove <index>  # Remove a draft object.
+draft rotate <index> <angle> [--axis text] [--center text] [--copy]  # Rotate a draft object by angle degrees.
+draft scale <index> <scale_factor> [--center text] [--copy]  # Scale a draft object.
+draft shapestring <text_content> <font_file> [--size float] [--name text] [--relative-font-path]  # Create a ShapeString.
+draft text <text_content> [--name text] [--position text]  # Create a text annotation.
+draft to-sketch <index> [--name text]  # Convert a draft object to a sketch.
+draft trim <index> <point>  # Trim a draft object at a point (x,y,z).
+draft upgrade <index>  # Upgrade a draft object (e.g. wires -> face).
+draft wire <points_str> [--closed] [--name text]  # Create a wire from semicolon-separated x,y,z points.
+export info  # Show export information for the current project.
+export presets  # List available export presets.
+export render <output_path> [--preset text] [--overwrite]  # Export/render the project to a file.
+fem add-beam-section <analysis_index> [--section-type rectangular|circular|box_beam|elliptical|pipe] [--references text] [--width float] [--height float] [--radius float]  # Add an ElementGeometry1D beam section (FreeCAD 1.1).
+fem add-displacement <ai> --references text [--displacement text]  # Add a displacement constraint.
+fem add-fixed <ai> --references text  # Add a fixed boundary constraint.
+fem add-force <ai> --references text --magnitude float [--direction text]  # Add a force constraint.
+fem add-heatflux <ai> --references text --flux float  # Add a heat flux constraint.
+fem add-pressure <ai> --references text --pressure float  # Add a pressure constraint.
+fem add-temperature <ai> --references text --temperature float  # Add a temperature constraint.
+fem add-tie <analysis_index> --master-refs text --slave-refs text  # Add a tie constraint between shell faces (FreeCAD 1.1).
+fem export-results <ai> <path> [--format vtk|csv|json]  # Export FEM results.
+fem mesh-generate <ai> [--max-size float] [--min-size float] [--element-type text] [--mesher gmsh|netgen] [--gmsh-verbosity integer] [--second-order-linear] [--local-refinement text]  # Configure mesh generation for an analysis.
+fem new-analysis [--name text]  # Create a new FEM analysis.
+fem purge-results <analysis_index>  # Delete all result objects from an analysis (FreeCAD 1.1).
+fem results <ai>  # Get FEM analysis results.
+fem set-material <ai> <material_index>  # Assign a material to an analysis.
+fem solve <ai> [--solver calculix|elmer|z88] [--output-format vtu|vtk|result] [--buckling-accuracy float]  # Solve a FEM analysis.
+fem suppress <analysis_index> <constraint_index>  # Toggle suppressed state on a constraint (FreeCAD 1.1).
+import 3mf <path> [--name text]  # Import a 3MF file.
+import auto <path> [--format text] [--name text]  # Auto-detect and import a file.
+import brep <path> [--name text]  # Import a BREP file.
+import dxf <path> [--name text]  # Import a DXF file.
+import gltf <path> [--name text]  # Import a glTF/GLB file.
+import iges <path> [--name text]  # Import an IGES file.
+import info <path>  # Preview file metadata without importing.
+import obj <path> [--name text]  # Import an OBJ file.
+import off <path> [--name text]  # Import an OFF file.
+import ply <path> [--name text]  # Import a PLY file.
+import step <path> [--name text]  # Import a STEP file.
+import stl <path> [--name text]  # Import an STL file.
+import svg <path> [--name text]  # Import an SVG file.
+material assign <material_index> <part_index>  # Assign a material to a part.
+material create [--name text] [--preset text] [--color text] [--metallic float] [--roughness float]  # Create a new material.
+material export-material <index> <path>  # Export a material to a JSON file.
+material get <index>  # Get material details.
+material import-material <path>  # Import a material from a JSON file.
+material list  # List all materials.
+material presets  # List available material presets.
+material set <index> <prop> <value>  # Set a material property.
+measure angle <index1> <index2>  # Measure angle between two parts.
+measure area <index>  # Measure surface area of a part.
+measure bounding-box <index>  # Compute bounding box of a part.
+measure center-of-mass <index>  # Estimate center of mass of a part.
+measure check-geometry <index> [--include-valid] [--skip text]  # Perform geometry validation on a part.
+measure diameter <index>  # Measure diameter of a cylindrical/spherical part.
+measure distance <index1> <index2>  # Measure distance between two parts.
+measure inertia <index>  # Estimate principal moments of inertia.
+measure length <index> [--edge-ref text]  # Measure length of a part edge.
+measure position <index>  # Get the position of a part.
+measure radius <index>  # Measure radius of a cylindrical/spherical part.
+measure volume <index>  # Measure volume of a part.
+mesh analyze <mesh_index>  # Analyze a mesh.
+mesh boolean <op> <base_index> <tool_index> [--name text]  # Perform boolean operation on two meshes.
+mesh check <mesh_index>  # Check a mesh for problems.
+mesh decimate <mesh_index> [--target-faces integer]  # Decimate (simplify) a mesh.
+mesh export <mesh_index> <path> [--format text]  # Export a mesh to file.
+mesh fill-holes <mesh_index> [--max-hole-size integer]  # Fill holes in a mesh.
+mesh flip-normals <mesh_index>  # Flip all face normals.
+mesh from-shape <part_index> [--name text] [--max-length float] [--deviation float]  # Tessellate a part into a mesh.
+mesh import <path> [--name text]  # Import a mesh file.
+mesh info <mesh_index>  # Show mesh information.
+mesh merge <indices> [--name text]  # Merge multiple meshes (comma-separated indices).
+mesh remesh <mesh_index> [--target-length float]  # Remesh with uniform edge lengths.
+mesh repair <mesh_index>  # Repair a mesh.
+mesh smooth <mesh_index> [--iterations integer] [--factor float]  # Smooth a mesh.
+mesh split <mesh_index>  # Split a mesh into disconnected components.
+mesh to-shape <mesh_index> [--name text]  # Convert a mesh to a solid shape.
+motion delete <motion_index>  # Delete a motion sequence.
+motion get <motion_index>  # Show motion sequence details.
+motion keyframe <motion_index> <target_kind> <target_index> <time_value> [--position text] [--rotation text]  # Add or replace a motion keyframe for a target object.
+motion list  # List motion sequences in the project.
+motion new [--name text] [--duration float] [--fps integer] [--camera front|hero|right|top] [--width integer] [--height integer] [--background text] [--fit-mode initial|per-frame]  # Create a new motion sequence.
+motion render-frames <motion_index> <output_dir> [--overwrite] [--camera front|hero|right|top] [--width integer] [--height integer] [--background text] [--fit-mode initial|per-frame]  # Render a motion sequence to real FreeCAD frame images.
+motion render-video <motion_index> <output_path> [--overwrite] [--frames-dir path] [--keep-frames] [--camera front|hero|right|top] [--width integer] [--height integer] [--background text] [--fit-mode initial|per-frame]  # Render a motion sequence to a final showcase video.
+motion sample <motion_index> <time_value>  # Sample interpolated motion placements at a given time.
+part add [part_type] [--name text] [--position text] [--rotation text] [--param text (several times)]  # Add a 3D primitive part (box, cylinder, sphere, cone, torus, wedge, helix, spiral, thread).
+part align <index> <target_index> [--x text] [--to-x text] [--dx float] [--y text] [--to-y text] [--dy float] [--z text] [--to-z text] [--dz float]  # Align a part to another part using world bounding-box anchors.
+part boolean <operation> <base_index> <tool_index> [--name text]  # Perform boolean operation (cut, fuse, common) on two parts.
+part bounds <index>  # Get local and world bounding boxes for a part.
+part chamfer-3d <index> [--size float] [--edges text] [--name text]  # Apply a 3D chamfer to a part.
+part compound <indices> [--name text]  # Group parts into a compound (comma-separated indices).
+part copy <index> [--name text]  # Copy a part by index.
+part explode <index>  # Explode a compound into individual parts.
+part extrude <index> [--direction text] [--length float] [--name text]  # Extrude a part along a direction.
+part fillet-3d <index> [--radius float] [--edges text] [--name text]  # Apply a 3D fillet to a part.
+part get <index>  # Get details of a part by index.
+part info <index>  # Get detailed information about a part.
+part line-3d [--start text] [--end text] [--name text]  # Add a 3D line (edge) between two points.
+part list  # List all parts.
+part loft <section_indices> [--solid/--no-solid] [--ruled] [--name text]  # Loft through cross-section parts (comma-separated indices).
+part mirror <index> [--plane XY|XZ|YZ] [--name text]  # Create a mirrored copy of a part.
+part offset <index> <distance> [--name text]  # Create an offset shell of a part.
+part polygon-3d [--center text] [--sides integer] [--radius float] [--normal text] [--name text]  # Add a regular polygon in 3D space.
+part remove <index>  # Remove a part by index.
+part revolve <index> [--axis X|Y|Z] [--angle float] [--name text]  # Revolve a part around an axis.
+part scale <index> <factor> [--name text]  # Scale a part by a uniform factor or x,y,z factors.
+part section <index> [--plane XY|XZ|YZ] [--offset float] [--name text]  # Create a cross-section of a part.
+part slice <index> [--plane XY|XZ|YZ] [--offset float]  # Slice a part into two halves.
+part sweep <profile_index> <path_index> [--name text]  # Sweep a profile shape along a path.
+part thickness <index> <thickness_val> [--faces text] [--name text]  # Hollow a solid by applying wall thickness.
+part transform <index> [--position text] [--rotation text]  # Transform a part (position and/or rotation).
+part wire <points_str> [--closed] [--name text]  # Add a wire from semicolon-separated x,y,z points.
+preview capture [--recipe text] [--force] [--root-dir text]  # Capture a preview bundle for the active project.
+preview latest [--recipe text] [--root-dir text]  # Show the latest preview bundle manifest.
+preview live push [--recipe text] [--force] [--root-dir text] [--poll-ms integer]  # Publish a fresh bundle into the live preview session.
+preview live start [--recipe text] [--force] [--root-dir text] [--poll-ms integer] [--mode poll|manual] [--source-poll-ms integer] [--open]  # Start a live preview session and publish the latest bundle.
+preview live status [--recipe text] [--root-dir text]  # Show live preview session metadata.
+preview live stop [--recipe text] [--root-dir text]  # Stop the live preview session without deleting artifacts.
+preview recipes  # List available preview recipes.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
+sketch add-arc <sketch_index> [--center text] [--radius float] [--start-angle float] [--end-angle float]  # Add an arc to a sketch.
+sketch add-bspline <sketch_index> <points_str> [--closed]  # Add a B-spline to a sketch (semicolon-separated x,y points).
+sketch add-circle <sketch_index> [--center text] [--radius float]  # Add a circle to a sketch.
+sketch add-ellipse <sketch_index> [--center text] [--major-radius float] [--minor-radius float] [--angle float]  # Add an ellipse to a sketch.
+sketch add-external-face <sketch_index> <part_index> --face-ref text  # Create external geometry from face selection (FreeCAD 1.1).
+sketch add-line <sketch_index> [--start text] [--end text]  # Add a line to a sketch.
+sketch add-point <sketch_index> [--position text]  # Add a point to a sketch.
+sketch add-polygon <sketch_index> [--center text] [--sides integer] [--radius float]  # Add a regular polygon to a sketch.
+sketch add-rect <sketch_index> [--corner text] [--width float] [--height float]  # Add a rectangle to a sketch.
+sketch add-slot <sketch_index> [--center1 text] [--center2 text] [--radius float]  # Add a slot (obround) shape to a sketch.
+sketch close <sketch_index>  # Close/finalize a sketch.
+sketch constrain <sketch_index> <constraint_type> --elements text [--value float]  # Add a constraint to a sketch.
+sketch edit-constraint <sketch_index> <constraint_id> [--value float]  # Edit a constraint value.
+sketch edit-element <sketch_index> <elem_id> [--param text (several times)]  # Edit a sketch element's properties.
+sketch extend <sketch_index> <elem_id> <target_elem_id>  # Extend a sketch element to a target element.
+sketch get <index>  # Get sketch details.
+sketch intersection <sketch_index> <body_index>  # Create external geometry from sketch-plane intersection (FreeCAD 1.1).
+sketch list  # List all sketches.
+sketch mirror <sketch_index> --elements text --axis-elem-id integer  # Mirror elements about an axis element.
+sketch new [--name text] [--plane XY|XZ|YZ] [--offset float]  # Create a new sketch.
+sketch offset <sketch_index> --elements text --distance float  # Offset wire elements by a distance.
+sketch project-external <sketch_index> <part_index> [--edge-ref text] [--mode projection|reference]  # Project external geometry into a sketch.
+sketch remove-constraint <sketch_index> <constraint_id>  # Remove a constraint from a sketch.
+sketch remove-element <sketch_index> <elem_id>  # Remove an element from a sketch.
+sketch set-construction <sketch_index> <elem_id> [--flag/--no-flag]  # Toggle construction geometry flag on an element.
+sketch solve-status <sketch_index>  # Show constraint solving status of a sketch.
+sketch trim <sketch_index> <elem_id> [--keep-side start|end]  # Trim a sketch element.
+sketch validate <sketch_index>  # Validate a sketch for errors.
+spreadsheet export-csv <sheet_index> <path>  # Export a spreadsheet to CSV.
+spreadsheet get-cell <sheet_index> <cell_ref>  # Get a cell value from a spreadsheet.
+spreadsheet import-csv <sheet_index> <path> [--start-cell text]  # Import CSV data into a spreadsheet.
+spreadsheet list  # List all spreadsheets.
+spreadsheet new [--name text]  # Create a new spreadsheet.
+spreadsheet set-alias <sheet_index> <cell_ref> <alias>  # Assign an alias to a cell.
+spreadsheet set-cell <sheet_index> <cell_ref> <value>  # Set a cell value in a spreadsheet.
+surface blend-curve <edge_index1> <edge_index2> [--name text]  # Create a blend surface between two edges.
+surface cut <surface_index> <cutting_index> [--name text]  # Cut a surface with another surface.
+surface extend <surface_index> [--length float] [--direction normal|u|v] [--name text]  # Extend a surface.
+surface filling <edge_indices> [--name text]  # Create a filling surface from edge indices (comma-separated).
+surface sections <section_indices> [--name text]  # Create a loft surface through sections (comma-separated indices).
+surface sew <surface_indices> [--tolerance float] [--name text]  # Sew surfaces together (comma-separated indices).
+techdraw add-annotation <page_index> <text_content> [--position text] [--area] [--validate-shape]  # Add a text annotation to a page.
+techdraw add-centerline <page_index> <view_index> --references text  # Add a centerline to a view.
+techdraw add-detail-view <page_index> <view_index> [--center text] [--radius float]  # Add a detail (magnified) view.
+techdraw add-dimension <page_index> <view_index> <dim_type> --references text [--value float]  # Add a dimension to a page.
+techdraw add-hatch <page_index> <view_index> [--pattern text] [--scale float]  # Add a hatch pattern to a view.
+techdraw add-leader <page_index> <points_str> [--text text]  # Add a leader line (semicolon-separated x,y points).
+techdraw add-projection-group <page_index> <source_index> [--directions text]  # Add a projection group to a page.
+techdraw add-section-view <page_index> <view_index> [--section-normal text] [--section-origin text]  # Add a section view.
+techdraw add-view <page_index> <source_index> [--direction text] [--scale float] [--position text]  # Add a standard view to a page.
+techdraw export-pdf <page_index> <path>  # Export a page to PDF.
+techdraw export-svg <page_index> <path>  # Export a page to SVG.
+techdraw get-view <page_index> <view_index>  # Get details of a specific view.
+techdraw list-views <page_index>  # List all views on a page.
+techdraw new-page [--name text] [--template text]  # Create a new TechDraw page.
+techdraw set-template <page_index> <template>  # Change the template of a page.

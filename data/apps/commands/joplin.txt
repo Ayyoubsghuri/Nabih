@@ -1,0 +1,58 @@
+Before the command: [--project text] [--binary text] [--profile text] [--dry-run]
+attach add <note_ref> <file_path>
+backend dump
+backend export-sync-status
+backend geoloc <note_ref>
+backend keymap
+backend version
+config export [--verbose]
+config get <key> [--verbose]
+config import-file <file_path>
+config list [--verbose]
+config set <key> <value>
+e2ee decrypt [encrypted_text] [--retry-failed-items] [--force]
+e2ee decrypt-file <file_path> [--output text]
+e2ee status
+e2ee target-status <target_path> [--verbose]
+interop export <path> [--format text] [--note text] [--notebook text]
+interop import <path> [--notebook text] [--format text] [--force] [--output-format text]
+notebooks create <title> [--parent text]
+notebooks list [--limit integer] [--sort text] [--reverse] [--long]
+notebooks remove <notebook> [--force/--no-force] [--permanent]
+notebooks use <notebook>
+notes copy <note_ref> [notebook]
+notes create <title>
+notes get <note_ref> [--verbose]
+notes list [--pattern text] [--limit integer] [--sort text] [--reverse] [--type text] [--long]
+notes move <item> <notebook>
+notes remove <note_ref> [--force/--no-force] [--permanent]
+notes rename <item> <new_name>
+notes set <note_ref> <field> <value>
+project info
+project json
+project new [--name text] [--output text]
+project open <path>
+project save [path]
+project status
+search run <pattern> [--notebook text]
+server start [--exit-early/--wait] [--quiet]
+server status
+server stop
+session history
+session redo
+session status
+session undo
+status restore <pattern>
+status show
+sync run [--target text] [--upgrade] [--use-lock text]
+tags add <tag> <note>
+tags list
+tags notetags <note>
+tags remove <tag> <note>
+tags tagnotes <tag>
+todos clear <pattern>
+todos create <title>
+todos done <note_ref>
+todos list [--limit integer] [--sort text] [--reverse] [--long]
+todos toggle <pattern>
+todos undone <note_ref>

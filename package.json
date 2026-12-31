@@ -1,0 +1,167 @@
+{
+  "name": "nabih",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "vite build",
+    "start": "cross-env NODE_ENV=production tsx server.ts",
+    "preview": "vite preview",
+    "clean": "rm -rf dist build release",
+    "lint": "tsc --noEmit",
+    "build:server": "esbuild server/app.ts --bundle --platform=node --format=esm --target=node20 --external:electron --external:vite --external:playwright --external:playwright-core --external:pdf-parse --external:pdfjs-dist --external:@napi-rs/canvas --external:@huggingface/transformers --external:onnxruntime-node --external:sqlite-vec --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\" --outfile=build/server.mjs && esbuild server/reader.ts --bundle --platform=node --format=esm --target=node20 --external:electron --external:vite --external:playwright --external:playwright-core --external:pdf-parse --external:pdfjs-dist --external:@napi-rs/canvas --external:@huggingface/transformers --external:onnxruntime-node --external:sqlite-vec --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\" --outfile=build/reader.mjs",
+    "build:app": "npm run build:viewer && vite build && npm run build:server",
+    "terminal": "node cli/nabih.mjs",
+    "desktop": "npm run build:app && electron .",
+    "dist:win": "npm run build:app && electron-builder --win --x64 --publish never",
+    "dist": "npm run build:app && electron-builder --publish never",
+    "build:viewer": "esbuild viewer/video.ts --bundle --minify --format=iife --target=es2022 --legal-comments=eof --outfile=data/vendor/video-renderer.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "@xmldom/xmldom": "0.8.15",
+    "7z-wasm": "^1.2.0",
+    "bidi-js": "^1.1.0",
+    "pdf-parse": "^2.4.5",
+    "playwright-core": "^1.66.1",
+    "sqlite-vec": "^0.1.9",
+    "word-extractor": "^1.0.4"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@radix-ui/react-collapsible": "^1.2.6",
+    "@radix-ui/react-dialog": "^1.3.6",
+    "@radix-ui/react-select": "^2.5.1",
+    "@radix-ui/react-separator": "^1.2.4",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@radix-ui/react-switch": "^1.4.6",
+    "@radix-ui/react-tooltip": "^1.5.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/express": "^4.17.21",
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "^22.14.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "autoprefixer": "^10.4.21",
+    "chess.js": "^1.4.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "croner": "^11.2.1",
+    "cross-env": "^10.1.0",
+    "docx": "^9.18.0",
+    "dotenv": "^17.2.3",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.27.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "framer-motion": "^15.0.3",
+    "hyparquet": "^1.35.4",
+    "imapflow": "^2.15.3",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "jszip": "^3.10.2",
+    "lucide-react": "^0.546.0",
+    "mailparser": "^3.15.17",
+    "mammoth": "^1.13.1",
+    "mediabunny": "^1.66.8",
+    "nodemailer": "^11.4.1",
+    "pdf-lib": "^1.17.1",
+    "pptxgenjs": "^4.0.1",
+    "proj4": "^2.23.0",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "xlsx": "^0.18.5"
+  },
+  "description": "Nabih — AI agent that works on your own computer",
+  "main": "electron/main.mjs",
+  "author": "Nabih",
+  "build": {
+    "appId": "ma.nabih.app",
+    "productName": "Nabih",
+    "copyright": "Nabih",
+    "directories": {
+      "output": "release",
+      "buildResources": "build-res"
+    },
+    "files": [
+      "electron/**",
+      "cli/**",
+      "build/server.mjs",
+      "build/reader.mjs",
+      "scripts/setup-core.mjs",
+      "dist/**",
+      "data/**",
+      "bin/**",
+      "package.json",
+      "!node_modules/**/*.map",
+      "!node_modules/**/*.d.ts",
+      "!node_modules/**/*.d.mts",
+      "!node_modules/**/*.d.cts",
+      "!node_modules/**/{test,tests,__tests__,docs,example,examples,.github}/**",
+      "!node_modules/**/*.md",
+      "!node_modules/onnxruntime-web/**",
+      "!node_modules/@huggingface/transformers/dist/ort-wasm*",
+      "!node_modules/@huggingface/transformers/dist/*.min.*",
+      "!node_modules/@huggingface/transformers/dist/transformers.web*",
+      "!node_modules/@huggingface/transformers/dist/transformers.js*",
+      "!node_modules/@huggingface/transformers/src/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/linux/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/darwin/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/win32/arm64/**"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build-res/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nabih",
+      "include": "build-res/installer.nsh",
+      "artifactName": "Nabih-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Nabih-${version}-portable.exe"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build-res/icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build-res/icon.png",
+      "category": "Office"
+    }
+  }
+}

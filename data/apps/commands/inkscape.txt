@@ -1,0 +1,61 @@
+Before the command: [--project text] [--save] [--dry-run]
+document canvas-size --width float --height float  # Set the canvas size.
+document info  # Show document information.
+document json  # Print raw project JSON.
+document new [--width float] [--height float] [--units px|mm|cm|in|pt|pc] [--background text] [--name text] [--profile text] [--output text]  # Create a new document.
+document open <path>  # Open an existing project.
+document profiles  # List available document profiles.
+document save [path]  # Save the current project.
+document units <units>  # Set the document units.
+export pdf <output_path> [--overwrite]  # Export the document as PDF (requires Inkscape).
+export png <output_path> [--width integer] [--height integer] [--dpi integer] [--background text] [--overwrite]  # Render the document to PNG.
+export presets  # List export presets.
+export svg <output_path> [--overwrite]  # Export the document as SVG.
+gradient add-linear [--x1 float] [--y1 float] [--x2 float] [--y2 float] [--color1 text] [--color2 text] [--name text]  # Add a linear gradient.
+gradient add-radial [--cx float] [--cy float] [--r float] [--color1 text] [--color2 text] [--name text]  # Add a radial gradient.
+gradient apply <gradient_index> <object_index> [--target text]  # Apply a gradient to an object.
+gradient list  # List all gradients.
+layer add [--name text] [--visible/--hidden] [--opacity float] [--position integer]  # Add a new layer.
+layer get <index>  # Get detailed info about a layer.
+layer list  # List all layers.
+layer move-object <object_index> <layer_index>  # Move an object to a different layer.
+layer remove <index>  # Remove a layer by index.
+layer reorder <from_index> <to_index>  # Move a layer from one position to another.
+layer set <index> <prop> <value>  # Set a layer property (name, visible, locked, opacity).
+path convert <index>  # Convert a shape to a path.
+path difference <index_a> <index_b> [--name text]  # Difference of two objects (A minus B).
+path exclusion <index_a> <index_b> [--name text]  # Exclusion (XOR) of two objects.
+path intersection <index_a> <index_b> [--name text]  # Intersection of two objects.
+path list-operations  # List available path boolean operations.
+path union <index_a> <index_b> [--name text]  # Union of two objects.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
+shape add-circle [--cx float] [--cy float] [--r float] [--name text] [--style text]  # Add a circle.
+shape add-ellipse [--cx float] [--cy float] [--rx float] [--ry float] [--name text] [--style text]  # Add an ellipse.
+shape add-line [--x1 float] [--y1 float] [--x2 float] [--y2 float] [--name text] [--style text]  # Add a line.
+shape add-path --d text [--name text] [--style text]  # Add a path.
+shape add-polygon --points text [--name text] [--style text]  # Add a polygon.
+shape add-rect [--x float] [--y float] [--width float] [--height float] [--rx float] [--ry float] [--name text] [--style text]  # Add a rectangle.
+shape add-star [--cx float] [--cy float] [--points integer] [--outer-r float] [--inner-r float] [--name text] [--style text]  # Add a star.
+shape duplicate <index>  # Duplicate a shape.
+shape get <index>  # Get detailed info about a shape.
+shape list  # List all shapes/objects.
+shape remove <index>  # Remove a shape by index.
+style get <index>  # Get the style properties of an object.
+style list-properties  # List all available style properties.
+style set <index> <prop> <value>  # Set an arbitrary style property on an object.
+style set-fill <index> <color>  # Set the fill color of an object.
+style set-opacity <index> <opacity>  # Set the opacity of an object (0.0-1.0).
+style set-stroke <index> <color> [--width float]  # Set the stroke color (and optionally width) of an object.
+text add --text text [--x float] [--y float] [--font-family text] [--font-size float] [--font-weight text] [--fill text] [--text-anchor text] [--box-width float] [--box-height float] [--line-height float] [--name text]  # Add a text element.
+text list  # List all text objects.
+text set <index> <prop> <value>  # Set a text property (text, font-family, font-size, fill, etc.).
+transform clear <index>  # Clear all transforms from an object.
+transform get <index>  # Get the current transform of an object.
+transform rotate <index> <angle> [--cx float] [--cy float]  # Rotate an object.
+transform scale <index> <sx> [--sy float]  # Scale an object.
+transform skew-x <index> <angle>  # Skew an object horizontally.
+transform skew-y <index> <angle>  # Skew an object vertically.
+transform translate <index> <tx> [--ty float]  # Translate (move) an object.

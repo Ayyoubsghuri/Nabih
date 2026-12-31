@@ -1,0 +1,17 @@
+Before the command: [--base-url text] [--session file] [--timeout float]
+data apply <operations_json> [--project-id text]
+data export <output_path> [--project-id text] [--format text]
+data rows [--project-id text] [--start integer] [--limit integer]
+ops add-column <output> --name text --source-column text --expression text
+ops mass-edit <output> --column text [--edit text (several times)]
+ops remove-column <output> --column text
+ops text-transform <output> --column text --expression text
+project import <input_path> [--name text] [--format text]
+project list
+project open <project_id> [--name text]
+server ping
+server start [--port integer] [--host text] [--data-dir directory]
+session redo [--project-id text]
+session show
+session undo [--project-id text]
+status  # Show backend health and current session.

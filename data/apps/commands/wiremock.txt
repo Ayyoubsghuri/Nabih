@@ -1,0 +1,26 @@
+Before the command: [--host text] [--port integer] [--scheme text] [--user text] [--password text]
+record snapshot  # Take a snapshot of current traffic as stubs.
+record start <target_url> [--match-header text (several times)]  # Start recording traffic proxied to TARGET_URL.
+record status  # Check recording status.
+record stop  # Stop recording and return captured stubs.
+request count <pattern_json>  # Count requests matching a pattern JSON.
+request find <pattern_json>  # Find requests matching a pattern JSON.
+request list [--limit integer]  # List recent served requests.
+request reset  # Clear the request journal.
+request unmatched  # List unmatched requests.
+reset  # Full reset: stubs + requests + scenarios.
+scenario list  # List all scenarios.
+scenario reset  # Reset all scenarios.
+scenario set <name> <state>  # Set a scenario state.
+settings get  # Get current global settings.
+settings version  # Show WireMock server version.
+shutdown [--yes]  # Shutdown the WireMock server.
+status  # Check if WireMock server is running.
+stub create <mapping_json>  # Create a stub mapping from JSON string or @file.
+stub delete <stub_id>  # Delete a stub mapping by ID.
+stub get <stub_id>  # Get a stub mapping by ID.
+stub import <file_path>  # Import stubs from a JSON file.
+stub list [--limit integer] [--offset integer]  # List all stub mappings.
+stub quick <method> <url> <status> [--body text] [--content-type text]  # Quickly create a stub: METHOD URL STATUS [--body TEXT].
+stub reset  # Reset all stubs to defaults.
+stub save  # Persist stubs to disk.

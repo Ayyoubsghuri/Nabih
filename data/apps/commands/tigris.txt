@@ -1,0 +1,28 @@
+Before the command: [--cli-path text] [--access-key text] [--secret-key text]
+access-key assign <key_id> --bucket text --role text  # Assign a per-bucket role to an access key (scoped credentials).
+access-key create <name>  # Create a new access key. Secret is shown only once.
+access-key delete <key_id> [--yes]  # Permanently delete an access key.
+access-key get <key_id>  # Show details for an access key.
+access-key list  # List all access keys in the current organization.
+access-key rotate <key_id> [--yes]  # Rotate an access key's secret.
+auth login  # Interactive OAuth login. Streams `tigris login` to your terminal.
+auth logout  # Log out of the current Tigris session.
+auth whoami  # Print the currently authenticated user / organization.
+bucket create --name text  # Create a new bucket.
+bucket delete --name text [--yes]  # Delete an empty bucket.
+bucket info <name>  # Get info about a bucket (`tigris buckets get`).
+bucket list  # List all buckets in the current organization.
+iam policy create <name> --document text  # Create a new IAM policy from a JSON document.
+iam policy list  # List all IAM policies.
+iam user invite <email> [--role text]  # Invite a user by email.
+iam user list  # List all users in the current organization.
+object cp <src> <dst> [--recursive]  # Copy. SRC and DST are local paths or t3://bucket/key (or tigris://...).
+object delete --bucket text --key text  # Delete an object (`tigris rm`).
+object get --bucket text --key text --output text  # Download an object to a local file (`tigris cp`).
+object info --bucket text --key text  # Get object metadata (`tigris stat`).
+object list --bucket text [--prefix text] [--limit integer]  # List objects in a bucket (`tigris ls`).
+object put --bucket text --key text [--file text] [--text text]  # Upload an object from a file or inline text.
+presign get --bucket text --key text [--expires integer] [--access-key text]  # Presigned URL for downloading an object.
+presign put --bucket text --key text [--expires integer] [--access-key text]  # Presigned URL for uploading an object.
+snapshot list <bucket>  # List snapshots for a bucket.
+snapshot take <bucket> [--name text]  # Take a point-in-time snapshot of a bucket.

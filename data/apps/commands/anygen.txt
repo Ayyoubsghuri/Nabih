@@ -1,0 +1,18 @@
+Before the command: [--api-key text]
+config delete <key>  # Delete a configuration value.
+config get [key]  # Get a configuration value (or show all).
+config path  # Show the config file path.
+config set <key> <value>  # Set a configuration value.
+file upload <path>  # Upload a reference file to get a file_token.
+session history [--limit integer]  # Show command history.
+session redo  # Redo last undone command.
+session status  # Show session status.
+session undo  # Undo last command.
+task create --operation chat|slide|doc|storybook|data_analysis|website|smart_draw --prompt text [--language text] [--slide-count integer] [--template text] [--ratio 16:9|4:3] [--export-format text] [--file-token text (several times)] [--style text]  # Create a generation task.
+task download <task_id> --output text  # Download the generated file for a completed task.
+task list [--limit integer] [--status text]  # List locally cached task records.
+task poll <task_id> [--output text]  # Poll task until completion (blocking).
+task prepare --message text [--file-token text (several times)] [--input text] [--save text]  # Multi-turn requirement analysis before creating a task.
+task run --operation chat|slide|doc|storybook|data_analysis|website|smart_draw --prompt text [--output text] [--language text] [--slide-count integer] [--template text] [--ratio 16:9|4:3] [--export-format text] [--file-token text (several times)] [--style text]  # Full workflow: create → poll → download.
+task status <task_id>  # Query task status (non-blocking).
+task thumbnail <task_id> --output text  # Download thumbnail image for a completed task.

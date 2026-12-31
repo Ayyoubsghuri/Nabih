@@ -1,0 +1,28 @@
+Before the command: [--capture path] [--debug]
+actions find <pattern>  # Find actions by name pattern (case-insensitive).
+actions get <event_id>  # Get details of a single action by eventId.
+actions list [--flat/--no-flat] [--draws-only]  # List all actions (draw calls, clears, etc.) in the capture.
+actions summary  # Show action count summary by type.
+capture convert --output path [--format text]  # Convert capture to a different format.
+capture info  # Show capture file metadata and sections.
+capture thumb --output path [--max-dim integer]  # Extract capture thumbnail to an image file.
+counters fetch [--ids text]  # Fetch GPU counter results.
+counters list  # List all available GPU counters.
+mesh inputs <event_id> [--max-vertices integer]  # Get vertex shader inputs at a draw call.
+mesh outputs <event_id> [--max-vertices integer]  # Get post-vertex-shader outputs at a draw call.
+pipeline cbuffer <event_id> [--stage text] [--index integer]  # Get constant buffer contents at a specific event.
+pipeline diff <event_a> <event_b> [--capture-b path] [--compact/--no-compact] [--output path]  # Compare pipeline state at EVENT_A vs EVENT_B.
+pipeline shader-export <event_id> [--stage text] [--output text]  # Export shader source in human-readable form.
+pipeline state <event_id>  # Show full pipeline state at a specific event.
+preview capture [--recipe text] [--event-id integer] [--force] [--root-dir text]  # Capture a preview bundle for the active RenderDoc capture.
+preview diff <event_a> <event_b> [--capture-b path] [--compact/--no-compact] [--force] [--root-dir text]  # Capture a diff preview bundle for two RenderDoc events.
+preview latest [--recipe text] [--kind capture|diff] [--root-dir text]  # Show the latest preview bundle manifest.
+preview recipes  # List available preview recipes.
+resources buffers  # List all buffer resources.
+resources list  # List all resources in the capture.
+resources read-buffer <resource_id> [--offset integer] [--length integer] [--format text]  # Read raw buffer data.
+textures get <resource_id>  # Get details of a single texture by resource ID.
+textures list  # List all textures in the capture.
+textures pick <resource_id> <x> <y> [--mip integer] [--slice integer]  # Pick a pixel value from a texture.
+textures save <resource_id> --output path [--format text] [--mip integer] [--slice integer] [--alpha text]  # Save a texture to an image file.
+textures save-outputs <event_id> --output-dir path [--format text]  # Save all render target outputs at a specific event.

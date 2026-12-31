@@ -1,0 +1,20 @@
+auth login [--code text]  # Login via OAuth2 browser flow.
+auth logout  # Remove saved tokens.
+auth setup --client-id text --client-secret text [--redirect-uri text]  # Configure OAuth app credentials.
+auth status  # Check authentication status.
+meeting create --topic text [--start-time text] [--duration integer] [--timezone text] [--agenda text] [--password text] [--auto-recording none|local|cloud] [--waiting-room] [--join-before-host] [--no-mute]  # Create a new Zoom meeting.
+meeting delete <meeting_id> [--confirm]  # Delete a meeting.
+meeting info <meeting_id>  # Get meeting details.
+meeting join <meeting_id>  # Open meeting join URL in browser.
+meeting list [--status upcoming|scheduled|live|pending] [--page-size integer]  # List meetings.
+meeting start <meeting_id>  # Open meeting start URL in browser (host only).
+meeting update <meeting_id> [--topic text] [--start-time text] [--duration integer] [--timezone text] [--agenda text] [--password text] [--auto-recording none|local|cloud]  # Update a meeting.
+participant add <meeting_id> --email text [--first-name text] [--last-name text]  # Register a participant for a meeting.
+participant add-batch <meeting_id> <csv_file>  # Batch register participants from a CSV file.
+participant attended <meeting_uuid>  # List participants who attended a past meeting.
+participant list <meeting_id> [--status approved|pending|denied]  # List registered participants.
+participant remove <meeting_id> <registrant_id>  # Cancel a participant's registration.
+recording delete <meeting_id> [--confirm]  # Delete all recordings for a meeting.
+recording download <download_url> <output_path> [--overwrite]  # Download a recording file.
+recording files <meeting_id>  # List recording files for a specific meeting.
+recording list [--from text] [--to text] [--page-size integer]  # List cloud recordings.

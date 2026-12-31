@@ -1,0 +1,82 @@
+# "nabih" in cmd on a real Windows, from the source: a few minutes, without making the exe files.
+name: Test nabih in cmd
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "only this test: windows, black-windows or arabic (empty: all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: ${{ inputs.only == '' || inputs.only == 'windows' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run build:app
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bin/node | Out-Null
+          Copy-Item (Get-Command node).Source bin/node/node.exe
+      - name: Try "nabih" in cmd
+        shell: pwsh
+        timeout-minutes: 6
+        run: ./scripts/test-terminal.ps1 -Source
+
+  # Which windows open when a model starts (a black window is a bug).
+  black-windows:
+    if: ${{ inputs.only == '' || inputs.only == 'black-windows' }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [official, nothing, old-alone, old, desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run build:app
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bin/node | Out-Null
+          Copy-Item (Get-Command node).Source bin/node/node.exe
+      - shell: pwsh
+        timeout-minutes: 7
+        run: ./scripts/test-windows.ps1 -Case ${{ matrix.case }}
+
+  # Arabic must be readable in the old window of cmd and in Windows Terminal.
+  arabic:
+    if: ${{ inputs.only == '' || inputs.only == 'arabic' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund bidi-js@1.1.0
+      - shell: pwsh
+        timeout-minutes: 6
+        run: ./scripts/test-arabic.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arabic-${{ matrix.os }}
+          path: arabic

@@ -1,0 +1,43 @@
+Before the command: [--project text] [--dry-run]
+audio add [--name text] [--type input|output] [--device text] [--volume float]  # Add a global audio source.
+audio list  # List all audio sources.
+audio monitor <index> <monitor_type>  # Set audio monitoring type.
+audio mute <index>  # Mute an audio source.
+audio remove <index>  # Remove a global audio source.
+audio unmute <index>  # Unmute an audio source.
+audio volume <index> <level>  # Set volume for an audio source (0.0-3.0).
+filter add <filter_type> [--source integer] [--scene integer] [--name text] [--param text (several times)]  # Add a filter to a source.
+filter list [--source integer] [--scene integer]  # List all filters on a source.
+filter list-available [--category text]  # List all available filter types.
+filter remove <filter_index> [--source integer] [--scene integer]  # Remove a filter from a source.
+filter set <filter_index> <param> <value> [--source integer] [--scene integer]  # Set a filter parameter.
+output info  # Show current output configuration.
+output presets  # List available encoding presets.
+output recording [--path text] [--format mkv|mp4|mov|flv|ts] [--quality low|medium|high|lossless]  # Configure recording settings.
+output settings [--width integer] [--height integer] [--fps integer] [--video-bitrate integer] [--audio-bitrate integer] [--encoder text] [--preset text]  # Configure output settings.
+output streaming [--service twitch|youtube|facebook|custom] [--server text] [--key text]  # Configure streaming settings.
+project info  # Show project information.
+project json  # Print raw project JSON.
+project new [--name text] [--width integer] [--height integer] [--fps integer] [--encoder text] [--output text]  # Create a new OBS scene collection.
+project open <path>  # Open an existing project.
+project save [path]  # Save the current project.
+scene add [--name text]  # Add a new scene.
+scene duplicate <index>  # Duplicate a scene.
+scene list  # List all scenes.
+scene remove <index>  # Remove a scene by index.
+scene set-active <index>  # Set the active scene.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
+source add <source_type> [--name text] [--scene integer] [--position text] [--size text] [--setting text (several times)]  # Add a source to a scene.
+source duplicate <index> [--scene integer]  # Duplicate a source.
+source list [--scene integer]  # List all sources in a scene.
+source remove <index> [--scene integer]  # Remove a source by index.
+source set <index> <prop> <value> [--scene integer]  # Set a source property (name, visible, locked, opacity, rotation).
+source transform <index> [--position text] [--size text] [--crop text] [--rotation float] [--scene integer]  # Transform a source (position, size, crop, rotation).
+transition add <transition_type> [--name text] [--duration integer]  # Add a transition.
+transition duration <index> <duration>  # Set transition duration in milliseconds.
+transition list  # List all transitions.
+transition remove <index>  # Remove a transition.
+transition set-active <index>  # Set the active transition.

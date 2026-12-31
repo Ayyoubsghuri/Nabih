@@ -1,0 +1,14 @@
+Before the command: [--project file]
+audio probe [audio_path]  # Return duration, sample rate, channel, codec, and size metadata.
+defaults  # Show default WaveTone analysis settings used in new manifests.
+project add-label <name> --time float [--note text] [project_path]  # Add a navigation label to the manifest.
+project analysis [--blocks-per-second integer] [--blocks-per-semitone integer] [--note-range text] [--reference-frequency-hz float] [--channel Stereo|L-R|L+R|L|R] [--fundamental] [--no-fundamental] [--skip-dialog] [--show-dialog] [project_path]  # Update intended WaveTone analysis settings.
+project attach-wfd <wfd_path> [project_path]  # Attach a WFD analysis file saved by WaveTone.
+project info [project_path]  # Inspect a WaveTone project manifest.
+project new <audio_path> --output file [--name text]  # Create a WaveTone project manifest for an audio file.
+project set-tempo --bpm float [--first-bar float] [--meter text] [project_path]  # Set the tempo plan WaveTone should use before chord or note work.
+session events <session_path>  # List session events.
+session record <session_path> <event> [--payload text]  # Append an event to a session log.
+wavetone doctor [--exe file]  # Check whether WaveTone and its bundled decoder files are available.
+wavetone formats  # List audio formats documented by WaveTone 2.61.
+wavetone launch [audio_path] [--exe file] [--wait float] [--terminate]  # Launch the real WaveTone GUI, optionally with an audio file.

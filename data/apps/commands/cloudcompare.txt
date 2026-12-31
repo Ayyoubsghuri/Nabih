@@ -1,0 +1,41 @@
+Before the command: [--project text]
+cloud add <cloud_file> [--label text]  # Add a cloud file to the project.
+cloud convert <input_file> <output_file>  # Convert a cloud from one format to another (format from extension).
+cloud crop <cloud_index> --output text --xmin float --ymin float --zmin float --xmax float --ymax float --zmax float [--outside] [--add-to-project]  # Crop a cloud to an axis-aligned bounding box.
+cloud curvature <cloud_index> --output text [--type MEAN|GAUSS] [--radius float] [--add-to-project]  # Compute curvature scalar field (MEAN or GAUSS).
+cloud density <cloud_index> --output text [--radius float] [--type KNN|SURFACE|VOLUME] [--add-to-project]  # Compute point density scalar field.
+cloud filter-csf <cloud_index> --ground text [--offground text] [--scene SLOPE|RELIEF|FLAT] [--cloth-resolution float] [--class-threshold float] [--max-iteration integer] [--proc-slope] [--add-to-project]  # Ground filtering using the Cloth Simulation Filter (CSF) algorithm.
+cloud filter-sf <cloud_index> --output text --min float --max float [--sf-index integer] [--add-to-project]  # Filter a cloud by scalar field value range.
+cloud filter-sor <cloud_index> --output text [--nb-points integer] [--std-ratio float] [--add-to-project]  # Statistical Outlier Removal (SOR) filter — removes noise points.
+cloud invert-normals <cloud_index> --output text [--add-to-project]  # Invert (flip) all normals in the cloud.
+cloud list  # List all clouds in the project.
+cloud merge --output text [--add-to-project]  # Merge all clouds in the project into one.
+cloud mesh-delaunay <cloud_index> --output text [--best-fit] [--max-edge-length float] [--add-to-project]  # Build a 2.5-D Delaunay triangulation mesh from a cloud.
+cloud noise-filter <cloud_index> --output text [--knn integer] [--noisiness float] [--radius float] [--use-radius] [--absolute] [--add-to-project]  # Remove noisy points using the PCL noise filter (-NOISE KNN/RADIUS REL/ABS).
+cloud normals <cloud_index> --output text [--level integer] [--orientation PLUS_X|PLUS_Y|PLUS_Z|MINUS_X|MINUS_Y|MINUS_Z] [--add-to-project]  # Compute normals via octree method.
+cloud rgb-to-sf <cloud_index> --output text [--add-to-project]  # Convert RGB colours to a scalar field (luminance).
+cloud roughness <cloud_index> --output text [--radius float] [--add-to-project]  # Compute roughness scalar field for a cloud.
+cloud segment-cc <cloud_index> --output-dir text [--octree-level integer] [--min-points integer] [--fmt text]  # Segment cloud into connected components (clusters).
+cloud sf-filter-z <cloud_index> --output text [--min float] [--max float] [--add-to-project]  # Convert Z to scalar field and filter by height range in one step.
+cloud sf-from-coord <cloud_index> --output text [--dim X|Y|Z] [--sf-index integer] [--add-to-project]  # Convert a coordinate axis (X/Y/Z) to a scalar field.
+cloud sf-to-rgb <cloud_index> --output text [--add-to-project]  # Convert the active scalar field to RGB colours.
+cloud subsample <cloud_index> --output text [--method RANDOM|SPATIAL|OCTREE] [--param float] [--add-to-project]  # Subsample a cloud using RANDOM, SPATIAL, or OCTREE method.
+distance c2c --compare text --reference text --output text [--split-xyz] [--octree-level integer] [--add-to-project]  # Compute cloud-to-cloud distances. Adds distance SF to compared cloud.
+distance c2m --cloud integer --mesh integer --output text [--flip-normals] [--unsigned] [--add-to-project]  # Compute cloud-to-mesh distances. Adds distance SF to the cloud.
+export batch --output-dir text [--preset text] [--overwrite]  # Batch export all project clouds to a directory.
+export cloud <cloud_index> <output_path> [--preset text] [--overwrite]  # Export a cloud to a target format using CloudCompare.
+export formats  # List all available export format presets.
+export mesh <mesh_index> <output_path> [--preset text] [--overwrite]  # Export a mesh to a target format using CloudCompare.
+info  # Show CloudCompare installation info.
+mesh add <mesh_file> [--label text]  # Add a mesh file to the project.
+mesh list  # List all meshes in the project.
+mesh sample <mesh_index> --output text [--count integer] [--add-to-project]  # Sample a point cloud from a mesh surface.
+project info  # Show project info and loaded entities.
+project new --output text [--name text]  # Create a new empty project file.
+project status  # Show quick project status.
+session history [--last integer]  # Show recent operation history.
+session save  # Save the current project to disk.
+session set-format [--cloud-fmt text] [--cloud-ext text] [--mesh-fmt text] [--mesh-ext text]  # Update default export format settings.
+session undo  # Remove the last operation from history (soft undo).
+transform apply <cloud_index> --output text --matrix text [--inverse] [--add-to-project]  # Apply a 4×4 rigid-body transformation matrix to a cloud.
+transform icp --aligned integer --reference integer --output text [--max-iter integer] [--min-error-diff float] [--overlap float] [--add-to-project]  # Run ICP registration to align one cloud to another.

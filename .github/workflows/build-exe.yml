@@ -1,0 +1,220 @@
+name: Build Windows exe
+
+on:
+  push:
+    paths-ignore: ["**.md"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish the exe files as a GitHub release (tag v<package.json version>)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run lint
+
+      # The Android tools and Java are on this machine already.
+      - name: Make the phone app
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          node scripts/build-apk.mjs
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: The door for the phone, and its locks
+        timeout-minutes: 4
+        run: npx tsx scripts/test-phone.ts
+
+      - name: The quick window, the selected text and the icon near the clock
+        timeout-minutes: 4
+        run: |
+          node node_modules/electron/install.js
+          npx electron scripts/test-desk.mjs
+          if ($LASTEXITCODE) { exit 1 }
+          npx electron scripts/test-page-place.mjs
+
+      - name: Writing in the program in front, never sending
+        timeout-minutes: 8
+        run: npx tsx scripts/test-screen.ts
+
+      - name: Work in an open Excel workbook (a stand-in for Excel)
+        shell: bash
+        run: npx tsx scripts/test-excel.ts && npx tsx scripts/test-word.ts && npx tsx scripts/test-fast.ts
+
+      - name: The model leaves the memory when Nabih is closed
+        shell: bash
+        run: npx tsx scripts/test-memory.ts
+
+      - name: A new conversation sees no file of the others
+        shell: bash
+        run: npx tsx scripts/test-new-chat.ts
+
+      - name: A short reply goes on with the request before, also after a stop
+        shell: bash
+        run: npx tsx scripts/test-talk.ts
+
+      - name: Everything asked for in one request is done and checked
+        shell: bash
+        run: npx tsx scripts/test-parts.ts
+
+      - name: Goal, Run overnight and Voice conversation
+        shell: bash
+        run: npx tsx scripts/test-modes.ts
+
+      - name: Each tool opens its own file again
+        shell: bash
+        run: npx tsx scripts/test-proven.ts
+
+      - name: It asks before it closes or deletes, not before it looks
+        timeout-minutes: 5
+        run: npx tsx scripts/test-ask.ts; if ($LASTEXITCODE) { exit 1 }; npx tsx scripts/test-ask-app.ts
+
+      # llama.cpp (MIT): runs the speech models, on the graphics card (Vulkan) or on the processor: this build holds both. The Visual C++ files are put beside it: many computers lack them.
+      - name: Get the speech engine
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LLAMA_TAG: v1.2.0
+        run: |
+          # The release of a version only names the build ("b…") that holds the files.
+          gh release download $env:LLAMA_TAG --repo ggml-org/llama.cpp --pattern nightly-tag.txt --dir llama-zip
+          $build = [regex]::Match((Get-Content -Raw llama-zip/nightly-tag.txt), 'b\d+').Value
+          Write-Host "llama.cpp $env:LLAMA_TAG = build $build"
+          if (-not $build) { throw 'no build named in nightly-tag.txt' }
+          gh release download $build --repo ggml-org/llama.cpp --pattern '*win-vulkan-x64.zip' --dir llama-zip
+          if ($LASTEXITCODE) { gh release view $build --repo ggml-org/llama.cpp --json assets --jq '.assets[].name'; throw 'no Windows build' }
+          Expand-Archive (Get-Item llama-zip/*.zip) llama-all
+          $exe = Get-ChildItem llama-all -Recurse -Filter llama-server.exe | Select-Object -First 1
+          New-Item -ItemType Directory -Force bin/llama | Out-Null
+          Copy-Item $exe.FullName bin/llama
+          Copy-Item (Join-Path $exe.DirectoryName '*.dll') bin/llama
+          foreach ($d in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'vcomp140.dll') {
+            if (-not (Test-Path "bin/llama/$d") -and (Test-Path "$env:SystemRoot/System32/$d")) { Copy-Item "$env:SystemRoot/System32/$d" bin/llama }
+          }
+          Invoke-WebRequest "https://raw.githubusercontent.com/ggml-org/llama.cpp/$env:LLAMA_TAG/LICENSE" -OutFile bin/llama/LICENSE.txt
+          Get-ChildItem bin/llama | Format-Table Name, Length
+
+      # The model (1.6 GB, checked by its sha256 when downloaded) is kept from one build to the next.
+      - name: Speech model kept from an earlier build
+        id: speech
+        uses: actions/cache/restore@v4
+        with:
+          path: speech-model
+          key: speech-954aa95cfc17651e02970357950528c01bfc7fb6
+
+      - name: Try the Darija speech model on this Windows
+        shell: pwsh
+        run: |
+          # The download goes on from where it stopped.
+          foreach ($i in 1..3) { npx tsx scripts/test-speech.ts; if (-not $LASTEXITCODE) { exit 0 } }
+          exit 1
+        env:
+          NABIH_WORK_DIR: ${{ runner.temp }}/speech-test
+          NABIH_SPEECH_DIR: ${{ github.workspace }}/speech-model
+
+      - name: Keep the speech model
+        if: steps.speech.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: speech-model
+          key: speech-954aa95cfc17651e02970357950528c01bfc7fb6
+
+      # Not a part of the app: it is downloaded on the computer of the user.
+      - name: Take the speech model away
+        shell: pwsh
+        run: Remove-Item -Recurse -Force speech-model
+
+      - name: Speak, change and transcribe a sound as the app does
+        timeout-minutes: 40
+        run: npx tsx scripts/test-audio.ts
+
+      # With the Node inside Electron, as in the app.
+      - name: ffmpeg, Playwright with Edge, and a HyperFrames film, as the app does
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          node node_modules/electron/install.js
+          $env:ELECTRON_RUN_AS_NODE = "1"
+          & node_modules/electron/dist/electron.exe --import tsx scripts/test-media.ts | Out-Host
+          exit $LASTEXITCODE
+
+      - name: The shortcuts take the icon of the theme
+        run: npx electron scripts/test-shortcuts.mjs
+
+      - name: Archives, with Arabic names, a password, and a .rar
+        timeout-minutes: 3
+        run: npx tsx scripts/test-archive.ts
+
+      - name: The window comes back when it stops or stays black
+        timeout-minutes: 3
+        run: npx electron scripts/test-window.mjs
+
+      - name: Install Docling as the app does and read a PDF and a scan
+        run: npx tsx scripts/test-docling.ts
+        timeout-minutes: 40
+        env:
+          NABIH_WORK_DIR: ${{ runner.temp }}/docling-test
+          NABIH_DOCLING_DIR: ${{ runner.temp }}/docling
+
+      # A program with a window cannot read the keyboard in cmd: "nabih" runs on this console Node (MIT), Nabih.exe does the work behind it.
+      - name: Get the console program of "nabih"
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bin/node | Out-Null
+          $node = (Get-Command node).Source
+          Copy-Item $node bin/node/node.exe
+          Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -OutFile bin/node/LICENSE.txt
+
+      - name: Build Nabih.exe (installer + portable)
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      # A release holds the files itself: a second copy only fills the storage of the repository.
+      - name: Upload the exe files
+        if: ${{ !(startsWith(github.ref, 'refs/tags/v') || inputs.release) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nabih-windows
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Install it and try "nabih" in cmd on this Windows
+        shell: pwsh
+        timeout-minutes: 12
+        run: ./scripts/test-terminal.ps1
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          node scripts/release-notes.mjs > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/*.exe --clobber
+          else
+            gh release create "$TAG" release/*.exe --target "$GITHUB_SHA" --title "Nabih $VERSION" --notes-file notes.md
+          fi

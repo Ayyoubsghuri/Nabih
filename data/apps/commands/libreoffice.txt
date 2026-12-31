@@ -1,0 +1,40 @@
+Before the command: [--project text] [--dry-run]
+calc add-sheet [--name text] [--position integer]  # Add a new sheet.
+calc get-cell <ref> [--sheet integer]  # Get a cell value.
+calc list-sheets  # List all sheets.
+calc remove-sheet <index>  # Remove a sheet by index.
+calc rename-sheet <index> <name>  # Rename a sheet.
+calc set-cell <ref> <value> [--type text] [--sheet integer] [--formula text]  # Set a cell value.
+document import <path> --output text [--name text]  # Import an existing Office/ODF file into a project JSON file.
+document import-formats  # List supported import formats.
+document info  # Show document information.
+document json  # Print raw project JSON.
+document new [--type writer|calc|impress] [--name text] [--profile text] [--output text]  # Create a new document.
+document open <path> [--output text] [--name text]  # Open a project JSON file, or import an existing Office/ODF file.
+document profiles  # List available page profiles.
+document save [path]  # Save the current document.
+export preset-info <name>  # Show preset details.
+export presets  # List export presets.
+export render <output_path> [--preset text] [--overwrite]  # Export the document to a file.
+impress add-element <slide_index> [--type text] [--text text] [--x text] [--y text] [--width text] [--height text]  # Add an element to a slide.
+impress add-slide [--title text] [--content text] [--position integer]  # Add a slide to the presentation.
+impress list-slides  # List all slides.
+impress remove-slide <index>  # Remove a slide by index.
+impress set-content <index> [--title text] [--content text]  # Update a slide's title and/or content.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
+style apply <style_name> <content_index>  # Apply a style to a content item (Writer only).
+style create <name> [--family paragraph|text] [--parent text] [--prop text (several times)]  # Create a new style.
+style list  # List all styles.
+style modify <name> [--prop text (several times)]  # Modify an existing style.
+style remove <name>  # Remove a style.
+writer add-heading [--text text] [--level integer] [--position integer]  # Add a heading to the document.
+writer add-list [--items text (several times)] [--style bullet|number] [--position integer]  # Add a list to the document.
+writer add-page-break [--position integer]  # Add a page break.
+writer add-paragraph [--text text] [--position integer] [--font-size text] [--bold] [--italic] [--alignment left|center|right|justify]  # Add a paragraph to the document.
+writer add-table [--rows integer] [--cols integer] [--position integer]  # Add a table to the document.
+writer list  # List all content items.
+writer remove <index>  # Remove a content item by index.
+writer set-text <index> <text>  # Set the text of a content item.

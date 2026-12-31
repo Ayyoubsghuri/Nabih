@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 80 352 352"><defs><clipPath id="ball"><circle cx="256" cy="256" r="168"/></clipPath>
+<linearGradient id="molten" x1=".12" y1=".06" x2=".84" y2=".95"><stop offset="0" stop-color="#A93204"/><stop offset=".36" stop-color="#DB4E07"/><stop offset=".68" stop-color="#FF7A14"/><stop offset="1" stop-color="#FF9F3A"/></linearGradient>
+<linearGradient id="light" x1=".1" y1=".95" x2=".95" y2=".2"><stop offset="0" stop-color="#FF7A14"/><stop offset=".45" stop-color="#FFB452"/><stop offset=".72" stop-color="#FFC876"/><stop offset="1" stop-color="#FF9A33"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9420A" stop-opacity=".7"/><stop offset=".5" stop-color="#FF8A1F" stop-opacity=".5"/><stop offset="1" stop-color="#F26A10" stop-opacity=".8"/></linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="15"/></filter>
+<filter id="soft2" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="11"/></filter></defs><g clip-path="url(#ball)"><circle cx="256" cy="256" r="168" fill="url(#molten)"/>
+<g filter="url(#soft)"><path d="M106.0 352.0C196.0 446.0 352.0 432.0 406.0 316.0C452.0 206.0 376.0 106.0 292.0 80.0C384.0 164.0 380.0 292.0 300.0 340.0C226.0 386.0 152.0 378.0 106.0 352.0Z" fill="url(#light)"/>
+<ellipse cx="239" cy="241" rx="111" ry="106" transform="rotate(-24 256 256)" fill="#FFFAF2"/></g>
+<g filter="url(#soft2)"><path d="M136.0 160.0C196.0 88.0 286.0 78.0 326.0 106.0C266.0 106.0 196.0 132.0 136.0 160.0Z" fill="#FF9A3D" fill-opacity=".7"/></g></g>
+<circle cx="256" cy="256" r="166.4" fill="none" stroke="url(#rim)" stroke-width="3.4"/></svg>

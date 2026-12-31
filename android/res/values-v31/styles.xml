@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The opening screen of Android 12 and later: the assistant alone on the ground of the app, without a circle. -->
+  <style name="App" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/ground</item>
+    <item name="android:colorAccent">#fbcb5e</item>
+    <item name="android:windowSplashScreenBackground">@color/ground</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/mark</item>
+    <item name="android:windowSplashScreenIconBackgroundColor">@color/ground</item>
+  </style>
+</resources>

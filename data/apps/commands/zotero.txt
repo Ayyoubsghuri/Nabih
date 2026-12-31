@@ -1,0 +1,46 @@
+Before the command: [--backend auto|sqlite|api] [--data-dir text] [--profile-dir text] [--executable text]
+app enable-local-api [--launch] [--wait-timeout integer]
+app launch [--wait-timeout integer]
+app ping
+app status
+app version
+collection create <name> [--parent text] [--library text] [--experimental]
+collection find <query> [--limit integer]
+collection get [ref]
+collection items [ref]
+collection list
+collection tree
+collection use-selected
+import file <path> [--collection text] [--tag text (several times)] [--attachments-manifest text] [--attachment-delay-ms integer] [--attachment-timeout integer]
+import json <path> [--collection text] [--tag text (several times)] [--attachment-delay-ms integer] [--attachment-timeout integer]
+item add-to-collection <item_ref> <collection_ref> [--experimental]
+item analyze [ref] --question text --model text [--include-notes] [--include-bibtex] [--include-csljson]
+item attachments [ref]
+item bibliography [ref] [--style text] [--locale text] [--linkwrap]
+item children [ref]
+item citation [ref] [--style text] [--locale text] [--linkwrap]
+item context [ref] [--include-notes] [--include-bibtex] [--include-csljson] [--include-links]
+item export [ref] --format ris|bibtex|biblatex|csljson|csv|mods|refer
+item file [ref]
+item find <query> [--collection text] [--limit integer] [--exact-title]
+item get [ref]
+item list [--limit integer]
+item move-to-collection <item_ref> <collection_ref> [--from text (several times)] [--all-other-collections] [--experimental]
+item notes [ref]
+note add <item_ref> [--text text] [--file text] [--format text|markdown|html]
+note get <ref>
+search get <ref>
+search items <ref>
+search list
+session clear-collection
+session clear-item
+session clear-library
+session history [--limit integer]
+session status
+session use-collection <collection_ref>
+session use-item <item_ref>
+session use-library <library_ref>
+session use-selected
+style list
+tag items <tag_ref>
+tag list

@@ -1,0 +1,16 @@
+deck crossfade <from_deck> <to_deck> [--secs float] [--steps integer] [--port text]  # Smooth crossfade between decks.
+deck eq --deck integer [--hi float] [--mid float] [--lo float] [--port text]  # Set EQ values (0..1; 0.5 = unity).
+deck hot-cue --deck integer --slot integer [--port text]  # Trigger hot cue 1-8.
+deck play --deck integer [--port text]  # Toggle play/pause on a deck.
+deck sync --deck integer [--port text]  # Tempo-sync deck to master.
+install-mapping [--rekordbox-dir text]  # Drop Bunker.midi.csv into rekordbox's MidiMappings folder.
+library count  # Total tracks in master.db.
+library dump [--out path]  # Export full library as JSON.
+library info <track_id>  # Show full metadata for a track.
+library search <query> [--limit integer]  # Find tracks by title/artist substring.
+mix <track_a> <track_b> [--secs float] [--port text]  # End-to-end: load track A on deck 1, load track B on deck 2, sync, crossfade.
+playlist add <playlist_name> --track-title text [--track-id integer] [--force] [--no-backup]  # Add a track to a playlist.
+playlist clear <name> [--force] [--no-backup]  # Remove all tracks from a playlist.
+playlist create <name> [--force] [--no-backup]  # Create a new playlist.
+playlist list  # List all playlists.
+status  # Report rekordbox runtime + DB + MIDI state.

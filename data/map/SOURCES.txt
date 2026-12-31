@@ -1,0 +1,7 @@
+The map of Nabih's videos.
+
+countries.json, towns.json: made with Natural Earth (naturalearthdata.com), which is in the public domain. The borders
+are those of its edition for Morocco. Simplified and packed by scripts/build-map.mjs.
+
+towns.json also has 48 towns of Morocco whose coordinates and population come, for nearly all, from GeoNames
+(https://www.geonames.org), licence Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).

@@ -1,0 +1,34 @@
+Before the command: [--session text] [--project text] [--save] [--dry-run]
+annotation add-text --start integer --end integer --text text [--x float] [--y float] [--font-size integer] [--color text] [--bg-color text]  # Add a text annotation.
+annotation list  # List all annotations.
+annotation remove <region_id>  # Remove an annotation by ID.
+crop get  # Show current crop region.
+crop set [--x float] [--y float] [--width float] [--height float]  # Set crop region (normalized 0-1 coordinates).
+export presets  # List available export presets.
+export render <output_path>  # Render the project to a video file.
+media check <path>  # Check if a video file is valid.
+media probe <path>  # Probe a video file and show metadata.
+media thumbnail <input_path> <output_path> [--time float]  # Extract a thumbnail frame from a video.
+preview capture [--recipe text] [--force] [--root-dir text]  # Capture a preview bundle for the active project.
+preview latest [--recipe text] [--root-dir text]  # Show the latest preview bundle manifest.
+preview recipes  # List available preview recipes.
+project info  # Show project information.
+project new [--video text] [--output text]  # Create a new project.
+project open <path>  # Open an existing .openscreen project.
+project save [--output text]  # Save the current project.
+project set <key> <value>  # Set a project setting (e.g., aspectRatio, wallpaper, padding).
+project set-video <path>  # Set the source video for the project.
+session list  # List all saved sessions.
+session redo  # Redo the last undone operation.
+session save  # Save session state to disk.
+session status  # Show current session status.
+session undo  # Undo the last operation.
+speed add --start integer --end integer [--speed float]  # Add a speed region.
+speed list  # List all speed regions.
+speed remove <region_id>  # Remove a speed region by ID.
+trim add --start integer --end integer  # Add a trim region (cuts this section out).
+trim list  # List all trim regions.
+trim remove <region_id>  # Remove a trim region by ID.
+zoom add --start integer --end integer [--depth integer] [--focus-x float] [--focus-y float] [--focus-mode text]  # Add a zoom region.
+zoom list  # List all zoom regions.
+zoom remove <region_id>  # Remove a zoom region by ID.

@@ -1,0 +1,30 @@
+Before the command: [--project text] [--session text] [--dry-run]
+backend status [--source text]  # Show backend availability.
+lvgl add-button [--page text] --text text [--name text] [--x integer] [--y integer] [--width integer] [--height integer]  # Add a LVGL button widget with child label.
+lvgl add-label [--page text] --text text [--name text] [--x integer] [--y integer] [--width integer] [--height integer]  # Add a LVGL label widget.
+lvgl add-page <name> [--width integer] [--height integer]  # Add a LVGL page/screen.
+lvgl backend-inspect [--source text] [--path text]  # Inspect project metadata through EEZ Studio's real Node backend.
+lvgl build-files [--path text] [--timeout integer]  # Run a configured real EEZ Studio build-files command.
+lvgl ensure-destination  # Create the build destination directory beside the project.
+lvgl simulator-build <output_dir> [--source text] [--path text] [--repository-name text] [--docker-volume text] [--timeout integer]  # Run EEZ Studio's full LVGL simulator Docker backend.
+lvgl verify-simulator <output_dir>  # Verify simulator output artifacts by structure and magic bytes.
+project add-build-file <file_name> --template text [--description text] [--replace]  # Add or replace a settings.build.files template.
+project info  # Show project summary.
+project new [--name text] [--width integer] [--height integer] [--lvgl-version text] [--destination text] [--flow-support] --output text  # Create a new native EEZ Studio LVGL project.
+project open <path>  # Open a .eez-project file.
+project pages  # List LVGL pages/screens.
+project save [path]  # Save the current project.
+project set <key> <value>  # Set a supported settings.general key.
+project set-destination <destination>  # Set settings.build.destinationFolder.
+project validate [path]  # Validate native EEZ project structure.
+project widgets [--page text]  # List LVGL widgets.
+scpi command-add <subsystem> <name> [--description text] [--response-type text]  # Add a SCPI command to a subsystem.
+scpi command-list [--subsystem text]  # List SCPI commands.
+scpi parameter-add <subsystem> <command> <name> [--type text] [--optional] [--description text]  # Add a parameter to a SCPI command.
+scpi subsystem-add <name> [--description text]  # Add a SCPI subsystem.
+scpi subsystem-list  # List SCPI subsystems.
+session list  # List saved session metadata.
+session redo  # Redo the last undone mutation.
+session save-state  # Save session metadata to disk.
+session status  # Show session status.
+session undo  # Undo the last mutation.

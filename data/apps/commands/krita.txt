@@ -1,0 +1,21 @@
+Before the command: [--project path] [--dry-run]
+canvas info  # Show canvas information.
+canvas resize [--width integer] [--height integer] [--resolution integer]  # Resize the canvas.
+export animation <output_dir> [--preset text] [--basename text]  # Export animation frames.
+export formats  # List supported export formats.
+export presets  # List available export presets.
+export render <output_path> [--preset choice] [--overwrite]  # Export/render the project to a file.
+filter apply <filter_name> [--layer text] [--config text]  # Apply a filter to a layer.
+filter list  # List available filters.
+layer add <name> [--type paintlayer|grouplayer|vectorlayer|filterlayer|filllayer|clonelayer|filelayer] [--opacity integer] [--blending text] [--hidden]  # Add a new layer to the project.
+layer list  # List all layers in the project.
+layer remove <name>  # Remove a layer by name.
+layer set <layer_name> <property_name> <value>  # Set a property on a layer (opacity, visible, blending_mode, locked).
+project info  # Show project information.
+project new [--name text] [--width integer] [--height integer] [--colorspace text] [--depth text] [--resolution integer] [--output path]  # Create a new Krita project.
+project open <path>  # Open an existing project JSON file.
+project save [--output path]  # Save the current project.
+session history  # Show session history.
+session redo  # Redo the last undone operation.
+session undo  # Undo the last operation.
+status  # Show current status (project, session, Krita version).

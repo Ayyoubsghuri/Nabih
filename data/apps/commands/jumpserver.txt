@@ -1,0 +1,67 @@
+Before the command: [--json-output] [--interactive] [--url text]
+account create --asset integer --username text [--name text] [--secret-type password|ssh_key] [--secret text] [--privileged] [--active/--inactive] [--comment text] [--output table|json|yaml] [--dry-run]  # Create a new asset account.
+account delete <account_id> [--force] [--dry-run]  # Delete an asset account.
+account get <account_id> [--output table|json|yaml]  # Get account details.
+account list [--search text] [--asset text] [--secret-type password|ssh_key] [--privileged/--unprivileged] [--active/--inactive] [--limit integer] [--offset integer] [--output table|json|yaml] [--columns text]  # List asset accounts.
+account secret history <account_id> [--output table|json|yaml]  # View password change history for an account.
+account secret view <account_id> [--output table|json|yaml]  # View an account's password/secret (requires permission).
+account template list [--search text] [--output table|json|yaml]  # List account templates.
+account update <account_id> [--username text] [--name text] [--secret-type password|ssh_key] [--secret text] [--privileged/--unprivileged] [--active/--inactive] [--output table|json|yaml] [--dry-run]  # Update an asset account.
+asset create --name text --address text --platform integer [--type host|device|database|web|cloud|gpt|ds|custom] [--nodes text] [--comment text] [--domain text] [--active/--inactive] [--output table|json|yaml] [--dry-run]  # Create a new asset.
+asset delete <asset_id> [--type host|device|database|web|cloud|gpt|ds|custom] [--force] [--dry-run]  # Delete an asset.
+asset gateway list [--search text] [--output table|json|yaml]  # List gateways.
+asset gateway test <gateway_id> [--output table|json|yaml]  # Test gateway connectivity.
+asset get <asset_id> [--type host|device|database|web|cloud|gpt|ds|custom] [--output table|json|yaml]  # Get details of a specific asset.
+asset list [--type host|device|database|web|cloud|gpt|ds|custom] [--search text] [--node text] [--platform text] [--active/--inactive] [--limit integer] [--offset integer] [--output table|json|yaml] [--columns text]  # List assets of a given type.
+asset node add-assets <node_id> --assets text [--output table|json|yaml] [--dry-run]  # Add assets to a node.
+asset node create --name text [--parent text] [--output table|json|yaml] [--dry-run]  # Create a new asset node.
+asset node delete <node_id> [--force] [--dry-run]  # Delete an asset node.
+asset node list [--parent text] [--search text] [--tree] [--output table|json|yaml]  # List asset nodes.
+asset platform list [--search text] [--category text] [--output table|json|yaml]  # List asset platforms.
+asset update <asset_id> [--type host|device|database|web|cloud|gpt|ds|custom] [--name text] [--address text] [--comment text] [--active/--inactive] [--output table|json|yaml] [--dry-run]  # Update an existing asset.
+asset zone list [--search text] [--output table|json|yaml]  # List zones.
+audit activity [--limit integer] [--offset integer] [--output table|json|yaml]  # View user activity logs.
+audit ftp [--search text] [--user text] [--limit integer] [--offset integer] [--output table|json|yaml]  # View FTP file transfer audit logs.
+audit login [--search text] [--status success|failed] [--limit integer] [--offset integer] [--output table|json|yaml]  # View user login audit logs.
+audit operate [--search text] [--user text] [--action create|update|delete] [--resource text] [--limit integer] [--offset integer] [--output table|json|yaml] [--columns text]  # View resource operation audit logs.
+audit password [--search text] [--limit integer] [--offset integer] [--output table|json|yaml]  # View password change audit logs.
+auth login --url text --username text --password text [--org text] [--insecure] [--output table|json|yaml]  # Authenticate to JumpServer and store session token.
+auth logout  # Clear the current session and remove stored credentials.
+auth org [org_id] [--list] [--output table|json|yaml]  # Switch or list organizations (multi-org deployments).
+auth status [--output table|json|yaml]  # Show current authentication status.
+label list [--search text] [--output table|json|yaml]  # List labels.
+ops adhoc-list [--search text] [--limit integer] [--offset integer] [--output table|json|yaml]  # List ad-hoc command executions.
+ops job-list [--search text] [--limit integer] [--offset integer] [--output table|json|yaml]  # List execution jobs.
+ops job-log <execution_id> [--output table|json|yaml]  # Get job execution log.
+ops playbook-list [--search text] [--output table|json|yaml]  # List Ansible playbooks.
+perm assets <perm_id> [--output table|json|yaml]  # List assets authorized by a permission.
+perm create --name text [--users text] [--user-groups text] [--assets text] [--nodes text] [--actions text] [--date-start text] [--date-expired text] [--active/--inactive] [--output table|json|yaml] [--dry-run]  # Create a new asset permission.
+perm delete <perm_id> [--force] [--dry-run]  # Delete an asset permission.
+perm get <perm_id> [--output table|json|yaml]  # Get permission details.
+perm list [--search text] [--user text] [--active/--inactive] [--limit integer] [--offset integer] [--output table|json|yaml] [--columns text]  # List asset permissions.
+perm update <perm_id> [--name text] [--users text] [--user-groups text] [--assets text] [--nodes text] [--actions text] [--active/--inactive] [--output table|json|yaml] [--dry-run]  # Update an asset permission.
+perm users <perm_id> [--output table|json|yaml]  # List users assigned to a permission.
+role bindings [--user text] [--role text] [--output table|json|yaml]  # List role bindings.
+role list [--search text] [--output table|json|yaml]  # List roles.
+session command list [--session text] [--user text] [--search text] [--risk 0|1|2|3|4|5] [--limit integer] [--offset integer] [--output table|json|yaml] [--columns text]  # List command records.
+session get <session_id> [--output table|json|yaml]  # Get session details.
+session kill <session_id> [--force] [--dry-run]  # Kill an active session.
+session list [--search text] [--user text] [--asset text] [--protocol ssh|rdp|vnc|telnet|mysql|redis|http|k8s] [--active/--finished] [--limit integer] [--offset integer] [--output table|json|yaml] [--columns text]  # List terminal sessions.
+session replay <session_id> [--output table|json|yaml]  # Get session replay URL/info.
+session terminal list [--search text] [--output table|json|yaml]  # List terminal components (KoKo, Lion, etc.).
+session terminal status <terminal_id> [--output table|json|yaml]  # Get terminal component status (CPU, memory, connections).
+system health [--output table|json|yaml]  # Check system health.
+system info [--output table|json|yaml]  # Show system information.
+system settings [--search text] [--category text] [--output table|json|yaml]  # List system settings.
+user create --name text --username text --email text [--password text] [--role Admin|User|Auditor] [--active/--inactive] [--output table|json|yaml] [--dry-run]  # Create a new user.
+user delete <user_id> [--force] [--dry-run]  # Delete a user.
+user get <user_id> [--output table|json|yaml]  # Get user details.
+user group create --name text [--comment text] [--output table|json|yaml] [--dry-run]  # Create a user group.
+user group list [--search text] [--output table|json|yaml]  # List user groups.
+user group members <group_id> [--output table|json|yaml]  # List members of a user group.
+user list [--search text] [--source text] [--active/--inactive] [--limit integer] [--offset integer] [--output table|json|yaml] [--columns text]  # List users.
+user my-assets [--search text] [--output table|json|yaml]  # List assets the current user can access.
+user profile [--output table|json|yaml]  # Show current user profile.
+user reset-password <user_id> --password text [--force] [--yes] [--output table|json|yaml] [--dry-run]  # Reset a user's password.
+user unblock <user_id> [--output table|json|yaml] [--dry-run]  # Unblock a locked user.
+user update <user_id> [--name text] [--email text] [--role Admin|User|Auditor] [--active/--inactive] [--output table|json|yaml] [--dry-run]  # Update a user.

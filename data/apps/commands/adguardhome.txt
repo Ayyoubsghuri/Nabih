@@ -1,0 +1,44 @@
+Before the command: [--host text] [--port integer] [--username text] [--password text] [--config path] [--https]
+blocked-services list
+blocked-services set <services...>
+blocking parental disable
+blocking parental enable
+blocking parental status
+blocking safebrowsing disable
+blocking safebrowsing enable
+blocking safebrowsing status
+blocking safesearch disable
+blocking safesearch enable
+blocking safesearch status
+clients add --name text --ip text
+clients list
+clients remove --name text
+clients show --name text
+config save  # Save connection settings to config file.
+config show  # Show current connection settings.
+config test  # Test connection to AdGuardHome.
+dhcp add-static --mac text --ip text [--hostname text]
+dhcp leases
+dhcp remove-static --mac text --ip text [--hostname text]
+dhcp status
+filter add --url text --name text [--whitelist]  # Add a new filter subscription.
+filter disable --url text --name text [--whitelist]  # Disable a filter subscription.
+filter enable --url text --name text [--whitelist]  # Enable a filter subscription.
+filter list  # List all filter subscriptions.
+filter refresh [--whitelist]  # Trigger manual update of all filters.
+filter remove --url text [--whitelist]  # Remove a filter subscription.
+filter status  # Show filtering enabled/disabled state.
+filter toggle <state>  # Enable or disable filtering globally.
+log clear
+log config [--enabled/--disabled] [--interval integer]
+log show [--limit integer] [--offset integer]
+rewrite add --domain text --answer text
+rewrite list
+rewrite remove --domain text --answer text
+server restart  # Restart AdGuardHome.
+server status  # Show server status.
+server version  # Show AdGuardHome version.
+stats config [--interval integer]
+stats reset
+stats show
+tls status

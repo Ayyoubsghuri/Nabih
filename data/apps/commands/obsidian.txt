@@ -1,0 +1,15 @@
+Before the command: [--host text] [--api-key text]
+command execute <command_id>  # Execute an Obsidian command by ID.
+command list  # List available Obsidian commands.
+note active  # Get the currently active note in Obsidian.
+note open <path>  # Open a note in Obsidian.
+search query <query> [--type dql|jsonlogic]  # Search vault using Obsidian's structured search engine.
+search simple <query> [--context-length integer]  # Simple text search across the vault.
+server status  # Check if Obsidian REST API is running.
+session status  # Show current session state.
+vault append <path> --content text [--position end|beginning]  # Append or prepend content to a note.
+vault create <path> [--content text] [--file path]  # Create a new note in the vault.
+vault delete <path>  # Delete a note from the vault.
+vault list [path]  # List files and folders in the vault.
+vault read <path>  # Read a note's content.
+vault update <path> [--content text] [--file path]  # Update an existing note (overwrites content).

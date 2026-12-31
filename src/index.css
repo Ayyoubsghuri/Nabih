@@ -1,0 +1,545 @@
+@import "tailwindcss";
+/* The letters of the window are Nabih's own: the same without the internet. */
+@font-face { font-family: "Jakarta"; font-weight: 200 800; font-display: swap; src: url("../data/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2"); }
+@font-face { font-family: "DM"; font-weight: 100 1000; font-display: swap; src: url("../data/fonts/dm-sans-latin-var.woff2") format("woff2"); }
+@font-face { font-family: "Alexandria"; font-weight: 100 900; font-display: swap; unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF; src: url("../data/fonts/alexandria-arabic-var.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; src: url("../data/fonts/instrument-serif-italic.woff2") format("woff2"); }
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-display: "Jakarta", "Plus Jakarta Sans", "Alexandria", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+/* Every theme has a paper (the chat), a light (behind the files) and an ink, in a black frame. */
+:root {
+  /* Light: warm paper. */
+  --background: #fbf4ec;
+  --surface: #fffaf4;
+  --surface-elevated: #f7ece0;
+  --surface-muted: #f3e4d5;
+  --surface-hover: #ecd9c6;
+  --foreground: #2a1207;
+  --muted-foreground: #654535;
+  --subtle-foreground: #795848;
+  --border: #ead6c4;
+  --border-strong: #d6b79e;
+
+  --accent: #c9420a;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(240, 90, 16, 0.13);
+  --accent-text: #a8330a;
+  --ring: #e8501f;
+
+  --success: #3f7a2f;
+  --warning: #91600a;
+  --danger: #b3261e;
+
+  /* The ball: its dark heart, its embers, its flame, its light. */
+  --orb-0: #1a0401;
+  --orb-1: #8a1f03;
+  --orb-2: #e2560a;
+  --orb-3: #ffa53f;
+  --orb-4: #fff0cf;
+
+  /* The logo: by day its heart is light. */
+  --mark: color-mix(in srgb, var(--orb-3) 22%, var(--orb-2));
+
+  color-scheme: light;
+}
+
+.dark {
+  --background: #080201;
+  --surface: #180b06;
+  --surface-elevated: #100603;
+  --surface-muted: #25130b;
+  --surface-hover: #341b10;
+  --foreground: #fff3e8;
+  --muted-foreground: #d6bba9;
+  --subtle-foreground: #a98a78;
+  --border: #2f1a10;
+  --border-strong: #52301e;
+
+  --accent: #ff7417;
+  --accent-foreground: #1d0800;
+  --accent-soft: rgba(255, 116, 23, 0.17);
+  --accent-text: #ffa25c;
+  --ring: #ff7a1a;
+
+  --success: #86c96f;
+  --warning: #f0b84e;
+  --danger: #ff8f7e;
+
+  color-scheme: dark;
+}
+
+/* Accent presets ("ember", above, is the default): the paper, the light and the ball take the colour. */
+[data-accent="cobalt"] {
+  --accent: #2563eb; --accent-foreground: #ffffff; --accent-soft: rgba(37, 99, 235, 0.12); --accent-text: #1d4ed8; --ring: #2563eb;
+  --orb-0: #020617; --orb-1: #12307f; --orb-2: #2563eb; --orb-3: #7db0ff; --orb-4: #eaf3ff;
+  --background: #f5f8fd; --surface: #ffffff; --surface-elevated: #eaf0fa; --surface-muted: #e3ebf8; --surface-hover: #d6e1f3; --foreground: #0d1a33; --muted-foreground: #41516f; --subtle-foreground: #586986; --border: #d3deef; --border-strong: #aabedd;
+}
+.dark[data-accent="cobalt"] {
+  --accent: #60a5fa; --accent-foreground: #061027; --accent-soft: rgba(96, 165, 250, 0.16); --accent-text: #86bcff; --ring: #60a5fa;
+
+  --background: #02040b; --surface: #0a1122; --surface-elevated: #060b18; --surface-muted: #121c35; --surface-hover: #1a2849; --foreground: #eef4ff; --muted-foreground: #b2c1dd; --subtle-foreground: #8294b5; --border: #17233f; --border-strong: #2b3f69;
+}
+
+[data-accent="emerald"] {
+  --accent: #047857; --accent-foreground: #ffffff; --accent-soft: rgba(5, 150, 105, 0.13); --accent-text: #047857; --ring: #059669;
+  --orb-0: #01130d; --orb-1: #065f46; --orb-2: #10a273; --orb-3: #79e6bd; --orb-4: #ecfff7;
+  --background: #f3faf6; --surface: #fdfffe; --surface-elevated: #e8f4ee; --surface-muted: #dfefe7; --surface-hover: #cfe5da; --foreground: #0b2219; --muted-foreground: #3d5b4f; --subtle-foreground: #527064; --border: #cfe4d9; --border-strong: #a2c9b7;
+}
+.dark[data-accent="emerald"] {
+  --accent: #34d399; --accent-foreground: #03241a; --accent-soft: rgba(52, 211, 153, 0.15); --accent-text: #5fe0b0; --ring: #34d399;
+
+  --background: #010705; --surface: #071510; --surface-elevated: #040e0a; --surface-muted: #0d221a; --surface-hover: #143126; --foreground: #ecfbf4; --muted-foreground: #aeccbf; --subtle-foreground: #7f9f91; --border: #112a20; --border-strong: #234c3c;
+}
+
+[data-accent="slate"] {
+  --accent: #18181b; --accent-foreground: #fafafa; --accent-soft: rgba(24, 24, 27, 0.08); --accent-text: #18181b; --ring: #52525b;
+  --orb-0: #0b0b0d; --orb-1: #37383e; --orb-2: #7b7e87; --orb-3: #c9ccd3; --orb-4: #ffffff;
+  --background: #f6f6f7; --surface: #ffffff; --surface-elevated: #ededef; --surface-muted: #e6e6e9; --surface-hover: #dadade; --foreground: #18181b; --muted-foreground: #4b4b52; --subtle-foreground: #62626a; --border: #dcdce0; --border-strong: #b9b9c0;
+}
+.dark[data-accent="slate"] {
+  --accent: #ececef; --accent-foreground: #141416; --accent-soft: rgba(236, 236, 239, 0.12); --accent-text: #dcdce3; --ring: #a1a1aa;
+
+  --background: #060607; --surface: #131316; --surface-elevated: #0c0c0e; --surface-muted: #1e1e22; --surface-hover: #2a2a30; --foreground: #f5f5f7; --muted-foreground: #bdbdc6; --subtle-foreground: #90909a; --border: #26262b; --border-strong: #44444c;
+}
+
+[data-accent="amber"] {
+  --accent: #a85a06; --accent-foreground: #ffffff; --accent-soft: rgba(217, 119, 6, 0.14); --accent-text: #92500a; --ring: #d97706;
+  --orb-0: #1a0c01; --orb-1: #7a3e04; --orb-2: #dd8a0c; --orb-3: #ffcf57; --orb-4: #fffbe4;
+}
+.dark[data-accent="amber"] {
+  --accent: #fbb03c; --accent-foreground: #241203; --accent-soft: rgba(251, 176, 60, 0.15); --accent-text: #ffc569; --ring: #fbb03c;
+
+}
+
+[data-accent="horizon"] {
+  --accent: #0f6de4; --accent-foreground: #ffffff; --accent-soft: rgba(20, 118, 245, 0.12); --accent-text: #0a59bf; --ring: #1c86ff;
+  --orb-0: #010a1f; --orb-1: #062f80; --orb-2: #1270ff; --orb-3: #7dbbff; --orb-4: #f2f8ff;
+  --background: #f4f9ff; --surface: #ffffff; --surface-elevated: #e9f2fd; --surface-muted: #dfebfb; --surface-hover: #cde0f8; --foreground: #0a2a5c; --muted-foreground: #3d5883; --subtle-foreground: #526a92; --border: #d0e0f5; --border-strong: #a3c1e9;
+}
+.dark[data-accent="horizon"] {
+  --accent: #1b76f0; --accent-foreground: #ffffff; --accent-soft: rgba(60, 146, 255, 0.17); --accent-text: #83bcff; --ring: #3d97ff;
+
+  --background: #010814; --surface: #07152c; --surface-elevated: #040e1f; --surface-muted: #0d2042; --surface-hover: #142e5b; --foreground: #f1f7ff; --muted-foreground: #afc4e4; --subtle-foreground: #7f98bf; --border: #11284d; --border-strong: #25487a;
+}
+/* The two panels. Paper and ink by day, then by night; the five colours of the light, and those of the small labels. */
+:root { --go: #2bb3a1; --paper: #f6d9b4; --ink: #d8400a; --glow-0: #170906; --glow-1: #ff6a13; --glow-2: #ffc46b; --glow-3: #e0225a; --glow-4: #5a2be0; --label-1: #ffd36b; --label-2: #9cc3ff; }
+[data-accent="horizon"] { --go: #ffd98a; --paper: #c4dffb; --ink: #0b5fd8; --glow-0: #030d24; --glow-1: #1c7dff; --glow-2: #b5e4ff; --glow-3: #14b8c9; --glow-4: #4a3df0; --label-1: #ffd98a; --label-2: #a9ecd2; }
+[data-accent="cobalt"] { --go: #c6f24e; --paper: #c9dbfb; --ink: #3a3be0; --glow-0: #060a2a; --glow-1: #2b6bff; --glow-2: #8fd0ff; --glow-3: #c03bff; --glow-4: #ff6f91; --label-1: #ffd36b; --label-2: #b9f0c8; }
+[data-accent="emerald"] { --go: #ffe05c; --paper: #cfe6b0; --ink: #cc2c81; --glow-0: #03201b; --glow-1: #17ae7b; --glow-2: #d6f27a; --glow-3: #ff7a3c; --glow-4: #2f6bff; --label-1: #ffd36b; --label-2: #8fb8ff; }
+[data-accent="slate"] { --go: #f4f4f6; --paper: #dcdce0; --ink: #55565e; --glow-0: #0d0d10; --glow-1: #6b6e78; --glow-2: #d9dbe2; --glow-3: #34353c; --glow-4: #a8abb6; --label-1: #ffffff; --label-2: #c9ccd6; }
+[data-accent="amber"] { --go: #2bb3a1; --paper: #f8e3a0; --ink: #a85206; --glow-0: #1c0f03; --glow-1: #f5a524; --glow-2: #ffe48a; --glow-3: #e8552b; --glow-4: #1f9a8a; --label-1: #ffffff; --label-2: #a8dcd2; }
+.dark { --paper: #22150d; --ink: #ff8a45; }
+.dark[data-accent="horizon"] { --paper: #0a1f3f; --ink: #7dbaff; }
+.dark[data-accent="cobalt"] { --paper: #10193d; --ink: #9aa6ff; }
+.dark[data-accent="emerald"] { --paper: #0e2a1d; --ink: #ff8cc6; }
+.dark[data-accent="slate"] { --paper: #212126; --ink: #c9ccd6; }
+.dark[data-accent="amber"] { --paper: #231a0a; --ink: #ffcc5c; }
+
+/* The black frame, and what is black glass in every theme: the bars, the message box, the words of the user. Light words on it. */
+.night {
+  --background: #161718; --surface: #2a2b2d; --surface-elevated: #232426; --surface-muted: rgb(255 255 255 / 0.09); --surface-hover: rgb(255 255 255 / 0.15);
+  --foreground: #f6f6f3; --muted-foreground: #cfcfca; --subtle-foreground: #a8a8a3; --border: rgb(255 255 255 / 0.13); --border-strong: rgb(255 255 255 / 0.28);
+  --accent-text: color-mix(in srgb, var(--glow-2) 62%, #fff); --accent-soft: rgb(255 255 255 / 0.13); --ring: #ffffff; --danger: #ff9a8b; --success: #8fd17a; --warning: #f0b84e;
+}
+/* What lies on the paper takes its colour. */
+.paper {
+  --background: var(--paper); --surface: color-mix(in srgb, var(--paper) 48%, #fff); --surface-elevated: color-mix(in srgb, var(--paper) 26%, #fff); --surface-muted: color-mix(in srgb, var(--paper) 78%, #fff); --surface-hover: color-mix(in srgb, var(--paper) 90%, #fff);
+  --foreground: #161412; --muted-foreground: color-mix(in srgb, var(--paper) 22%, #1b1714); --subtle-foreground: color-mix(in srgb, var(--paper) 28%, #1b1714); --border: color-mix(in srgb, var(--paper) 86%, #000); --border-strong: color-mix(in srgb, var(--paper) 66%, #000);
+  --accent-text: color-mix(in srgb, var(--ink) 74%, #000); --success: #2f6a22; --warning: #7a4d04; --danger: #a51d16;
+}
+.dark .paper {
+  --surface: color-mix(in srgb, var(--paper) 93%, #fff); --surface-elevated: color-mix(in srgb, var(--paper) 89%, #fff); --surface-muted: color-mix(in srgb, var(--paper) 88%, #fff); --surface-hover: color-mix(in srgb, var(--paper) 85%, #fff);
+  --foreground: #fbf7f1; --muted-foreground: color-mix(in srgb, var(--paper) 20%, #fff); --subtle-foreground: color-mix(in srgb, var(--paper) 28%, #fff); --border: color-mix(in srgb, var(--paper) 84%, #fff); --border-strong: color-mix(in srgb, var(--paper) 66%, #fff);
+  --accent-text: var(--ink); --success: #8fd17a; --warning: #f0b84e; --danger: #ff9a8b;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.dark body {
+  letter-spacing: 0.006em;
+}
+
+/* These letters stand close: a little more room between the words. */
+.font-display { word-spacing: 0.09em; }
+
+/* Subtle top/bottom fade mask for chat stream like the workbench reference */
+.chat-stream-mask {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 28px,
+    black calc(100% - 16px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 28px,
+    black calc(100% - 16px),
+    transparent 100%
+  );
+}
+
+/* Subtle custom scrollbars */
+.relay-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.relay-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.relay-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+.relay-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--subtle-foreground);
+}
+
+/* Crisp Markdown typography for left-pane assistant responses */
+.relay-prose {
+  font-size: 0.875rem;
+  line-height: 1.62;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.relay-prose-compact {
+  font-size: 0.8125rem;
+  line-height: 1.54;
+}
+.relay-prose p {
+  margin-top: 0;
+  margin-bottom: 0.78em;
+}
+.relay-prose p:last-child {
+  margin-bottom: 0;
+}
+.relay-prose h1,
+.relay-prose h2,
+.relay-prose h3,
+.relay-prose h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  margin-top: 1.15em;
+  margin-bottom: 0.4em;
+  line-height: 1.32;
+}
+.relay-prose h1:first-child,
+.relay-prose h2:first-child,
+.relay-prose h3:first-child {
+  margin-top: 0;
+}
+.relay-prose h1 { font-size: 1.18rem; }
+.relay-prose h2 { font-size: 1.05rem; }
+.relay-prose h3 { font-size: 0.94rem; }
+.relay-prose ul,
+.relay-prose ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.8em;
+  padding-inline-start: 1.25rem;
+}
+.relay-prose ul { list-style-type: disc; }
+.relay-prose ol { list-style-type: decimal; }
+.relay-prose li {
+  margin-bottom: 0.25em;
+}
+.relay-prose li::marker {
+  color: var(--subtle-foreground);
+}
+.relay-prose a {
+  color: var(--accent-text);
+  text-decoration: none;
+  word-break: break-word;
+}
+.relay-prose a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.relay-prose strong {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.relay-prose blockquote {
+  margin: 0.75em 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--muted-foreground);
+}
+.relay-prose hr {
+  margin: 1.1em 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.relay-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85em 0;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.relay-prose th,
+.relay-prose td {
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+.relay-prose th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+  background-color: var(--surface-muted);
+}
+.relay-prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  padding: 0.12em 0.35em;
+  border-radius: 0.3rem;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+/* Nabih: Arabic / French / English mixed content — each paragraph picks its own direction. */
+.relay-prose p,
+.relay-prose li,
+.relay-prose h1,
+.relay-prose h2,
+.relay-prose h3,
+.relay-prose h4,
+.relay-prose th,
+.relay-prose td,
+.relay-prose blockquote {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.relay-prose img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 0.75rem auto;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+
+/* Document preview "paper" is always white: force dark text regardless of the app theme. */
+.doc-paper .relay-prose,
+.doc-paper .relay-prose p,
+.doc-paper .relay-prose li,
+.doc-paper .relay-prose td {
+  color: #27272a;
+}
+.doc-paper .relay-prose h1,
+.doc-paper .relay-prose h2,
+.doc-paper .relay-prose h3,
+.doc-paper .relay-prose h4,
+.doc-paper .relay-prose strong {
+  color: #111113;
+}
+.doc-paper .relay-prose th {
+  background: #18181b;
+  color: #fafafa;
+}
+.doc-paper .relay-prose th strong {
+  color: #fafafa;
+}
+.doc-paper .relay-prose td,
+.doc-paper .relay-prose th,
+.doc-paper .relay-prose table {
+  border-color: #e4e4e7;
+}
+
+/* ---- Desktop app (Electron): no Windows title bar; Nabih's top bars are the draggable title bar. ---- */
+.is-desktop .app-titlebar {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.is-desktop .app-titlebar button,
+.is-desktop .app-titlebar a,
+.is-desktop .app-titlebar input,
+.is-desktop .app-titlebar [role="tab"],
+.is-desktop .app-titlebar [role="combobox"] {
+  -webkit-app-region: no-drag;
+}
+/* Room for the native minimise / maximise / close buttons (Windows, Linux) at the top right. */
+.is-desktop:not(.is-mac) .titlebar-end {
+  padding-right: 150px;
+}
+@media (max-width: 1023px) {
+  .is-desktop:not(.is-mac) .titlebar-end-sm {
+    padding-right: 150px;
+  }
+}
+/* Panels and dialogs stay below the title bar: up there are the buttons of the window, and a click would close Nabih. */
+.is-desktop .app-sheet {
+  top: 64px;
+  border-top-width: 1px;
+}
+.is-desktop .app-dialog {
+  top: calc(50% + 32px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+/* Room for the macOS traffic lights at the top left. */
+.is-desktop.is-mac .titlebar-start {
+  padding-left: 84px;
+}
+
+/* Live thinking: moving dots, shimmering label, blinking caret, soft glowing border. */
+.thinking-dots { display: inline-flex; gap: 3px; align-items: center; }
+.thinking-dots i {
+  width: 4px; height: 4px; border-radius: 9999px; background: currentColor;
+  animation: thinking-dot 1.2s ease-in-out infinite;
+}
+.thinking-dots i:nth-child(2) { animation-delay: 0.15s; }
+.thinking-dots i:nth-child(3) { animation-delay: 0.3s; }
+.thinking-shimmer {
+  background: linear-gradient(90deg, var(--muted-foreground) 35%, var(--foreground) 50%, var(--muted-foreground) 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: thinking-shimmer 2s linear infinite;
+}
+.thinking-caret {
+  display: inline-block; width: 6px; height: 1em; margin-inline-start: 3px; vertical-align: -0.15em;
+  border-radius: 1px; background: currentColor; animation: thinking-caret 1s steps(2, jump-none) infinite;
+}
+.thinking-live { animation: thinking-glow 2.4s ease-in-out infinite; }
+@keyframes thinking-dot { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+@keyframes thinking-shimmer { from { background-position: 120% 0; } to { background-position: -30% 0; } }
+@keyframes thinking-caret { from { opacity: 1; } to { opacity: 0; } }
+@keyframes thinking-glow { 0%, 100% { border-color: var(--border); } 50% { border-color: var(--border-strong); } }
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dots i, .thinking-shimmer, .thinking-caret, .thinking-live { animation: none; }
+  .thinking-shimmer { color: inherit; background: none; }
+}
+
+/* ---- The black frame, its bars and its two panels ---- */
+.frame { background: #0f1011; }
+.bar { background: #0f1011; border-radius: 999px; }
+.panel { position: relative; overflow: hidden; border-radius: 26px; background: var(--background); color: var(--foreground); }
+.dark .panel.paper { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+.go-pill { background: var(--go); color: #0f1011; transition: filter 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.go-pill:hover { filter: brightness(1.1); }
+.go-pill:active { transform: scale(0.97); }
+/* A fine grain on the light: no steps between its colours. */
+.light-grain { position: absolute; inset: 0; opacity: 0.16; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.home-card { background: rgb(20 21 22 / 0.95); box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px rgb(255 255 255 / 0.14); }
+.sticker { display: inline-block; white-space: nowrap; border-radius: 12px; padding: 8px 16px; background: var(--label-1); color: #17140f; font: 500 18px/1.25 var(--font-display); letter-spacing: -0.03em; word-spacing: 0.09em; box-shadow: 0 14px 26px -10px rgb(0 0 0 / 0.6), inset 0 1px rgb(255 255 255 / 0.65), inset 0 -2px rgb(0 0 0 / 0.12); }
+.sticker-two { background: var(--label-2); }
+.ink-tile { display: grid; place-items: center; flex: none; background: #17181a; color: #fff; }
+.dark .ink-tile { background: rgb(0 0 0 / 0.42); }
+.big-word { font-family: "Instrument Serif", var(--font-display); font-style: italic; font-weight: 400; font-size: 1.16em; line-height: 0.85; letter-spacing: -0.02em; color: var(--ink); }
+.big-word:lang(ar) { font: inherit; letter-spacing: 0; color: var(--ink); }
+
+.composer { background: linear-gradient(#2b2c2e, #191a1b); color: var(--foreground); border: 1px solid rgb(255 255 255 / 0.1); box-shadow: inset 0 1px rgb(255 255 255 / 0.13), 0 16px 30px -18px rgb(0 0 0 / 0.7); }
+.composer:focus-within { border-color: rgb(255 255 255 / 0.3); box-shadow: inset 0 1px rgb(255 255 255 / 0.13), 0 16px 30px -18px rgb(0 0 0 / 0.7), 0 0 0 4px color-mix(in srgb, var(--ink) 26%, transparent); }
+
+/* The one round button: talk, send, stop. White on the black box, black on the paper. */
+.fire-button { background: linear-gradient(#2d2e30, #161718); color: #fff; box-shadow: inset 0 1px rgb(255 255 255 / 0.2), 0 8px 18px -10px rgb(0 0 0 / 0.8); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s; }
+.night .fire-button { background: linear-gradient(#fff, #dcdcd8); color: #111; }
+.fire-button:hover { transform: scale(1.05); }
+.fire-button:active { transform: scale(0.95); }
+
+.user-bubble { background: linear-gradient(#2d2e30, #1a1b1c); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 10px 24px -16px rgb(0 0 0 / 0.8); }
+
+/* Words out of a blur. */
+.word-in { animation: word-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes word-in { from { opacity: 0; filter: blur(10px); transform: translateY(0.25em); } to { opacity: 1; filter: none; transform: none; } }
+
+/* The assistant at work: its eyes go left and right, and blink. */
+.bot-busy .bot-eyes { transform-origin: 256px 240px; animation: bot-look 2.4s ease-in-out infinite; }
+.orb-breath { animation: orb-breath 3.2s ease-in-out infinite alternate; }
+@keyframes bot-look { 0%, 100% { transform: translateX(-26px); } 38%, 46% { transform: translateX(26px); } 49% { transform: translateX(26px) scaleY(0.12); } 52%, 60% { transform: translateX(26px); } }
+@keyframes orb-breath { from { transform: scale(0.97); } to { transform: scale(1.03); } }
+
+/* Cards in a row that goes on to the side. */
+.card-row { scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; }
+.card-row::-webkit-scrollbar { display: none; }
+.card-row > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) {
+  .word-in, .bot-busy .bot-eyes, .orb-breath { animation: none; }
+}
+
+/* Chart read-out. */
+.chart-tip {
+  position: absolute; left: 0; top: 0; z-index: 10; min-width: 11rem; max-width: 17rem; pointer-events: none;
+  padding: 0.6rem 0.75rem; border-radius: 0.75rem; background: var(--foreground); color: var(--background); font-size: 12.5px;
+  box-shadow: 0 10px 30px rgb(30 20 8 / 0.22); transition: transform 0.28s cubic-bezier(0.25, 1.35, 0.45, 1);
+}
+.dark .chart-tip { background: var(--surface-hover); color: var(--foreground); }
+.chart-tip p { margin-bottom: 0.3rem; font-size: 11px; opacity: 0.78; }
+.chart-tip div { display: flex; align-items: center; gap: 0.5rem; line-height: 1.75; }
+.chart-tip i { width: 9px; height: 9px; border-radius: 2.5px; flex: none; }
+.chart-tip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart-tip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart-tip em { font-style: normal; font-weight: 400; opacity: 0.78; }
+
+/* ---- Glass: Windows blurs what is behind the window, Nabih only colours it. Words keep a ground that is strong enough to read. ---- */
+.glass, .glass body, .glass #root, .glass .frame { background: transparent; }
+.glass .frame { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.glass .app-titlebar { background: linear-gradient(rgb(15 16 17 / 0.74), rgb(15 16 17 / 0.62)); margin-bottom: 10px; box-shadow: inset 0 -1px rgb(255 255 255 / 0.1); }
+.glass .bar { background: rgb(15 16 17 / 0.7); }
+.glass .panel { background: color-mix(in srgb, var(--background) 64%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.34), inset 0 1px rgb(255 255 255 / 0.5), 0 18px 40px -24px rgb(0 0 0 / 0.6); }
+.dark.glass .panel, .dark.glass .panel.paper { background: color-mix(in srgb, var(--background) 60%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px rgb(255 255 255 / 0.18), 0 18px 40px -24px rgb(0 0 0 / 0.8); }
+.glass .panel:has(> .light-colours) { background: transparent; }
+.glass .panel .light-colours { opacity: 0.5; }
+.glass .home-card { background: rgb(20 21 22 / 0.72); backdrop-filter: blur(24px) saturate(1.3); }
+.glass .composer { background: linear-gradient(rgb(43 44 46 / 0.86), rgb(25 26 27 / 0.86)); }
+.glass .app-sheet, .glass .app-dialog { background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(30px) saturate(1.4); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass .app-titlebar, .glass .bar { background: #0f1011; }
+  .glass .panel, .dark.glass .panel, .dark.glass .panel.paper { background: var(--background); }
+  .glass .panel .light-colours { opacity: 1; }
+  .glass .app-sheet, .glass .app-dialog { background: var(--surface); }
+}

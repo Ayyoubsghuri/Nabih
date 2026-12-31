@@ -1,0 +1,23 @@
+Before the command: [--host text] [--port integer] [--token text] [--config text]
+block children <block_id>  # Get child blocks.
+block delete <block_id>  # Delete a block.
+block get <block_id>  # Get block kramdown source.
+block insert [data] [--previous text] [--parent text] [--next text] [--data-type text]  # Insert a block. Data reads from stdin when '-' or omitted.
+block update <block_id> [data] [--data-type text]  # Update a block's content. Data reads from stdin when '-' or omitted.
+doc create <notebook_id> <path> [--md text]  # Create a document with optional Markdown content.
+doc get <doc_id>  # Get document info by ID.
+doc list <notebook_id> [path]  # List documents at a path.
+doc remove <doc_id>  # Remove a document.
+doc rename <doc_id> <title>  # Rename a document.
+doc tree <notebook_id> [--path text] [--depth integer]  # List document tree.
+export md <doc_id>  # Export a document as Markdown.
+notebook create <name>  # Create a new notebook.
+notebook list  # List all notebooks.
+notebook open <notebook_id>  # Open a notebook.
+notebook remove <notebook_id>  # Remove a notebook by ID.
+notebook rename <notebook_id> <name>  # Rename a notebook.
+search <query>  # Full-text search across all blocks.
+sql <stmt>  # Execute a SQL query on the block database.
+status  # Show connection and session status.
+tag list  # List all tags (including nested tags).
+version  # Show SiYuan kernel version.

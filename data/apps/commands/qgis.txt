@@ -1,0 +1,26 @@
+Before the command: [--project path]
+export image <output_path> --layout text [--dpi float] [--overwrite]  # Export a named print layout as an image file.
+export pdf <output_path> --layout text [--dpi float] [--force-vector] [--force-raster] [--georeference/--no-georeference] [--overwrite]  # Export a named print layout as PDF.
+export presets  # List supported export formats and their backend algorithms.
+feature add --layer text --wkt text [--attr text (several times)]  # Add a feature to a vector layer using WKT geometry.
+feature list --layer text [--limit integer]  # List features from a vector layer.
+layer create-vector --name text --geometry point|linestring|polygon [--crs text] [--field text (several times)]  # Create a GeoPackage-backed vector layer in the current project.
+layer info <identifier>  # Show detailed information for a layer.
+layer list  # List layers in the current project.
+layer remove <identifier>  # Remove a layer from the current project.
+layout add-label --layout text --text text --x float --y float --width float --height float [--font-size float]  # Add a label item to a print layout.
+layout add-map --layout text --x float --y float --width float --height float [--extent text]  # Add a map item to a print layout.
+layout create --name text [--page-size text] [--orientation portrait|landscape]  # Create a print layout.
+layout info <name>  # Show detailed information for a print layout.
+layout list  # List print layouts in the current project.
+layout remove <name>  # Remove a print layout from the project.
+process help <algorithm_id>  # Show parameter and output details for a processing algorithm.
+process list  # List installed QGIS processing algorithms.
+process run <algorithm_id> [--param text (several times)]  # Run a QGIS processing algorithm through qgis_process.
+project info  # Show information about the current QGIS project.
+project new --output path [--title text] [--crs text]  # Create a new saved QGIS project.
+project open <project_path>  # Open an existing QGIS project.
+project save [output_path]  # Save the current QGIS project.
+project set-crs <crs>  # Set the active project's CRS.
+session history [--limit integer]  # Show recent command history.
+session status  # Show the current session status.

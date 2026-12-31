@@ -1,0 +1,303 @@
+account-export get <export_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get account export info
+account-exports create [--data text] [--extra-params text]  # Add export
+account-exports list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List account exports
+activity-feed list [--count integer] [--offset integer] [--extra-params text]  # Get latest chimp chatter
+audiences create <audience_id> [--data text] [--merge-field-validation-mode text] [--data-mode text] [--extra-params text]  # Add Contact
+audiences get <audience_id> <contact_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get Contact
+audiences list <audience_id> [--fields text] [--exclude-fields text] [--count integer] [--cursor text] [--created-before text] [--created-since text] [--updated-before text] [--updated-since text] [--sort-field text] [--sort-dir text] [--extra-params text]  # Get Contacts
+audiences update <audience_id> <contact_id> [--data text] [--merge-field-validation-mode text] [--data-mode text] [--extra-params text]  # Update Contact
+authorized-apps get <app_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get authorized app info
+authorized-apps list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List authorized apps
+automations archive <workflow_id> [--extra-params text]  # Archive automation
+automations create [--data text] [--extra-params text]  # Add automation
+automations create-automations-id-emails-id-queue <workflow_id> <workflow_email_id> [--data text] [--extra-params text]  # Add subscriber to workflow email
+automations create-automations-id-removed-subscribers <workflow_id> [--data text] [--extra-params text]  # Remove subscriber from workflow
+automations delete <workflow_id> <workflow_email_id> [--extra-params text]  # Delete workflow email
+automations get <workflow_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get automation info
+automations get-automations-id-emails-id <workflow_id> <workflow_email_id> [--extra-params text]  # Get workflow email info
+automations get-automations-id-emails-id-queue-id <workflow_id> <workflow_email_id> <subscriber_hash> [--extra-params text]  # Get automated email subscriber
+automations get-automations-id-removed-subscribers-id <workflow_id> <subscriber_hash> [--extra-params text]  # Get subscriber removed from workflow
+automations list [--count integer] [--offset integer] [--fields text] [--exclude-fields text] [--before-create-time text] [--since-create-time text] [--before-start-time text] [--since-start-time text] [--status text] [--extra-params text]  # List automations
+automations list-automations-id-emails <workflow_id> [--extra-params text]  # List automated emails
+automations list-automations-id-emails-id-queue <workflow_id> <workflow_email_id> [--extra-params text]  # List automated email subscribers
+automations list-automations-id-removed-subscribers <workflow_id> [--extra-params text]  # List subscribers removed from workflow
+automations list-emails <workflow_id> [--extra-params text]  # List automated emails
+automations pause <workflow_id> <workflow_email_id> [--extra-params text]  # Pause automated email
+automations pause-all-emails <workflow_id> [--extra-params text]  # Pause automation emails
+automations start <workflow_id> <workflow_email_id> [--extra-params text]  # Start automated email
+automations start-all-emails <workflow_id> [--extra-params text]  # Start automation emails
+automations update <workflow_id> <workflow_email_id> [--data text] [--extra-params text]  # Update workflow email
+batch-webhooks create [--data text] [--extra-params text]  # Add batch webhook
+batch-webhooks delete <batch_webhook_id> [--extra-params text]  # Delete batch webhook
+batch-webhooks get <batch_webhook_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get batch webhook info
+batch-webhooks list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List batch webhooks
+batch-webhooks update <batch_webhook_id> [--data text] [--extra-params text]  # Update batch webhook
+batches create [--data text] [--extra-params text]  # Start batch operation
+batches delete <batch_id> [--extra-params text]  # Delete batch request
+batches get <batch_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get batch operation status
+batches list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List batch requests
+campaign-folders create [--data text] [--extra-params text]  # Add campaign folder
+campaign-folders delete <folder_id> [--extra-params text]  # Delete campaign folder
+campaign-folders get <folder_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign folder
+campaign-folders list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List campaign folders
+campaign-folders update <folder_id> [--data text] [--extra-params text]  # Update campaign folder
+campaigns cancel-send <campaign_id> [--extra-params text]  # Cancel campaign
+campaigns create [--data text] [--extra-params text]  # Add campaign
+campaigns create-campaigns-id-feedback <campaign_id> [--data text] [--extra-params text]  # Add campaign feedback
+campaigns create-resend <campaign_id> [--data text] [--extra-params text]  # Resend campaign
+campaigns delete <campaign_id> [--extra-params text]  # Delete campaign
+campaigns delete-campaigns-id-feedback-id <campaign_id> <feedback_id> [--extra-params text]  # Delete campaign feedback message
+campaigns get <campaign_id> [--fields text] [--exclude-fields text] [--include-resend-shortcut-eligibility boolean] [--include-resend-shortcut-usage boolean] [--extra-params text]  # Get campaign info
+campaigns get-campaigns-id-feedback-id <campaign_id> <feedback_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign feedback message
+campaigns list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--status text] [--before-send-time text] [--since-send-time text] [--before-create-time text] [--since-create-time text] [--list-id text] [--folder-id text] [--member-id text] [--sort-field text] [--sort-dir text] [--include-resend-shortcut-eligibility boolean] [--include-resend-shortcut-usage boolean] [--extra-params text]  # List campaigns
+campaigns list-campaigns-id-content <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign content
+campaigns list-campaigns-id-feedback <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List campaign feedback
+campaigns list-campaigns-id-send-checklist <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign send checklist
+campaigns list-content <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign content
+campaigns list-send-checklist <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign send checklist
+campaigns pause <campaign_id> [--extra-params text]  # Pause rss campaign
+campaigns replicate <campaign_id> [--extra-params text]  # Replicate campaign
+campaigns resume <campaign_id> [--extra-params text]  # Resume rss campaign
+campaigns schedule <campaign_id> [--data text] [--extra-params text]  # Schedule campaign
+campaigns send <campaign_id> [--extra-params text]  # Send campaign
+campaigns test <campaign_id> [--data text] [--extra-params text]  # Send test email
+campaigns unschedule <campaign_id> [--extra-params text]  # Unschedule campaign
+campaigns update <campaign_id> [--data text] [--extra-params text]  # Update campaign settings
+campaigns update-campaigns-id-content <campaign_id> [--data text] [--extra-params text]  # Set campaign content
+campaigns update-campaigns-id-feedback-id <campaign_id> <feedback_id> [--data text] [--extra-params text]  # Update campaign feedback message
+connected-sites create [--data text] [--extra-params text]  # Add connected site
+connected-sites delete <connected_site_id> [--extra-params text]  # Delete connected site
+connected-sites get <connected_site_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get connected site
+connected-sites list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List connected sites
+connected-sites verify-script-installation <connected_site_id> [--extra-params text]  # Verify connected site script
+contacts archive <audience_id> <contact_id> [--extra-params text]  # Archive Contact
+contacts forget <audience_id> <contact_id> [--extra-params text]  # Forget Contact
+contacts get <audience_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get audience info
+contacts list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # Get a list of audiences
+conversations get <conversation_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get conversation
+conversations get-conversations-id-messages-id <conversation_id> <message_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get message
+conversations list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--has-unread-messages text] [--list-id text] [--campaign-id text] [--extra-params text]  # List conversations
+conversations list-conversations-id-messages <conversation_id> [--fields text] [--exclude-fields text] [--is-read text] [--before-timestamp text] [--since-timestamp text] [--extra-params text]  # List messages
+customer-journeys trigger <journey_id> <step_id> [--data text] [--extra-params text]  # Customer Journeys API trigger for a contact
+ecommerce create [--data text] [--extra-params text]  # Add store
+ecommerce create-ecommerce-stores-id-carts <store_id> [--data text] [--extra-params text]  # Add cart
+ecommerce create-ecommerce-stores-id-carts-id-lines <store_id> <cart_id> [--data text] [--extra-params text]  # Add cart line item
+ecommerce create-ecommerce-stores-id-customers <store_id> [--data text] [--extra-params text]  # Add customer
+ecommerce create-ecommerce-stores-id-orders <store_id> [--data text] [--extra-params text]  # Add order
+ecommerce create-ecommerce-stores-id-orders-id-lines <store_id> <order_id> [--data text] [--extra-params text]  # Add order line item
+ecommerce create-ecommerce-stores-id-products <store_id> [--data text] [--extra-params text]  # Add product
+ecommerce create-ecommerce-stores-id-products-id-images <store_id> <product_id> [--data text] [--extra-params text]  # Add product image
+ecommerce create-ecommerce-stores-id-products-id-variants <store_id> <product_id> [--data text] [--extra-params text]  # Add product variant
+ecommerce create-ecommerce-stores-id-promocodes <store_id> <promo_rule_id> [--data text] [--extra-params text]  # Add promo code
+ecommerce create-ecommerce-stores-id-promorules <store_id> [--data text] [--extra-params text]  # Add promo rule
+ecommerce delete <store_id> [--extra-params text]  # Delete store
+ecommerce delete-ecommerce-stores-id-carts-id <store_id> <cart_id> [--extra-params text]  # Delete cart
+ecommerce delete-ecommerce-stores-id-carts-lines-id <store_id> <cart_id> <line_id> [--extra-params text]  # Delete cart line item
+ecommerce delete-ecommerce-stores-id-customers-id <store_id> <customer_id> [--extra-params text]  # Delete customer
+ecommerce delete-ecommerce-stores-id-orders-id <store_id> <order_id> [--extra-params text]  # Delete order
+ecommerce delete-ecommerce-stores-id-orders-id-lines-id <store_id> <order_id> <line_id> [--extra-params text]  # Delete order line item
+ecommerce delete-ecommerce-stores-id-products-id <store_id> <product_id> [--extra-params text]  # Delete product
+ecommerce delete-ecommerce-stores-id-products-id-images-id <store_id> <product_id> <image_id> [--extra-params text]  # Delete product image
+ecommerce delete-ecommerce-stores-id-products-id-variants-id <store_id> <product_id> <variant_id> [--extra-params text]  # Delete product variant
+ecommerce delete-ecommerce-stores-id-promocodes-id <store_id> <promo_rule_id> <promo_code_id> [--extra-params text]  # Delete promo code
+ecommerce delete-ecommerce-stores-id-promorules-id <store_id> <promo_rule_id> [--extra-params text]  # Delete promo rule
+ecommerce get <store_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get store info
+ecommerce get-ecommerce-stores-id-carts-id <store_id> <cart_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get cart info
+ecommerce get-ecommerce-stores-id-carts-id-lines-id <store_id> <cart_id> <line_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get cart line item
+ecommerce get-ecommerce-stores-id-customers-id <store_id> <customer_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get customer info
+ecommerce get-ecommerce-stores-id-orders-id <store_id> <order_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get order info
+ecommerce get-ecommerce-stores-id-orders-id-lines-id <store_id> <order_id> <line_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get order line item
+ecommerce get-ecommerce-stores-id-products-id <store_id> <product_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get product info
+ecommerce get-ecommerce-stores-id-products-id-images-id <store_id> <product_id> <image_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get product image info
+ecommerce get-ecommerce-stores-id-products-id-variants-id <store_id> <product_id> <variant_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get product variant info
+ecommerce get-ecommerce-stores-id-promocodes-id <store_id> <promo_rule_id> <promo_code_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get promo code
+ecommerce get-ecommerce-stores-id-promorules-id <store_id> <promo_rule_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get promo rule
+ecommerce list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--campaign-id text] [--outreach-id text] [--customer-id text] [--has-outreach boolean] [--extra-params text]  # List account orders
+ecommerce list-ecommerce-stores [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List stores
+ecommerce list-ecommerce-stores-id-carts <store_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List carts
+ecommerce list-ecommerce-stores-id-carts-id-lines <store_id> <cart_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List cart line items
+ecommerce list-ecommerce-stores-id-customers <store_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--email-address text] [--extra-params text]  # List customers
+ecommerce list-ecommerce-stores-id-orders <store_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--customer-id text] [--has-outreach boolean] [--campaign-id text] [--outreach-id text] [--extra-params text]  # List orders
+ecommerce list-ecommerce-stores-id-orders-id-lines <store_id> <order_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List order line items
+ecommerce list-ecommerce-stores-id-products <store_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List product
+ecommerce list-ecommerce-stores-id-products-id-images <store_id> <product_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List product images
+ecommerce list-ecommerce-stores-id-products-id-variants <store_id> <product_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List product variants
+ecommerce list-ecommerce-stores-id-promocodes <promo_rule_id> <store_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List promo codes
+ecommerce list-ecommerce-stores-id-promorules <store_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List promo rules
+ecommerce update <store_id> [--data text] [--extra-params text]  # Update store
+ecommerce update-3 <store_id> <customer_id> [--data text] [--extra-params text]  # Add or update customer
+ecommerce update-4 <store_id> <order_id> [--data text] [--extra-params text]  # Add or update order
+ecommerce update-5 <store_id> <product_id> [--data text] [--extra-params text]  # Create or update product
+ecommerce update-6 <store_id> <product_id> <variant_id> [--data text] [--extra-params text]  # Add or update product variant
+ecommerce update-ecommerce-stores-id-carts-id <store_id> <cart_id> [--data text] [--extra-params text]  # Update cart
+ecommerce update-ecommerce-stores-id-carts-id-lines-id <store_id> <cart_id> <line_id> [--data text] [--extra-params text]  # Update cart line item
+ecommerce update-ecommerce-stores-id-customers-id <store_id> <customer_id> [--data text] [--extra-params text]  # Update customer
+ecommerce update-ecommerce-stores-id-orders-id <store_id> <order_id> [--data text] [--extra-params text]  # Update order
+ecommerce update-ecommerce-stores-id-orders-id-lines-id <store_id> <order_id> <line_id> [--data text] [--extra-params text]  # Update order line item
+ecommerce update-ecommerce-stores-id-products-id <store_id> <product_id> [--data text] [--extra-params text]  # Update product
+ecommerce update-ecommerce-stores-id-products-id-images-id <store_id> <product_id> <image_id> [--data text] [--extra-params text]  # Update product image
+ecommerce update-ecommerce-stores-id-products-id-variants-id <store_id> <product_id> <variant_id> [--data text] [--extra-params text]  # Update product variant
+ecommerce update-ecommerce-stores-id-promocodes-id <store_id> <promo_rule_id> <promo_code_id> [--data text] [--extra-params text]  # Update promo code
+ecommerce update-ecommerce-stores-id-promorules-id <store_id> <promo_rule_id> [--data text] [--extra-params text]  # Update promo rule
+facebook-ads get <outreach_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get facebook ad info
+facebook-ads list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--sort-field text] [--sort-dir text] [--extra-params text]  # List facebook ads
+file-manager create [--data text] [--extra-params text]  # Add file
+file-manager create-file-manager-folders [--data text] [--extra-params text]  # Add folder
+file-manager delete <file_id> [--extra-params text]  # Delete file
+file-manager delete-file-manager-folders-id <folder_id> [--extra-params text]  # Delete folder
+file-manager get <file_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get file
+file-manager get-file-manager-folders-id <folder_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get folder
+file-manager list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--created-by text] [--before-created-at text] [--since-created-at text] [--sort-field text] [--sort-dir text] [--extra-params text]  # List stored files
+file-manager list-file-manager-folders [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--created-by text] [--before-created-at text] [--since-created-at text] [--extra-params text]  # List folders
+file-manager list-file-manager-folders-files <folder_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--created-by text] [--before-created-at text] [--since-created-at text] [--sort-field text] [--sort-dir text] [--extra-params text]  # List stored files
+file-manager update <file_id> [--data text] [--extra-params text]  # Update file
+file-manager update-file-manager-folders-id <folder_id> [--data text] [--extra-params text]  # Update folder
+landing-pages create [--data text] [--use-default-list boolean] [--extra-params text]  # Add landing page
+landing-pages delete <page_id> [--extra-params text]  # Delete landing page
+landing-pages get <page_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get landing page info
+landing-pages list [--sort-dir text] [--sort-field text] [--fields text] [--exclude-fields text] [--count integer] [--extra-params text]  # List landing pages
+landing-pages list-landing-page-id-content <page_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get landing page content
+landing-pages publish <page_id> [--extra-params text]  # Publish landing page
+landing-pages unpublish <page_id> [--extra-params text]  # Unpublish landing page
+landing-pages update <page_id> [--data text] [--extra-params text]  # Update landing page
+lists create [--data text] [--extra-params text]  # Add list
+lists create-list-member-events <list_id> <subscriber_hash> [--data text] [--extra-params text]  # Add event
+lists create-list-member-tags <list_id> <subscriber_hash> [--data text] [--extra-params text]  # Add or remove member tags
+lists create-lists-id <list_id> [--data text] [--skip-merge-validation boolean] [--skip-duplicate-check boolean] [--extra-params text]  # Batch subscribe or unsubscribe
+lists create-lists-id-interest-categories <list_id> [--data text] [--extra-params text]  # Add interest category
+lists create-lists-id-interest-categories-id-interests <list_id> <interest_category_id> [--data text] [--extra-params text]  # Add interest in category
+lists create-lists-id-members <list_id> [--data text] [--skip-merge-validation boolean] [--extra-params text]  # Add member to list
+lists create-lists-id-members-id-notes <list_id> <subscriber_hash> [--data text] [--extra-params text]  # Add member note
+lists create-lists-id-merge-fields <list_id> [--data text] [--extra-params text]  # Add merge field
+lists create-lists-id-segments <list_id> [--data text] [--extra-params text]  # Add segment
+lists create-lists-id-segments-id <list_id> <segment_id> [--data text] [--extra-params text]  # Batch add or remove members
+lists create-lists-id-segments-id-members <list_id> <segment_id> [--data text] [--extra-params text]  # Add member to segment
+lists create-lists-id-signup-forms <list_id> [--data text] [--extra-params text]  # Customize signup form
+lists create-lists-id-webhooks <list_id> [--data text] [--extra-params text]  # Add webhook
+lists create-members <list_id> [--data text] [--skip-merge-validation boolean] [--extra-params text]  # Add member to list
+lists delete <list_id> [--extra-params text]  # Delete list
+lists delete-lists-id-interest-categories-id <list_id> <interest_category_id> [--extra-params text]  # Delete interest category
+lists delete-lists-id-interest-categories-id-interests-id <list_id> <interest_category_id> <interest_id> [--extra-params text]  # Delete interest in category
+lists delete-lists-id-members-id <list_id> <subscriber_hash> [--extra-params text]  # Archive list member
+lists delete-lists-id-members-id-notes-id <list_id> <subscriber_hash> <note_id> [--extra-params text]  # Delete note
+lists delete-lists-id-merge-fields-id <list_id> <merge_id> [--extra-params text]  # Delete merge field
+lists delete-lists-id-segments-id <list_id> <segment_id> [--extra-params text]  # Delete segment
+lists delete-lists-id-segments-id-members-id <list_id> <segment_id> <subscriber_hash> [--extra-params text]  # Remove list member from segment
+lists delete-lists-id-webhooks-id <list_id> <webhook_id> [--extra-params text]  # Delete webhook
+lists delete-permanent <list_id> <subscriber_hash> [--extra-params text]  # Delete list member
+lists get <list_id> [--fields text] [--exclude-fields text] [--include-total-contacts boolean] [--extra-params text]  # Get list info
+lists get-lists-id-abuse-reports-id <list_id> <report_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # Get abuse report
+lists get-lists-id-growth-history-id <list_id> <month> [--fields text] [--exclude-fields text] [--extra-params text]  # Get growth history by month
+lists get-lists-id-interest-categories-id <list_id> <interest_category_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get interest category info
+lists get-lists-id-interest-categories-id-interests-id <list_id> <interest_category_id> <interest_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get interest in category
+lists get-lists-id-members-id <list_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--extra-params text]  # Get member info
+lists get-lists-id-members-id-notes-id <list_id> <subscriber_hash> <note_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get member note
+lists get-lists-id-merge-fields-id <list_id> <merge_id> [--exclude-fields text] [--fields text] [--extra-params text]  # Get merge field
+lists get-lists-id-segments-id <list_id> <segment_id> [--fields text] [--exclude-fields text] [--include-cleaned boolean] [--include-transactional boolean] [--include-unsubscribed boolean] [--extra-params text]  # Get segment info
+lists get-lists-id-surveys-id <list_id> <survey_id> [--extra-params text]  # Get survey
+lists get-lists-id-webhooks-id <list_id> <webhook_id> [--extra-params text]  # Get webhook info
+lists list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--before-date-created text] [--since-date-created text] [--before-campaign-last-sent text] [--since-campaign-last-sent text] [--email text] [--sort-field text] [--sort-dir text] [--has-ecommerce-store boolean] [--include-total-contacts boolean] [--extra-params text]  # Get lists info
+lists list-list-member-tags <list_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List member tags
+lists list-lists-id-abuse-reports <list_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List abuse reports
+lists list-lists-id-activity <list_id> [--count integer] [--offset integer] [--fields text] [--exclude-fields text] [--extra-params text]  # List recent activity
+lists list-lists-id-clients <list_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List top email clients
+lists list-lists-id-growth-history <list_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--sort-field text] [--sort-dir text] [--extra-params text]  # List growth history data
+lists list-lists-id-interest-categories <list_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--sort-field text] [--sort-dir text] [--extra-params text]  # List interest categories
+lists list-lists-id-interest-categories-id-interests <list_id> <interest_category_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List interests in category
+lists list-lists-id-locations <list_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List locations
+lists list-lists-id-members <list_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--email-type text] [--status text] [--since-timestamp-opt text] [--before-timestamp-opt text] [--since-last-changed text] [--before-last-changed text] [--unique-email-id text] [--vip-only boolean] [--interest-category-id text] [--interest-ids text] [--interest-match text] [--sort-field text] [--sort-dir text] [--since-last-campaign boolean] [--unsubscribed-since text] [--extra-params text]  # List members info
+lists list-lists-id-members-id-activity <list_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--action text] [--extra-params text]  # View recent activity 50
+lists list-lists-id-members-id-activity-feed <list_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--activity-filters text] [--extra-params text]  # View recent activity
+lists list-lists-id-members-id-events <list_id> <subscriber_hash> [--count integer] [--offset integer] [--fields text] [--exclude-fields text] [--extra-params text]  # List member events
+lists list-lists-id-members-id-goals <list_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--extra-params text]  # List member goal events
+lists list-lists-id-members-id-notes <list_id> <subscriber_hash> [--sort-field text] [--sort-dir text] [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List recent member notes
+lists list-lists-id-merge-fields <list_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--required boolean] [--extra-params text]  # List merge fields
+lists list-lists-id-segments <list_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--since-created-at text] [--before-created-at text] [--include-cleaned boolean] [--include-transactional boolean] [--include-unsubscribed boolean] [--since-updated-at text] [--before-updated-at text] [--exclude-type text] [--extra-params text]  # List segments
+lists list-lists-id-segments-id-members <list_id> <segment_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--include-cleaned boolean] [--include-transactional boolean] [--include-unsubscribed boolean] [--extra-params text]  # List members in segment
+lists list-lists-id-signup-forms <list_id> [--extra-params text]  # List signup forms
+lists list-lists-id-surveys <list_id> [--extra-params text]  # Get information about all surveys for a list
+lists list-lists-id-webhooks <list_id> [--extra-params text]  # List webhooks
+lists list-preview-a-segment <list_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--since-created-at text] [--before-created-at text] [--include-cleaned boolean] [--include-transactional boolean] [--include-unsubscribed boolean] [--since-updated-at text] [--before-updated-at text] [--exclude-type text] [--extra-params text]  # List segments
+lists list-search-tags-by-name <list_id> [--name text] [--extra-params text]  # Search for tags on a list by name.
+lists update <list_id> [--data text] [--extra-params text]  # Update lists
+lists update-3 <list_id> <subscriber_hash> [--data text] [--skip-merge-validation boolean] [--extra-params text]  # Add or update list member
+lists update-lists-id-interest-categories-id <list_id> <interest_category_id> [--data text] [--extra-params text]  # Update interest category
+lists update-lists-id-interest-categories-id-interests-id <list_id> <interest_category_id> <interest_id> [--data text] [--extra-params text]  # Update interest in category
+lists update-lists-id-members-id <list_id> <subscriber_hash> [--data text] [--skip-merge-validation boolean] [--extra-params text]  # Update list member
+lists update-lists-id-members-id-notes-id <list_id> <subscriber_hash> <note_id> [--data text] [--extra-params text]  # Update note
+lists update-lists-id-merge-fields-id <list_id> <merge_id> [--data text] [--extra-params text]  # Update merge field
+lists update-lists-id-segments-id <list_id> <segment_id> [--data text] [--extra-params text]  # Update segment
+lists update-lists-id-webhooks-id <list_id> <webhook_id> [--data text] [--extra-params text]  # Update webhook
+ping list [--extra-params text]  # Ping
+reporting get <outreach_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get facebook ad report
+reporting get-reporting-landing-pages-id <outreach_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get landing page report
+reporting get-reporting-surveys-id <survey_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get survey report
+reporting get-reporting-surveys-id-questions-id <survey_id> <question_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get survey question report
+reporting get-reporting-surveys-id-responses-id <survey_id> <response_id> [--extra-params text]  # Get survey response
+reporting list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--sort-field text] [--sort-dir text] [--extra-params text]  # List facebook ads reports
+reporting list-reporting-facebook-ads-id-ecommerce-product-activity <outreach_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--sort-field text] [--extra-params text]  # List facebook ecommerce report
+reporting list-reporting-landing-pages [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List landing pages reports
+reporting list-reporting-surveys [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List survey reports
+reporting list-reporting-surveys-id-questions <survey_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List survey question reports
+reporting list-reporting-surveys-id-questions-id-answers <survey_id> <question_id> [--fields text] [--exclude-fields text] [--respondent-familiarity-is text] [--extra-params text]  # List answers for question
+reporting list-reporting-surveys-id-responses <survey_id> [--fields text] [--exclude-fields text] [--answered-question integer] [--chose-answer text] [--respondent-familiarity-is text] [--extra-params text]  # List survey responses
+reports get <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign report
+reports get-reports-id-abuse-reports-id-id <campaign_id> <report_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get abuse report
+reports get-reports-id-click-details-id <campaign_id> <link_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign link details
+reports get-reports-id-click-details-id-members-id <campaign_id> <link_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--extra-params text]  # Get clicked link subscriber
+reports get-reports-id-email-activity-id <campaign_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--since text] [--extra-params text]  # Get subscriber email activity
+reports get-reports-id-open-details-id-members-id <campaign_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--extra-params text]  # Get opened campaign subscriber
+reports get-reports-id-sent-to-id <campaign_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--extra-params text]  # Get campaign recipient info
+reports get-reports-id-unsubscribed-id <campaign_id> <subscriber_hash> [--fields text] [--exclude-fields text] [--extra-params text]  # Get unsubscribed member
+reports list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--type text] [--before-send-time text] [--since-send-time text] [--extra-params text]  # List campaign reports
+reports list-click-details <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--sort-field text] [--sort-dir text] [--extra-params text]  # List campaign details
+reports list-domain-performance <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List domain performance stats
+reports list-email-activity <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--since text] [--extra-params text]  # List email activity
+reports list-locations <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List top open activities
+reports list-open-details <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--since text] [--sort-field text] [--sort-dir text] [--extra-params text]  # List campaign open details
+reports list-reports-id-abuse-reports-id <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List abuse reports
+reports list-reports-id-advice <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List campaign feedback
+reports list-reports-id-click-details <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--sort-field text] [--sort-dir text] [--extra-params text]  # List campaign details
+reports list-reports-id-click-details-id-members <campaign_id> <link_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List clicked link subscribers
+reports list-reports-id-domain-performance <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List domain performance stats
+reports list-reports-id-ecommerce-product-activity <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--sort-field text] [--extra-params text]  # List campaign product activity
+reports list-reports-id-eepurl <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List EepURL activity
+reports list-reports-id-email-activity <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--since text] [--extra-params text]  # List email activity
+reports list-reports-id-locations <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List top open activities
+reports list-reports-id-open-details <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--since text] [--sort-field text] [--sort-dir text] [--extra-params text]  # List campaign open details
+reports list-reports-id-sent-to <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List campaign recipients
+reports list-reports-id-sub-reports-id <campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # List child campaign reports
+reports list-reports-id-unsubscribed <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List unsubscribed members
+reports list-unsubscribed <campaign_id> [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List unsubscribed members
+root list [--fields text] [--exclude-fields text] [--extra-params text]  # List api root resources
+search-campaigns list [--fields text] [--exclude-fields text] [--query text] [--extra-params text]  # Search campaigns
+search-members list [--fields text] [--exclude-fields text] [--query text] [--list-id text] [--extra-params text]  # Search members
+sms-campaigns cancel-send <sms_campaign_id> [--extra-params text]  # Cancel SMS campaign send
+sms-campaigns create [--data text] [--extra-params text]  # Add SMS campaign
+sms-campaigns delete <sms_campaign_id> [--extra-params text]  # Delete SMS campaign
+sms-campaigns get <sms_campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get SMS campaign info
+sms-campaigns list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List SMS campaigns
+sms-campaigns list-sms-campaigns-id-content <sms_campaign_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get SMS campaign content
+sms-campaigns schedule <sms_campaign_id> [--data text] [--extra-params text]  # Schedule SMS campaign
+sms-campaigns send <sms_campaign_id> [--extra-params text]  # Send SMS campaign
+sms-campaigns update <sms_campaign_id> [--data text] [--extra-params text]  # Update SMS campaign settings
+sms-campaigns update-sms-campaigns-id-content <sms_campaign_id> [--data text] [--extra-params text]  # Set SMS campaign content
+surveys create-email <list_id> <survey_id> [--extra-params text]  # Create a Survey Campaign
+surveys publish <list_id> <survey_id> [--extra-params text]  # Publish a Survey
+surveys unpublish <list_id> <survey_id> [--extra-params text]  # Unpublish a Survey
+template-folders create [--data text] [--extra-params text]  # Add template folder
+template-folders delete <folder_id> [--extra-params text]  # Delete template folder
+template-folders get <folder_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get template folder
+template-folders list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--extra-params text]  # List template folders
+template-folders update <folder_id> [--data text] [--extra-params text]  # Update template folder
+templates create [--data text] [--extra-params text]  # Add template
+templates delete <template_id> [--extra-params text]  # Delete template
+templates get <template_id> [--fields text] [--exclude-fields text] [--extra-params text]  # Get template info
+templates list [--fields text] [--exclude-fields text] [--count integer] [--offset integer] [--created-by text] [--since-date-created text] [--before-date-created text] [--type text] [--category text] [--folder-id text] [--sort-field text] [--content-type text] [--sort-dir text] [--extra-params text]  # List templates
+templates list-templates-id-default-content <template_id> [--fields text] [--exclude-fields text] [--extra-params text]  # View default content
+templates update <template_id> [--data text] [--extra-params text]  # Update template
+verified-domains create [--data text] [--extra-params text]  # Add domain to account
+verified-domains delete <domain_name> [--extra-params text]  # Delete domain
+verified-domains get <domain_name> [--extra-params text]  # Get domain info
+verified-domains list [--extra-params text]  # List sending domains
+verified-domains verify <domain_name> [--data text] [--extra-params text]  # Verify domain

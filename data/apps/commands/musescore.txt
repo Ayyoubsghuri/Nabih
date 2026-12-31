@@ -1,0 +1,32 @@
+Before the command: [--project text] [--dry-run]
+export batch --input text --output text (several times)  # Export to multiple formats at once.
+export braille --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as Braille music notation
+export flac --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as FLAC audio
+export midi --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as MIDI file
+export mp3 --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as MP3 audio
+export musicxml --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as MusicXML
+export pdf --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as PDF document
+export png --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as PNG images (one per page)
+export svg --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as SVG vector graphics
+export verify <path> [--format text]  # Verify an exported file using magic bytes.
+export wav --input text --output text [--dpi integer] [--bitrate integer] [--trim integer] [--style text] [--sound-profile text]  # Export as WAV audio
+instruments add --input text --output text --id text --name text  # Add an instrument to a score.
+instruments list --input text  # List instruments in a score.
+instruments remove --input text --output text --name text  # Remove an instrument from a score.
+instruments reorder --input text --output text --order text  # Reorder instruments in a score.
+media diff --reference text --compare text [--raw]  # Diff two scores.
+media probe --input text  # Probe score metadata.
+media stats --input text  # Show score statistics.
+parts extract --input text --output text --part text  # Extract a single part from a score.
+parts generate --input text --output-dir text  # Generate all parts as separate files.
+parts list --input text  # List all parts in a score.
+project info --input text  # Show score information.
+project open --input text  # Open a score file.
+project save --input text --output text  # Save/convert a score to .mscz format via mscore export.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
+transpose by-interval --input text --output text [--semitones integer] [--interval integer] [--direction up|down] [--no-key-sig] [--no-chord-names]  # Transpose by a chromatic interval.
+transpose by-key --input text --output text --target-key text [--direction up|down|closest] [--no-key-sig] [--no-chord-names]  # Transpose to a target key.
+transpose diatonic --input text --output text --steps integer [--direction up|down] [--no-key-sig] [--no-chord-names]  # Transpose diatonically.

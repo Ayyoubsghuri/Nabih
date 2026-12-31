@@ -1,0 +1,41 @@
+Before the command: [--project text] [--dry-run]
+canvas crop --left integer --top integer --right integer --bottom integer  # Crop the canvas to a rectangle.
+canvas dpi <dpi>  # Set the canvas DPI.
+canvas info  # Show canvas information.
+canvas mode <mode>  # Set the canvas color mode.
+canvas resize --width integer --height integer [--anchor text]  # Resize the canvas (without scaling content).
+canvas scale --width integer --height integer [--resample nearest|bilinear|bicubic|lanczos]  # Scale the canvas and all content proportionally.
+draw rect [--layer integer] --x1 integer --y1 integer --x2 integer --y2 integer [--fill text] [--outline text] [--width integer]  # Draw a rectangle (stored as drawing operation).
+draw text [--layer integer] --text text [--x integer] [--y integer] [--font text] [--size integer] [--color text]  # Draw text on a layer as a persisted draw operation.
+export preset-info <name>  # Show preset details.
+export presets  # List export presets.
+export render <output_path> [--preset text] [--overwrite] [--quality integer] [--format text]  # Render the project to an image file.
+filter add <name> [--layer integer] [--param text (several times)]  # Add a filter to a layer.
+filter info <name>  # Show details about a filter.
+filter list [--layer integer]  # List filters on a layer.
+filter list-available [--category text]  # List all available filters.
+filter remove <filter_index> [--layer integer]  # Remove a filter by index.
+filter set <filter_index> <param> <value> [--layer integer]  # Set a filter parameter.
+layer add-from-file <path> [--name text] [--position integer] [--opacity float] [--mode text]  # Add a layer from an image file.
+layer duplicate <index>  # Duplicate a layer.
+layer flatten  # Flatten all visible layers.
+layer list  # List all layers.
+layer merge-down <index>  # Merge a layer with the one below it.
+layer move <index> --to integer  # Move a layer to a new position.
+layer new [--name text] [--type image|text|solid] [--width integer] [--height integer] [--fill text] [--opacity float] [--mode text] [--position integer]  # Create a new blank layer.
+layer remove <index>  # Remove a layer by index.
+layer set <index> <prop> [value]  # Set a layer property (name, opacity, visible, mode, offset_x, offset_y).
+media check  # Check that all referenced media files exist.
+media histogram <path>  # Show histogram analysis of an image.
+media list  # List media files referenced in the project.
+media probe <path>  # Analyze an image file.
+project info  # Show project information.
+project json  # Print raw project JSON.
+project new [--width integer] [--height integer] [--mode RGB|RGBA|L|LA] [--background text] [--dpi integer] [--name text] [--profile text] [--output text]  # Create a new project.
+project open <path>  # Open an existing project.
+project profiles  # List available canvas profiles.
+project save [path]  # Save the current project.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.

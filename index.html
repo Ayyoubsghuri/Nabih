@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nabih — نبيه، مساعدك الذكي</title>
+    <meta
+      name="description"
+      content="Nabih: AI agent on your own computer that works in your programs, analyses Excel, Word and PDF files and creates spreadsheets, charts and reports."
+    />
+    <meta property="og:title" content="Nabih — نبيه، مساعدك الذكي" />
+    <meta
+      property="og:description"
+      content="Nabih: AI agent on your own computer that works in your programs, analyses Excel, Word and PDF files and creates spreadsheets, charts and reports."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: linear-gradient(180deg, #ff8410 0%, #f26208 26%, #b92703 52%, #6b1903 80%, #8c1a02 100%); -webkit-app-region: drag; }
+      #splash::before { content: ""; position: absolute; inset: -4% 0 -6%; border-radius: 180px; background: #080201; filter: blur(64px); transform: translateY(20%); animation: splash-pit 1.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      /* The assistant, in the colour of the theme; it breathes and blinks. */
+      #splash svg { position: relative; width: 168px; height: 168px; fill: #ff7417; animation: splash-breath 2.6s ease-in-out infinite alternate; }
+      #splash g { fill: #fff; transform-origin: 256px 240px; animation: splash-blink 2.4s linear infinite; }
+      [data-accent="horizon"] #splash svg { fill: #fff; }
+      [data-accent="horizon"] #splash g { fill: #03173f; }
+      [data-accent="cobalt"] #splash svg { fill: #3b7bff; }
+      [data-accent="emerald"] #splash svg { fill: #17ae7b; }
+      [data-accent="amber"] #splash svg { fill: #f5a524; }
+      [data-accent="slate"] #splash svg { fill: #a3a6af; }
+      html:not(.dark)[data-accent="slate"] #splash svg { fill: #7b7e87; }
+      [data-accent="horizon"] #splash { background: radial-gradient(ellipse 30% 46% at 52% -5%, rgba(140, 203, 255, 0.95), rgba(26, 118, 255, 0.6) 38%, transparent 100%), radial-gradient(ellipse 86% 81% at 50% -8%, #020b20 0, #020b20 40%, #041d4b 58%, #0a43ab 72%, #2b88ff 81%, #1360d6 86%, #07306f 92%, #03122c 100%, #010814 112%); }
+      [data-accent="horizon"] #splash::before { display: none; }
+      html:not(.dark) #splash { background: linear-gradient(180deg, #ff8a1a 0%, #ff9d47 24%, #ffc492 50%, #ffdcbd 80%, #ffcfa3 100%); }
+      html:not(.dark) #splash::before { background: #fbf4ec; }
+      html:not(.dark)[data-accent="horizon"] #splash { background: radial-gradient(ellipse 30% 46% at 52% -5%, rgba(140, 203, 255, 0.95), rgba(26, 118, 255, 0.6) 38%, transparent 100%), radial-gradient(ellipse 86% 81% at 50% -8%, #020b20 0, #020b20 36%, #03173f 53%, #073591 67%, #0f63e6 77%, #4f9dff 85%, #a9d0ff 92%, #e4f0ff 97%, #f4f9ff 103%); }
+
+      [data-accent="cobalt"] #splash { background: linear-gradient(180deg, #1058ff 0%, #084ef2 26%, #033ab9 52%, #03226b 80%, #022b8c 100%); }
+      html:not(.dark)[data-accent="cobalt"] #splash { background: linear-gradient(180deg, #1a5fff 0%, #477eff 24%, #92b3ff 50%, #bdd1ff 80%, #a3bfff 100%); }
+      [data-accent="emerald"] #splash { background: linear-gradient(180deg, #10ffa7 0%, #08f29c 26%, #03b976 52%, #036b45 80%, #028c59 100%); }
+      html:not(.dark)[data-accent="emerald"] #splash { background: linear-gradient(180deg, #1affab 0%, #47ffbc 24%, #92ffd7 50%, #bdffe7 80%, #a3ffdd 100%); }
+      [data-accent="amber"] #splash { background: linear-gradient(180deg, #ffaf10 0%, #f2a408 26%, #b97c03 52%, #6b4803 80%, #8c5e02 100%); }
+      html:not(.dark)[data-accent="amber"] #splash { background: linear-gradient(180deg, #ffb31a 0%, #ffc247 24%, #ffdb92 50%, #ffe9bd 80%, #ffe0a3 100%); }
+      [data-accent="slate"] #splash { background: linear-gradient(180deg, #7c7c93 0%, #717189 26%, #555567 52%, #32323c 80%, #40404e 100%); }
+      html:not(.dark)[data-accent="slate"] #splash { background: linear-gradient(180deg, #818198 0%, #9a9aac 24%, #c3c3ce 50%, #dbdbe1 80%, #ccccd6 100%); }
+      #splash.splash-gone { opacity: 0; filter: blur(22px); transform: scale(1.06); pointer-events: none; transition: opacity 0.7s ease, filter 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+      @keyframes splash-pit { from { transform: translateY(70%); } }
+      @keyframes splash-breath { from { transform: scale(0.96); } to { transform: scale(1.04); } }
+      @keyframes splash-blink { 0%, 44%, 56%, 100% { transform: none; } 50% { transform: scaleY(0.08); } }
+      @media (prefers-reduced-motion: reduce) { #splash::before, #splash svg, #splash g { animation: none; } }
+    </style>
+    <script>
+      // The saved theme, before anything is drawn. Settings saved before light became the start (look 4) start on light once.
+      try {
+        var st = JSON.parse(localStorage.getItem("nabih_settings_v1") || "{}");
+        var th = st.look === 4 ? st.theme : "light";
+        document.documentElement.dataset.accent = (st.look >= 3 && st.accent) || "ember";
+        if (th === "dark" || (th === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+        if (st.glass && window.nabihDesktop && window.nabihDesktop.glass) document.documentElement.classList.add("glass");
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="splash" role="img" aria-label="Nabih"><svg viewBox="72 88 368 368" aria-hidden="true"><path d="M176 104H336Q432 104 432 200V276Q432 372 336 372H252L176 434Q152 452 152 424V370Q80 356 80 276V200Q80 104 176 104Z" /><g><rect x="170" y="190" width="52" height="100" rx="26" /><rect x="290" y="190" width="52" height="100" rx="26" /></g></svg></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

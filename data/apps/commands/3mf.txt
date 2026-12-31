@@ -1,0 +1,5 @@
+compare <file1> <file2> [--mesh integer]  # Compare two 3MF files.
+info <file>  # Show mesh info (vertices, faces, bounds, watertight, volume).
+inspect <file> [--planes integer] [--min-diameter float] [--min-confidence float] [--axis integer] [--mesh integer]  # Detect and list all cylindrical holes.
+repair <file> --output text [--mesh integer] [--overwrite]  # Fix mesh issues (degenerate faces, duplicate vertices, normals).
+resize <file> --hole integer (several times) --diameter float --output text [--planes integer] [--min-diameter float] [--min-confidence float] [--axis integer] [--mesh integer] [--overwrite]  # Resize cylindrical holes to specified diameter.

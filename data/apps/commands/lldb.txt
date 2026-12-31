@@ -1,0 +1,31 @@
+Before the command: [--debug] [--session-file file]
+breakpoint delete --id integer  # Delete breakpoint by ID.
+breakpoint disable --id integer  # Disable breakpoint.
+breakpoint enable --id integer  # Enable breakpoint.
+breakpoint list  # List breakpoints.
+breakpoint set [--file text] [--line integer] [--function text] [--condition text] [--allow-pending]  # Set a breakpoint by file/line or function.
+core load --path path  # Load a core dump into current target.
+dap [--log-file file] [--profile file]  # Run a stdio Debug Adapter Protocol server.
+expr <expression...>  # Evaluate expression in selected frame.
+frame info  # Show selected frame info.
+frame locals  # List local variables in selected frame.
+frame select --index integer  # Select frame by index in selected thread.
+memory find <needle> --start text --size integer  # Find a UTF-8 needle in memory using a chunked scan.
+memory read --address text --size integer  # Read process memory.
+process attach [--pid integer] [--name text] [--wait-for]  # Attach to existing process.
+process continue  # Continue execution.
+process detach  # Detach from process.
+process info  # Show process status.
+process interrupt  # Interrupt a running process.
+process launch [--arg text (several times)] [--env text (several times)] [--cwd path] [--stop-at-entry]  # Launch process for current target.
+session close  # Close the persistent session and clean up debugger state.
+session info  # Show the current persistent session status.
+step into  # Step into.
+step out  # Step out.
+step over  # Step over.
+target create --exe path [--arch text]  # Create debug target.
+target info  # Show target info.
+thread backtrace [--limit integer]  # Show backtrace of selected thread.
+thread info  # Show selected thread info.
+thread list  # List threads.
+thread select --id integer  # Select thread.

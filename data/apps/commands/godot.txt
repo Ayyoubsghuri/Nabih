@@ -1,0 +1,18 @@
+Before the command: [--project text]
+engine status  # Check if Godot binary is available.
+engine version  # Show Godot engine version.
+export build [--preset text] [--output text] [--debug]  # Build/export the project using configured presets.
+export presets  # List configured export presets.
+project create <path> [--name text]  # Create a new Godot project at PATH.
+project info  # Show project metadata from project.godot.
+project reimport  # Force re-import of all project resources via Godot.
+project resources  # List all resource files (.tres, .res) in the project.
+project scenes  # List all scene files (.tscn, .scn) in the project.
+project scripts  # List all GDScript files (.gd) in the project.
+scene add-node <scene_path> --name text --type text [--parent text]  # Add a child node to an existing scene.
+scene create <scene_path> [--root-type text] [--root-name text]  # Create a new .tscn scene file at SCENE_PATH (relative to project).
+scene read <scene_path>  # Parse and display the node tree of a .tscn scene.
+script inline <code> [--timeout integer]  # Run inline GDScript code (wrapped in SceneTree._init).
+script run <script_path> [--timeout integer]  # Execute a GDScript file in headless mode. Must extend SceneTree.
+script validate <script_path>  # Validate GDScript syntax without executing.
+session  # Start an interactive REPL session.

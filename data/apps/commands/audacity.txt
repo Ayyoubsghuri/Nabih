@@ -1,0 +1,41 @@
+Before the command: [--project text] [--dry-run]
+clip add <track_index> <source> [--name text] [--start float] [--end float] [--trim-start float] [--trim-end float] [--volume float]  # Add an audio clip to a track.
+clip import <path>  # Probe/import an audio file (show metadata).
+clip list <track_index>  # List clips on a track.
+clip move <track_index> <clip_index> <new_start>  # Move a clip to a new start time.
+clip remove <track_index> <clip_index>  # Remove a clip from a track.
+clip split <track_index> <clip_index> <split_time>  # Split a clip at a given time position.
+clip trim <track_index> <clip_index> [--trim-start float] [--trim-end float]  # Trim a clip's start and/or end.
+effect add <name> [--track integer] [--param text (several times)]  # Add an effect to a track.
+effect info <name>  # Show details about an effect.
+effect list [--track integer]  # List effects on a track.
+effect list-available [--category text]  # List all available effects.
+effect remove <effect_index> [--track integer]  # Remove an effect by index.
+effect set <effect_index> <param> <value> [--track integer]  # Set an effect parameter.
+eval [--out text] [--baseline text] [--update-baseline] [--fail-on-regression]  # Run evaluation tasks and generate reports.
+export preset-info <name>  # Show preset details.
+export presets  # List export presets.
+export render <output_path> [--preset text] [--overwrite] [--channels integer]  # Render the project to an audio file.
+label add <start> [--end float] [--text text]  # Add a label at a time position.
+label list  # List all labels.
+label remove <index>  # Remove a label by index.
+media check  # Check that all referenced audio files exist.
+media probe <path>  # Analyze an audio file.
+project info  # Show project information.
+project json  # Print raw project JSON.
+project new [--name text] [--sample-rate integer] [--bit-depth integer] [--channels integer] [--output text]  # Create a new project.
+project open <path>  # Open an existing project.
+project save [path]  # Save the current project.
+project settings [--sample-rate integer] [--bit-depth integer] [--channels integer]  # View or update project settings.
+selection all  # Select all (entire project duration).
+selection info  # Show current selection.
+selection none  # Clear selection.
+selection set <start> <end>  # Set selection range.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
+track add [--name text] [--type audio|label] [--volume float] [--pan float]  # Add a new track.
+track list  # List all tracks.
+track remove <index>  # Remove a track by index.
+track set <index> <prop> <value>  # Set a track property (name, mute, solo, volume, pan).

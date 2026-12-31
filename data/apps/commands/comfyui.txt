@@ -1,0 +1,20 @@
+Before the command: [--url text]
+images download --filename text --output path [--subfolder text] [--type output|input|temp] [--overwrite]  # Download a single output image from ComfyUI.
+images download-all --prompt-id text --output-dir path [--overwrite]  # Download all output images for a prompt to a directory.
+images list --prompt-id text  # List output images for a completed prompt.
+models checkpoints  # List available checkpoint models.
+models controlnets  # List available ControlNet models.
+models list-nodes  # List all available node class names.
+models loras  # List available LoRA models.
+models node-info <node_class>  # Get input/output schema for a node class (e.g., KSampler).
+models vaes  # List available VAE models.
+queue clear [--confirm]  # Clear all pending items from the queue.
+queue history [--max-items integer]  # Show completed prompt history.
+queue interrupt  # Stop the currently running generation.
+queue prompt --workflow path [--client-id text]  # Queue a workflow for generation.
+queue status  # Show current queue status (running and pending items).
+system info  # Show ComfyUI server information.
+system stats  # Show GPU/memory system stats.
+workflow list [directory]  # List workflow JSON files in a directory.
+workflow load <path>  # Load and display a workflow JSON file.
+workflow validate <path>  # Validate the structure of a workflow JSON file.

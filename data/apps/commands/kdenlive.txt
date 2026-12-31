@@ -1,0 +1,37 @@
+Before the command: [--project text] [--dry-run]
+bin get <clip_id>  # Get detailed clip info.
+bin import <source> [--name text] [--duration float] [--type video|audio|image|color|title]  # Import a clip into the media bin.
+bin list  # List all clips in the bin.
+bin remove <clip_id>  # Remove a clip from the bin.
+export presets  # List available render presets.
+export xml [--output text]  # Generate Kdenlive/MLT XML.
+filter add <track_id> <clip_index> <filter_name> [--param text (several times)]  # Add a filter to a clip.
+filter available [--category text]  # List all available filters.
+filter list <track_id> <clip_index>  # List filters on a clip.
+filter remove <track_id> <clip_index> <filter_index>  # Remove a filter from a clip.
+filter set <track_id> <clip_index> <filter_index> <param_name> <value>  # Set a filter parameter.
+guide add <position> [--label text] [--type default|chapter|segment] [--comment text]  # Add a guide at a position (seconds).
+guide list  # List all guides.
+guide remove <guide_id>  # Remove a guide.
+project info  # Show project information.
+project json  # Print raw project JSON.
+project new [--name text] [--profile text] [--width integer] [--height integer] [--fps-num integer] [--fps-den integer] [--output text]  # Create a new project.
+project open <path>  # Open an existing project.
+project profiles  # List available video profiles.
+project save [path]  # Save the current project.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
+timeline add-clip <track_id> <clip_id> [--position float] [--in float] [--out float]  # Add a clip to a track.
+timeline add-track [--name text] [--type video|audio] [--mute] [--hide] [--locked]  # Add a track to the timeline.
+timeline list  # List all tracks.
+timeline move <track_id> <clip_index> <new_position>  # Move a clip to a new position.
+timeline remove-clip <track_id> <clip_index>  # Remove a clip from a track.
+timeline remove-track <track_id>  # Remove a track.
+timeline split <track_id> <clip_index> <split_at>  # Split a clip at a time offset.
+timeline trim <track_id> <clip_index> [--in float] [--out float]  # Trim a clip's in/out points.
+transition add <transition_type> <track_a> <track_b> [--position float] [--duration float] [--param text (several times)]  # Add a transition between tracks.
+transition list  # List all transitions.
+transition remove <transition_id>  # Remove a transition.
+transition set <transition_id> <param_name> <value>  # Set a transition parameter.

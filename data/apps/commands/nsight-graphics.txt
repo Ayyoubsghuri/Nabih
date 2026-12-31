@@ -1,0 +1,10 @@
+Before the command: [--debug] [--nsight-path path] [--project path] [--output-dir path] [--hostname text] [--platform text]
+cpp capture [--exe path] [--dir path] [--arg text (several times)] [--env text (several times)] [--wait-seconds integer] [--wait-hotkey]  # Run Generate C++ Capture.
+doctor info  # Show installation details and detected capabilities.
+doctor versions  # List detected Nsight Graphics installations and versions.
+frame capture [--activity text] [--exe path] [--dir path] [--arg text (several times)] [--env text (several times)] [--wait-seconds integer] [--wait-frames integer] [--wait-hotkey] [--export-frame-perf-metrics] [--export-range-perf-metrics]  # Run a Frame Debugger capture.
+gpu-trace capture [--exe path] [--dir path] [--arg text (several times)] [--env text (several times)] [--start-after-frames integer] [--start-after-submits integer] [--start-after-ms integer] [--start-after-hotkey] [--max-duration-ms integer] [--limit-to-frames integer] [--limit-to-submits integer] [--auto-export] [--architecture text] [--metric-set-id text] [--multi-pass-metrics] [--real-time-shader-profiler] [--summarize] [--summary-limit integer]  # Run a GPU Trace capture.
+gpu-trace summarize --input-dir directory [--summary-limit integer]  # Summarize an existing exported GPU Trace directory.
+launch attach [--activity text] --pid integer  # Attach an Nsight activity to a running PID.
+launch detached [--activity text] [--exe path] [--dir path] [--arg text (several times)] [--env text (several times)]  # Launch a target under Nsight and return immediately.
+replay analyze --capture-file file --output-dir directory [--metadata] [--logs] [--screenshot] [--perf-report]  # Analyze an existing capture through ngfx-replay.

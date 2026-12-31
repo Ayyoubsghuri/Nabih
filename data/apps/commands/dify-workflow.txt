@@ -1,0 +1,23 @@
+checklist  # Forward to dify-workflow checklist.
+config add-question
+config add-tool
+config add-variable
+config remove-tool
+config set-model
+config set-opening
+config set-prompt
+create  # Forward to dify-workflow create.
+diff  # Forward to dify-workflow diff.
+edit add-edge
+edit add-node
+edit remove-edge
+edit remove-node
+edit set-title
+edit update-node
+export  # Forward to dify-workflow export.
+guide  # Forward to dify-workflow guide.
+import  # Forward to dify-workflow import.
+inspect  # Forward to dify-workflow inspect.
+layout  # Forward to dify-workflow layout.
+list-node-types  # Forward to dify-workflow list-node-types.
+validate  # Forward to dify-workflow validate.

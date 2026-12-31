@@ -1,0 +1,12 @@
+lifecycle delete <name>  # Delete a PM2 process.
+lifecycle restart <name>  # Restart a PM2 process.
+lifecycle start <script> [--name text]  # Start a new PM2 process.
+lifecycle stop <name>  # Stop a PM2 process.
+logs flush [name]  # Flush logs for a process (or all if no name given).
+logs view <name> [--lines integer]  # View recent logs for a PM2 process.
+process describe <name>  # Show detailed info for a PM2 process.
+process list  # List all PM2 processes.
+process metrics  # Show CPU/memory metrics for all processes.
+system save  # Save current PM2 process list.
+system startup  # Generate PM2 startup script.
+system version  # Show PM2 version.

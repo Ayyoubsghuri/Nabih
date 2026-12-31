@@ -1,0 +1,7 @@
+ma.txt: words of the names of Morocco, with a weight for the spelling check (server/spelling.ts).
+
+Places: from GeoNames (https://www.geonames.org), Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/),
+files MA.zip and EH.zip of 2026-02-01. Changed for Nabih: only the Arabic names of the regions, provinces, communes and towns, cut in words;
+words that look like typing mistakes, and some others, were left out.
+
+Names of persons and families, and words of the administration: written for Nabih.

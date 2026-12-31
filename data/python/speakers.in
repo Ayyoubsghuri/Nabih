@@ -1,0 +1,4 @@
+# sherpa-onnx (Apache-2.0), in its own Python: who speaks, and when. Compiled with:
+# uv pip compile --universal --python-version 3.12 --generate-hashes data/python/speakers.in -o data/python/speakers.txt
+sherpa-onnx==2.0.4
+numpy

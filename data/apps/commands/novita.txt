@@ -1,0 +1,12 @@
+Before the command: [--api-key text] [--model text]
+chat --prompt text [--model text] [--temperature float] [--max-tokens integer]  # Chat with the Novita API.
+config delete <key>  # Delete a configuration value.
+config get [key]  # Get a configuration value (or show all).
+config path  # Show the config file path.
+config set <key> <value>  # Set a configuration value.
+models  # List available models.
+session clear  # Clear session history.
+session history [--limit integer]  # Show command history.
+session status  # Show session status.
+stream --prompt text [--model text] [--temperature float] [--max-tokens integer]  # Stream chat completion.
+test [--model text]  # Test Novita API connectivity.

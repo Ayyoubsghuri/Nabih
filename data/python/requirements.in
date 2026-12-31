@@ -1,0 +1,24 @@
+# Nabih's own Python: what run_python and the programs of CLI-Anything use. Compiled with:
+# uv pip compile --universal --python-version 3.12 --generate-hashes data/python/requirements.in -o data/python/requirements.txt
+click
+prompt-toolkit
+requests
+defusedxml
+PyYAML
+tomlkit
+rich
+numpy
+scipy
+trimesh
+pandas
+matplotlib
+Pillow
+lxml
+openpyxl
+XlsxWriter
+python-docx
+python-pptx
+pypdf
+beautifulsoup4
+arabic-reshaper
+python-bidi

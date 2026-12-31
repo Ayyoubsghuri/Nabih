@@ -1,0 +1,28 @@
+Before the command: [--base-url text] [--timeout float]
+abandon-game  # Abandon the saved run from the main menu.
+action <name> [--kv text (several times)]  # Send a raw action by name.
+advance-dialogue  # Advance ancient event dialogue.
+cancel-selection  # Cancel/skip the current card selection.
+choose-map <index>  # Choose a map node by normalized index.
+claim-reward <index>  # Claim a combat reward by index.
+claim-treasure-relic <index>  # Claim a treasure room relic by index.
+combat-confirm-selection  # Confirm an in-combat card selection.
+combat-select-card <card_index>  # Select a combat hand card during hand_select.
+confirm-selection  # Confirm the current card selection.
+continue-game  # Continue a saved run from the main menu.
+end-turn  # End turn.
+event <index>  # Choose an event option by index.
+pick-card-reward <index>  # Pick a card reward by index.
+play-card <card_index> [--target text]  # Play a card by hand index.
+proceed  # Proceed/leave current room when supported.
+raw-state  # Print the raw bridge-plugin JSON state.
+rest <index>  # Choose a rest site option by index.
+return-to-main-menu  # Return to the main menu from an active run.
+select-card <index>  # Select a card in an overlay by index.
+select-relic <index>  # Select a relic by index.
+shop-buy <index>  # Purchase a shop item by raw item index.
+skip-card-reward  # Skip a card reward.
+skip-relic-selection  # Skip relic selection.
+start-game [--character text] [--ascension integer]  # Start a new singleplayer run from the main menu.
+state  # Print the normalized CLI-style state.
+use-potion <slot> [--target text]  # Use a potion by slot index.

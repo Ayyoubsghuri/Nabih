@@ -1,0 +1,29 @@
+Before the command: [--debug] [--trace path] [--insights-exe path] [--trace-server-exe path]
+analyze summary [--trace path] --out path [--skip-export] [--limit integer]  # Run the standard exporter bundle and summarize hot spots.
+backend ensure-insights --engine-root path [--build-if-missing/--no-build-if-missing] [--configuration text] [--timeout float]  # Find or build UnrealInsights.exe for a specific engine root.
+backend info  # Resolve Unreal Insights backend executables.
+batch run-rsp <rsp_path>  # Execute a response file using UnrealInsights.exe.
+capture run [target_exe] [--project path] [--engine-root path] [--target-arg text (several times)] [--output-trace path] [--channels text] [--exec-cmd text (several times)] [--wait] [--timeout float]  # Launch a target executable with UE trace flags in file mode.
+capture snapshot [output_trace]  # Create a best-effort snapshot copy of the current trace.
+capture start [target_exe] [--project path] [--engine-root path] [--target-arg text (several times)] [--output-trace path] [--channels text] [--exec-cmd text (several times)] [--replace]  # Launch a traced target in the background and track the session.
+capture status  # Show the tracked background capture status.
+capture stop [--force] [--timeout float]  # Stop the tracked capture process.
+export counter-values <output_path> [--counter text] [--columns text] [--start-time float] [--end-time float] [--region text]  # Export counter values.
+export counters <output_path>  # Export the counter list.
+export threads <output_path>  # Export thread metadata.
+export timer-callees <output_path> [--threads text] [--timers text] [--start-time float] [--end-time float] [--region text]  # Export timer callee trees.
+export timer-stats <output_path> [--columns text] [--threads text] [--timers text] [--start-time float] [--end-time float] [--region text]  # Export aggregated timer statistics.
+export timers <output_path>  # Export timer metadata.
+export timing-events <output_path> [--columns text] [--threads text] [--timers text] [--start-time float] [--end-time float] [--region text]  # Export timing events.
+live bookmark --pid integer [--backend-command text] [--timeout float] <name>  # Insert a Trace.Bookmark marker in a live UE process.
+live exec --pid integer [--backend-command text] [--timeout float] <command...>  # Send a raw console command to a live UE process.
+live processes [--include-tools/--no-include-tools]  # List local Unreal-related processes.
+live screenshot --pid integer [--backend-command text] [--timeout float] <name>  # Insert a Trace.Screenshot marker in a live UE process.
+live snapshot --pid integer [--backend-command text] [--timeout float] <output_trace>  # Request a Trace.SnapshotFile from a live UE process.
+live stop-trace --pid integer [--backend-command text] [--timeout float]  # Stop tracing in a live UE process without killing the process.
+live trace-status --pid integer [--backend-command text] [--timeout float]  # Run Trace.Status on a live UE process.
+store info [--store-dir path]  # Inspect the local Unreal Trace Store.
+store latest [--store-dir path] [--live-only] [--include-cache/--no-include-cache] [--live-window float] [--set-current]  # Select the newest trace file in the Trace Store.
+store list [--store-dir path] [--live-only] [--include-cache/--no-include-cache] [--live-window float]  # List trace files in the Trace Store.
+trace info  # Show the active trace path.
+trace set <trace_path>  # Set the active trace path for this session or REPL.

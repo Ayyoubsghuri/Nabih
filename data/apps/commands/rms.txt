@@ -1,0 +1,77 @@
+Before the command: [--token text]
+alerts configs create --data text  # Create alert configuration.
+alerts configs delete <config_id>  # Delete alert configuration.
+alerts configs get <config_id>  # Get alert configuration.
+alerts configs list [--limit integer] [--offset integer]  # List alert configurations.
+alerts configs update <config_id> --data text  # Update alert configuration.
+alerts delete <alert_id>  # Delete alert.
+alerts get <alert_id>  # Get alert details.
+alerts list [--device text] [--limit integer] [--offset integer]  # List alerts.
+auth status  # Show current auth info.
+auth test  # Test API connectivity.
+companies create --name text  # Create company.
+companies delete <company_id>  # Delete company.
+companies get <company_id>  # Get company details.
+companies list [--limit integer] [--offset integer]  # List companies.
+companies update <company_id> [--name text]  # Update company.
+config delete <key>  # Delete a configuration value.
+config get [key]  # Get a configuration value (or show all).
+config path  # Show the config file path.
+config set <key> <value>  # Set a configuration value.
+configs get <config_id>  # Get device configuration.
+configs list [--device text] [--limit integer] [--offset integer]  # List device configurations.
+configs update <config_id> --data text  # Update device configuration.
+credits codes [--limit integer] [--offset integer]  # List credit transfer codes.
+credits list [--limit integer] [--offset integer]  # List credits.
+credits transfer --code text  # Transfer credits using a code.
+devices delete <device_id>  # Delete device.
+devices get <device_id>  # Get device details.
+devices list [--status online|offline] [--tag text (several times)] [--limit integer] [--offset integer] [--sort text]  # List devices.
+devices update <device_id> [--name text] [--tag text (several times)]  # Update device.
+files delete <file_id>  # Delete file.
+files get <file_id>  # Get file details.
+files list [--limit integer] [--offset integer]  # List files.
+files upload <file_path>  # Upload a file.
+hotspots create --device text --name text  # Create hotspot.
+hotspots delete <hotspot_id>  # Delete hotspot.
+hotspots get <hotspot_id>  # Get hotspot details.
+hotspots list [--device text] [--limit integer] [--offset integer]  # List hotspots.
+hotspots update <hotspot_id> [--name text]  # Update hotspot.
+location get <device_id>  # Get device location.
+location history <device_id> [--limit integer] [--offset integer]  # Get device location history.
+logs delete <log_id>  # Delete log.
+logs get <log_id>  # Get log details.
+logs list [--device text] [--limit integer] [--offset integer]  # List device logs.
+passwords get <device_id>  # Get device password.
+passwords update <device_id> [--password text] [--password-stdin]  # Update device password.
+remote-access create --device text [--protocol text] [--port integer]  # Create remote access session.
+remote-access delete <session_id>  # Delete remote access session.
+remote-access get <session_id>  # Get remote access session.
+remote-access list [--device text] [--limit integer] [--offset integer]  # List remote access sessions.
+reports create --template text [--name text]  # Create report.
+reports delete <report_id>  # Delete report.
+reports get <report_id>  # Get report.
+reports list [--limit integer] [--offset integer]  # List reports.
+reports templates create --data text  # Create report template.
+reports templates delete <template_id>  # Delete report template.
+reports templates get <template_id>  # Get report template.
+reports templates list [--limit integer] [--offset integer]  # List report templates.
+reports templates update <template_id> --data text  # Update report template.
+session clear  # Clear session.
+session history [--limit integer]  # Show command history.
+session status  # Show session status.
+smtp create --host text [--port integer] [--username text] [--password text] [--password-stdin]  # Create SMTP configuration.
+smtp delete <config_id>  # Delete SMTP configuration.
+smtp get <config_id>  # Get SMTP configuration.
+smtp list [--limit integer] [--offset integer]  # List SMTP configurations.
+smtp update <config_id> [--host text] [--port integer] [--username text] [--password text] [--password-stdin]  # Update SMTP configuration.
+tags create --name text  # Create tag.
+tags delete <tag_id>  # Delete tag.
+tags get <tag_id>  # Get tag details.
+tags list [--limit integer] [--offset integer]  # List tags.
+tags update <tag_id> [--name text]  # Update tag.
+users delete <user_id>  # Delete user.
+users get <user_id>  # Get user details.
+users invite --email text [--role text]  # Invite user.
+users list [--limit integer] [--offset integer]  # List users.
+users update <user_id> [--role text]  # Update user.

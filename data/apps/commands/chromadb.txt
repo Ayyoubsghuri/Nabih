@@ -1,0 +1,12 @@
+Before the command: [--host text]
+collection create --name text [--metadata text]  # Create a new collection.
+collection delete --name text  # Delete a collection.
+collection info <name>  # Get info about a collection.
+collection list  # List all collections.
+document add --collection text --id text (several times) --document text (several times) [--metadata text (several times)]  # Add documents to a collection.
+document count --collection text  # Count documents in a collection.
+document delete --collection text --id text (several times)  # Delete documents from a collection.
+document get --collection text [--id text (several times)] [--limit integer] [--offset integer]  # Get documents from a collection.
+query search --collection text --text text [--n-results integer]  # Perform semantic search on a collection.
+server heartbeat  # Check ChromaDB server health.
+server version  # Get ChromaDB server version.

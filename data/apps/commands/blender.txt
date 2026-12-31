@@ -1,0 +1,53 @@
+Before the command: [--project text] [--dry-run]
+animation fps <fps>  # Set the animation FPS.
+animation frame-range <start> <end>  # Set the animation frame range.
+animation keyframe <object_index> <frame> <prop> <value> [--interpolation CONSTANT|LINEAR|BEZIER]  # Set a keyframe on an object.
+animation list-keyframes <object_index> [--prop text]  # List keyframes for an object.
+animation remove-keyframe <object_index> <frame> [--prop text]  # Remove a keyframe from an object.
+camera add [--name text] [--location text] [--rotation text] [--type PERSP|ORTHO|PANO] [--focal-length float] [--active]  # Add a camera to the scene.
+camera list  # List all cameras.
+camera set <index> <prop> <value>  # Set a camera property.
+camera set-active <index>  # Set the active camera.
+light add <light_type> [--name text] [--location text] [--rotation text] [--color text] [--power float]  # Add a light to the scene.
+light list  # List all lights.
+light set <index> <prop> <value>  # Set a light property.
+material assign <material_index> <object_index>  # Assign a material to an object.
+material create [--name text] [--color text] [--metallic float] [--roughness float] [--specular float]  # Create a new material.
+material get <index>  # Get detailed info about a material.
+material list  # List all materials.
+material set <index> <prop> <value>  # Set a material property (color, metallic, roughness, specular, alpha, etc.).
+modifier add <modifier_type> [--object integer] [--name text] [--param text (several times)]  # Add a modifier to an object.
+modifier info <name>  # Show details about a modifier.
+modifier list [--object integer]  # List modifiers on an object.
+modifier list-available [--category text]  # List all available modifiers.
+modifier remove <modifier_index> [--object integer]  # Remove a modifier by index.
+modifier set <modifier_index> <param> <value> [--object integer]  # Set a modifier parameter.
+object add <mesh_type> [--name text] [--location text] [--rotation text] [--scale text] [--param text (several times)] [--collection text]  # Add a 3D primitive object.
+object duplicate <index>  # Duplicate an object.
+object get <index>  # Get detailed info about an object.
+object list  # List all objects.
+object remove <index>  # Remove an object by index.
+object set <index> <prop> <value>  # Set an object property (name, visible, location, rotation, scale, parent).
+object transform <index> [--translate text] [--rotate text] [--scale text]  # Transform an object (translate, rotate, scale).
+preview capture [--recipe text] [--force] [--root-dir text]  # Capture a preview bundle for the active scene.
+preview latest [--recipe text] [--root-dir text]  # Show the latest preview bundle manifest.
+preview live push [--recipe text] [--force] [--root-dir text] [--poll-ms integer]  # Publish a fresh bundle into the live preview session.
+preview live start [--recipe text] [--force] [--root-dir text] [--poll-ms integer] [--mode poll|manual] [--source-poll-ms integer] [--open]  # Start a live preview session and publish the latest bundle.
+preview live status [--recipe text] [--root-dir text]  # Show live preview session metadata.
+preview live stop [--recipe text] [--root-dir text]  # Stop the live preview session without deleting artifacts.
+preview recipes  # List available preview recipes.
+render execute <output_path> [--frame integer] [--animation] [--overwrite]  # Render the scene (generates bpy script).
+render info  # Show current render settings.
+render presets  # List available render presets.
+render script <output_path> [--frame integer] [--animation]  # Generate bpy script without rendering.
+render settings [--engine CYCLES|EEVEE|WORKBENCH] [--resolution-x integer] [--resolution-y integer] [--resolution-percentage integer] [--samples integer] [--denoising/--no-denoising] [--transparent/--no-transparent] [--format text] [--output-path text] [--preset text]  # Configure render settings.
+scene info  # Show scene information.
+scene json  # Print raw scene JSON.
+scene new [--name text] [--profile text] [--resolution-x integer] [--resolution-y integer] [--engine CYCLES|EEVEE|WORKBENCH] [--samples integer] [--fps integer] [--output text]  # Create a new scene.
+scene open <path>  # Open an existing scene.
+scene profiles  # List available scene profiles.
+scene save [path]  # Save the current scene.
+session history  # Show undo history.
+session redo  # Redo the last undone operation.
+session status  # Show session status.
+session undo  # Undo the last operation.
