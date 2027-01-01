@@ -11,7 +11,7 @@ import { workPath } from "./config.ts";
 import { electron } from "./render.ts";
 
 /** What stays in the small window when no file is spoken of: the hands on the computer, and what answers a question. */
-export const ON_PC = new Set([...WITH_WINDOW, "youtube", "browser_open", "open_file", "schedule_task", "send_to_phone"]);
+export const ON_PC = new Set([...WITH_WINDOW, "youtube", "browser_open", "open_file", "schedule_task", "send_to_phone", "windows_settings", "outlook"]);
 /** These work in Nabih's own browser or side panel: never from the small window. */
 export const IN_PANEL = ["browser_do", "browser_look", "browser_save", "web_scrape", "web_download", "automate_browser", "open_in_studio", "board"];
 

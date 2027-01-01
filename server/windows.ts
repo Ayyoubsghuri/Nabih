@@ -17,7 +17,7 @@ import { noteDone, type Kept, type Mark } from "./automation.ts";
 import { hereNow } from "./board.ts";
 import { REFUSED, agreedFor, isReadOnly, type FolderOutput } from "./folder.ts";
 import { upTo } from "./room.ts";
-import { helperBrowser, inPage, pageOf } from "./browserHelper.ts";
+import { BROWSERS, helperBrowser, inPage, pageOf } from "./browserHelper.ts";
 import { WIN, endTree, runProgram, smallEnv } from "./toolkit.ts";
 
 export interface Win { id: string; title: string; program: string; front: boolean }
@@ -235,6 +235,10 @@ export function strokesOf(v: unknown): Array<{ at: Array<{ x: number; y: number 
   if (out.length > 80 || out.reduce((n, s) => n + s.at.length, 0) > 900) return "ERROR: too much in one call: 80 lines at most. Draw a part, look at it, then go on.";
   return out;
 }
+/** The fields of one fill: a list, or {name: text}. */
+const fieldsOf = (s: Record<string, any>): Array<{ ref: string; name: string; text: string }> => (Array.isArray(s.fields) ? s.fields : s.fields && typeof s.fields === "object" ? Object.entries(s.fields).map(([name, text]) => ({ name, text })) : []).filter((f: any) => f && typeof f === "object").slice(0, 60)
+  .map((f: any) => { const n = String(f.name ?? f.label ?? "").replace(/\s+/g, " ").trim(), r = String(f.ref ?? f.id ?? (/^\[?e\d+\]?$/.test(n) ? n : "")).replace(/^\[|\]$/g, ""); return { ref: r, name: r ? "" : n.slice(0, 200), text: String(f.text ?? f.value ?? "") }; });
+const NOT = /^(false|no|off|0|untick(ed)?|uncheck(ed)?|non|لا)$/i;
 const list = (w: Win[]) => w.map((x) => `- "${short(x.title, 120)}" (${x.program})${x.front ? " in front" : ""}`).join("\n") || "(no window)";
 
 export async function control_windows(a: Record<string, any>, signal?: AbortSignal, say?: (s: string) => void): Promise<FolderOutput> {
@@ -242,10 +246,10 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
   let steps: Array<Record<string, any>> = Array.isArray(a.steps) ? a.steps.filter((s) => s && typeof s === "object").map((s) => ({ ...s, do: String(s.do ?? s.action ?? "").toLowerCase() })) : [];
   if (!steps.length) steps = [{ do: a.window ? "read" : "windows" }];
   if (steps.length > 16) return { text: "ERROR: 16 steps at most in one call. Look at the result, then go on." };
-  const bad = steps.find((s) => !/^(windows|open|read|click|type|hover|drag|draw|keys|scroll|picture|wait)$/.test(s.do));
-  if (bad) return { text: `ERROR: "${bad.do}" is not a step. Steps: windows, open, read, click, type, hover, drag, draw, keys, scroll, picture, wait.` };
-  const acts = steps.some((s) => /^(open|click|type|drag|draw|keys)$/.test(s.do));
-  if (forChess.getStore() && playing.size && steps.some((s) => /^(open|type|drag|draw|keys)$/.test(s.do))) return { text: IN_GAME };
+  const bad = steps.find((s) => !/^(windows|open|read|click|type|fill|hover|drag|draw|keys|scroll|picture|wait|back|forward|reload|tab|close_tab|media)$/.test(s.do));
+  if (bad) return { text: `ERROR: "${bad.do}" is not a step. Steps: windows, open, read, click, type, fill, hover, drag, draw, keys, scroll, picture, wait; in a browser also back, forward, reload, tab, close_tab, media.` };
+  const acts = steps.some((s) => /^(open|click|type|fill|drag|draw|keys|close_tab)$/.test(s.do));
+  if (forChess.getStore() && playing.size && steps.some((s) => /^(open|type|fill|drag|draw|keys|back|forward|reload|tab|close_tab)$/.test(s.do))) return { text: IN_GAME };
   if (isReadOnly() && acts) return { text: "ERROR: read-only mode is on: windows are only read (the user turns it off with /readonly)." };
   const listed = async (since: object = {}) => {
     const [r] = await pc({ steps: [{ do: "windows", ...since }] }, signal);
@@ -311,14 +315,63 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
     /** In a page: the names, Windows has other numbers for the same things. */
     const named = (...l: Array<{ el: El }>) => (page ? { names: Object.fromEntries(l.map((o) => [o.el.id, o.el.name])) } : {});
     const onto = (s: Record<string, any>) => refOf(s.to ?? s.onto ?? s.target ?? s.ref ?? s.id);
-    const unread = steps.findIndex((s) => /^(click|type|hover|drag|draw)$/.test(s.do) && (refsOf(s).some((r) => !known1(r)) || (s.do === "drag" && !known1(onto(s)))));
+    /** Given by its name and not by its number: the one thing of that name that was read, or in a page looked for when its turn comes. */
+    const nameOnly = (s: Record<string, any>) => String(s.name ?? "").replace(/\s+/g, " ").trim().slice(0, 200), FIELD = /^(Edit|ComboBox|CheckBox|RadioButton|Document|Slider|Spinner)$/;
+    const byName = (n: string, field: boolean) => { const l = [...(k?.byId.values() ?? [])].filter((x) => x.el.name.replace(/\s+/g, " ").trim().toLowerCase() === n.toLowerCase() && (!field || FIELD.test(x.el.role))), hands = l.filter((x) => ACTS.test(x.el.role)), fit = hands.length ? hands : l; return fit.length === 1 ? fit[0].ref : ""; };
+    if (!page) {
+      // No helper in this browser: its own keys.
+      const KEYS: Record<string, string> = { back: "alt+left", forward: "alt+right", reload: "f5", close_tab: "ctrl+w" };
+      const none = steps.find((s) => s.do === "media" || s.do === "tab" || (s.do in KEYS && !BROWSERS.test(program)) || (s.do === "close_tab" && s.to));
+      if (none) return { text: BROWSERS.test(program) ? `ERROR: ${none.do} needs the browser helper of Nabih in this browser (Settings, Browser helper). Without it: ${none.do === "media" ? "press keys (YouTube: k = play or pause, j and l = 10 seconds back or on, m = no sound, shift+period = faster)" : "read the window, then click the tab"}.` : `ERROR: ${none.do} is for a browser, and this is ${who}.` };
+      steps = steps.flatMap((s) => (s.do in KEYS ? [{ do: "keys", keys: [KEYS[s.do]] }] : s.do === "fill" ? fieldsOf(s).map((f) => { const x = [...(k?.byId.values() ?? [])].find((e) => e.ref === (f.ref || byName(f.name, true))); return x && /^(CheckBox|RadioButton)$/.test(x.el.role) ? (x.el.on === 1) === !NOT.test(f.text) ? null : { do: "click", ref: x.ref } : { do: "type", ref: x?.ref ?? "", text: f.text }; }).filter((x): x is NonNullable<typeof x> => Boolean(x)) : [s]));
+      if (!steps.length) return { text: "Done: all of it was so already." };
+    }
+    for (const s of steps) if (/^(click|type|hover)$/.test(s.do) && !refsOf(s)[0] && nameOnly(s)) { const ref = byName(nameOnly(s), s.do === "type"); if (ref && !page) s.ref = ref; }
+    const late = (s: Record<string, any>) => Boolean(page) && (s.do === "click" || s.do === "type") && !refsOf(s)[0] && nameOnly(s);
+    const badField = steps.filter((s) => s.do === "fill").flatMap(fieldsOf).find((f) => (f.ref ? !known1(f.ref) : !f.name));
+    const unread = badField ? 0 : steps.findIndex((s) => !late(s) && /^(click|type|hover|drag|draw)$/.test(s.do) && (refsOf(s).some((r) => !known1(r)) || (s.do === "drag" && !known1(onto(s)))));
     const early = unread >= 0;
     if (forChess.getStore() && playing.has(target.id) && steps.some((s) => s.do === "click" && refsOf(s).some((r) => known1(r) && !SHUTS.test(known1(r)!.el.name)))) return { text: IN_GAME };
     if (early) steps = [{ do: "read" }];
     /** What is written in the field of a comment, and not sent yet. */
     let remark = [...(k?.byId.values() ?? [])].map((x) => x.el).find((e) => /^(Edit|Document)$/.test(e.role) && REMARKS.test(e.name) && e.value.trim() && e.value.trim() !== e.name.trim())?.value ?? "";
     for (const s of steps) {
-      if (/^(click|type|hover|drag|draw)$/.test(s.do)) {
+      if (late(s)) {
+        // Only the exact name is taken: what it is called says already whether the user must be asked.
+        const n = nameOnly(s), posts = s.do === "click" && remark && REMARK.test(n), text = String(s.text ?? "");
+        if (s.do === "click") {
+          strong ||= RISKY.test(n) || Boolean(posts);
+          told.push(`${s.double ? "double-click" : s.right ? "right-click" : "click"} "${short(n, 80)}"${posts ? `, which puts "${short(remark, 300)}" on the page for everyone` : ""}`);
+          send.push({ do: "click", name: n, double: Boolean(s.double), right: Boolean(s.right), ...(s.mouse ? { mouse: true } : {}) });
+          kept.push({ do: "click", name: n, ...(s.double ? { double: true } : {}), ...(s.right ? { right: true } : {}) });
+        } else {
+          if (REMARKS.test(n)) remark = text;
+          strong ||= Boolean(s.enter) && (talks || (Boolean(remark) && remark === text)) || (/\n/.test(text) && talks);
+          told.push(`type "${short(text, 1500)}" in "${short(n, 80)}"${s.enter ? " and press Enter" : ""}`);
+          send.push({ do: "type", name: n, text, enter: Boolean(s.enter), add: Boolean(s.add) });
+          kept.push({ do: "type", name: n, text, ...(s.enter ? { enter: true } : {}), ...(s.add ? { add: true } : {}) });
+        }
+      } else if (s.do === "fill") {
+        const l = fieldsOf(s).map((f) => ({ ...f, it: f.ref ? known1(f.ref)! : null }));
+        if (!l.length) return { text: 'ERROR: fill needs fields: [{ref: "e12" or name: "City", text: "Rabat"}, …].' };
+        if (l.some((f) => f.it?.el.password)) return { text: "ERROR: one of them is a field for a password: leave it out, the user types it themselves." };
+        for (const f of l) {
+          const n = f.it?.el.name || f.name || f.ref;
+          if (REMARKS.test(n)) remark = f.text;
+          told.push(`type "${short(f.text, 300)}" in "${short(n, 80)}"`);
+          kept.push(f.it && /^(CheckBox|RadioButton)$/.test(f.it.el.role) ? { do: "fill", fields: [{ name: n, text: f.text }] } : f.it ? { do: "type", on: markOf(f.it.el), text: f.text } : { do: "fill", fields: [{ name: n, text: f.text }] });
+        }
+        send.push({ do: "fill", fields: l.map((f) => ({ ...(f.it ? { id: f.it.el.id } : {}), name: f.it?.el.name || f.name || f.ref, text: f.text })) });
+      } else if (/^(back|forward|reload|tab|close_tab|media)$/.test(s.do)) {
+        const to = String(s.to ?? s.what ?? "").trim().slice(0, 200), action = String(s.action ?? "").toLowerCase(), value = String(s.value ?? "").trim().slice(0, 20);
+        if (s.do === "tab" && !to) return { text: "ERROR: tab needs to: a part of the title or address of the tab, or next, previous." };
+        if (s.do === "media" && !/^(play|pause|seek|speed|volume|mute|unmute|state)$/.test(action)) return { text: "ERROR: media needs action: play, pause, seek (value +30, -10, 1:30 or 50%), speed (value 1.5), volume (value 0 to 100, +20), mute, unmute, state." };
+        if (s.do === "close_tab") { strong = true; told.push(`close the tab "${short(to || target.title.replace(/ [-–—] [^-–—]*(Chrome|Edge|Brave|Opera|Vivaldi|Chromium)[^-–—]*$/i, ""), 80)}"`); }
+        else told.push(s.do === "tab" ? `go to the tab "${to}"` : s.do === "media" ? `${action}${value ? ` ${value}` : ""}` : s.do === "back" ? "go back a page" : s.do === "forward" ? "go on a page" : "load the page again");
+        const step = { do: s.do, ...(s.do === "media" ? { action, value } : to ? { to: refOf(to) && known1(refOf(to))?.el.id || to } : {}) };
+        send.push(step);
+        kept.push({ ...step, ...(to ? { to } : {}) });
+      } else if (/^(click|type|hover|drag|draw)$/.test(s.do)) {
         const [ref, ...more] = refsOf(s), it = known1(ref);
         if (more.length && s.do !== "drag") return { text: `ERROR: ${s.do} takes one element. Several steps for several of them.` };
         if (!it) return { text: `ERROR: there is no element ${ref || "(no ref given)"} in what was read of this window. Read it first ({do: "read"}), then use the [e…] numbers.` };
@@ -411,7 +464,10 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
         out.push(`ERROR: step ${i + 1} (${r.do}) was not done: ${r.why}. ${i ? `The ${i} step(s) before it were done; those after it were not.` : "Nothing was done."}`);
         break;
       }
-      if (r.still) out.push("The page did not change after the click. If it really did nothing, click it once more with mouse = true (the mouse itself).");
+      if (r.do === "media" && r.value) out.push(`The player: ${r.value}.`);
+      if (r.do === "fill" && r.value) out.push(`${r.count} field(s) written. NOT written: ${r.value}.`);
+      if (r.still && r.do !== "click" && r.do !== "type") out.push("The page stayed the same: there may be no other page that way.");
+      else if (r.still) out.push("The page did not change after the click. If it really did nothing, click it once more with mouse = true (the mouse itself).");
       if (r.do === "wait" && (s.until || s.gone)) {
         if (r.count === 0) out.push(`"${s.until ?? s.gone}" ${s.until ? "did not appear" : "is still there"} after ${Number(s.ms) / 1000} s.`);
         else told.push(`"${s.until ?? s.gone}" ${s.until ? "is there" : "is gone"}`);

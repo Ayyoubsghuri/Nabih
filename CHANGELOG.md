@@ -1,5 +1,14 @@
 # What changed
 
+## 1.4.0
+
+- Chess: it no longer waits for the other side when the other side has played already. A piece that was still sliding was taken for one that stands, and the game was followed wrongly from there. Now a move counts when its two squares are lit or the piece stands still, and a move that was read wrongly is put right.
+- The browser helper does more: go back, load again, go to another tab ("go back to the YouTube tab"), close a tab (asked first), play, pause, skip 30 seconds, go to 1:30, faster, louder. It fills a whole form in one go, chooses from lists that a page draws itself, and waits for a button that comes late. It updates by itself.
+- PowerPoint: with a presentation open, say "make this title bigger" or "add a slide after this one". It is done in PowerPoint itself. A copy is kept before the first change, and deleting is asked.
+- Files: with a folder open, say "rename these", "put the PDFs in one folder" or "sort my downloads". It knows which folder is open and what is selected. Nothing is written over, "undo" takes it back, and what is deleted is asked first and goes to the recycle bin.
+- Settings of Windows, without opening them: volume, light of the screen, Bluetooth, Wi-Fi, dark mode, background, when the screen goes dark, battery. For the others it opens the right page.
+- Outlook (the classic one of Office): "find the mail from Sara and answer it". The answer is written in Outlook; it is sent only after you saw the words and said Yes. Also the calendar. The new Outlook lets no program in.
+
 ## 1.3.2
 
 - Told to do something in the small window, Nabih does it. When the model only suggests it ("Would you like me to …?"), it is sent back to do it, and after the work it offers nothing more. A question stays when it cannot know something without you, and Yes or No before it sends, posts, deletes or pays.

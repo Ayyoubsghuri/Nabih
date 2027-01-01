@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Nabih helper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lets Nabih, on this computer, find things in a page, scroll to them and use them. It speaks only with Nabih on this computer.",
   "minimum_chrome_version": "116",
   "permissions": ["tabs", "scripting", "alarms"],

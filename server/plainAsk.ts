@@ -22,6 +22,8 @@ const SAY: Record<Lang, Record<string, (a: string, b?: string) => string>> = {
 /** One step in a window ("click Button "Send"") as people say it; "" for one that only looks. */
 export function stepWords(step: string, lang: Lang = "en"): string {
   const s = SAY[lang], n = cut(name(step), 60);
+  if (/^close the tab /.test(step)) return ({ en: `close the tab "${n}"`, fr: `fermer l'onglet « ${n} »`, ar: `إغلاق الصفحة "${n}"` })[lang];
+  if (/^(go back a page|go on a page|load the page again|go to the tab |(play|pause|seek|speed|volume|mute|unmute|state)\b)/.test(step)) return "";
   if (/^(read|wait|scroll|take a picture|put the mouse|"|opened)/.test(step)) return "";
   if (/^(double-|right-)?click/.test(step)) return n ? s.press(n) : s.thing("");
   // What is written can hold quotes: it ends where the name of the field begins.

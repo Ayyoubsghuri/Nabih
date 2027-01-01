@@ -67,6 +67,10 @@ import { SMALL_ANSWER, followAbout, isOrder, offersAtEnd, plainly, withoutOffer 
 import { helperInstead, inTheirBrowser } from "./ownBrowser.ts";
 import { helperState, listenHelper, prepareHelper } from "./browserHelper.ts";
 import { FULL_SAID, GIVES_BACK, NO_HANDS, IN_PANEL, ON_PC, doMedia, fullAsk, fullScreen, mediaAsk, playAsk, showFile, titleInFront } from "./inFront.ts";
+import { folderInFront, forFolder, onFolder, undoFolder } from "./foldersLive.ts";
+import { hasOutlook, outlookAsk } from "./outlook.ts";
+import { forSettings } from "./settings.ts";
+import { beforeSlides, forSlides, onSlides, slidesInFront, warmSlides } from "./slidesLive.ts";
 import { beforeWord, forWord, onWord, warmWord, wordInFront } from "./wordLive.ts";
 import { NEW_FILE, OWN_FILES, aboutWindow, commentHow, forScreen, forWindow, onScreen, type ScreenWork, theirPlace, windowBehind } from "./screen.ts";
 import { CHESS_RE, CHESS_SITE, chessAsk, gameWaits, goesToChess, isOver, picks } from "./chess.ts";
@@ -341,7 +345,7 @@ const settled = (t: string) => (t.slice(-1800).match(/(^|[\n.)\]*] *)(all good|d
 
 /** Ask the model (of Ollama, or of a provider) and read its answer as it comes. Calls the callbacks for thinking and content chunks; returns the full assistant message. */
 /** When Nabih last wrote on the screen, by conversation: "make it shorter" is about that. */
-const onScreenAt = new Map<string, number>(), onExcelAt = new Map<string, { at: number; win: Win }>(), onWordAt = new Map<string, { at: number; win: Win }>();
+const onScreenAt = new Map<string, number>(), onExcelAt = new Map<string, { at: number; win: Win }>(), onWordAt = new Map<string, { at: number; win: Win }>(), onSlidesAt = new Map<string, number>(), onFolderAt = new Map<string, number>();
 
 /** Its seconds are counted for the user: writing the answer, and coming into memory. */
 const streamChat: typeof askModel = (...a) => clocked("model", () => askModel(...a));
@@ -661,7 +665,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
   // The small window is open: the helpers of Windows and Excel start now, not at the first request.
   if (!CLI) app.post("/api/quick/ready", (_req, res) => {
     res.json({ ok: true });
-    if (pcReady()) void warmPc().then(async () => { if (await excelInFront()) await warmExcel(); else if (await wordInFront("")) await warmWord(); }).catch(() => {});
+    if (pcReady()) void warmPc().then(async () => { if (await excelInFront()) await warmExcel(); else if (await wordInFront("")) await warmWord(); else if (await slidesInFront("")) await warmSlides(); }).catch(() => {});
   });
   if (!CLI) app.post("/api/quick/open", async (req, res) => {
     res.json({ ok: await showFile(String(req.body?.path ?? "")).catch(() => false) });
@@ -1098,7 +1102,8 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       const asks = modelInfo.provider ? null : new Set(controlPlan(String([...(body.messages ?? [])].reverse().find((m) => m.role === "user")?.content ?? ""))?.tools);
       if (asks) for (const n of CONTROL_TOOLS) if (!asks.has(n)) off.add(n);
     } else if (!modelInfo.provider && !controlPlan(String([...(body.messages ?? [])].reverse().find((m) => m.role === "user")?.content ?? ""))) off.add("control_windows");
-    if (process.platform !== "win32") off.add("control_windows");
+    if (process.platform !== "win32") for (const n of ["control_windows", "windows_settings", "outlook"]) off.add(n);
+    else if (!hasOutlook()) off.add("outlook");
     if (!CLI && !phonesOn()) off.add("send_to_phone");
     allowWebPictures(settings.browserTools !== false);
     const abort = new AbortController();
@@ -1547,8 +1552,8 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
           ? { ok: false, text: `ERROR: there is no tool ${name} here. Use run_code to compute, write_report to write a document.`, links: [] }
         : typed
           ? { ok: false, text: `ERROR: not made. Only the list of search results was seen, no site was opened. Call web_scrape with search = the words to look for (and what = products for prices): it opens each site and makes the Excel file itself.`, links: [] }
-        : name === "control_windows" && process.platform !== "win32"
-          ? { ok: false, text: "ERROR: control_windows works only on Windows.", links: [] }
+        : /^(control_windows|windows_settings|outlook)$/.test(name) && process.platform !== "win32"
+          ? { ok: false, text: `ERROR: ${name} works only on Windows.`, links: [] }
         // Not in the short list of a local model, but it asked for one by its name: done (the user is asked anyway).
         : small && off.has(name) && !CONTROL_TOOLS.has(name)
           ? { ok: false, text: `ERROR: ${name} is not used from the small window: work on the user's screen, with control_windows, or say in one sentence what cannot be done here.`, links: [] }
@@ -1727,9 +1732,13 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
         writeSse(res, { type: "done", durationMs: Date.now() - startTime, model, used: spent(), took: took(Date.now() - startTime) });
       };
       if (!CLI && UNDO_RE.test(question) && !lastUser?.attachments?.length) {
-        writeSse(res, { type: "text_delta", text: undoIn(conv, lang) });
+        // The last work was in a folder of the user: that is what goes back.
+        const back = onFolderAt.has(conv) ? await undoFolder(lang ?? "").catch((e) => String(e?.message ?? e)) : null;
+        onFolderAt.delete(conv);
+        writeSse(res, { type: "text_delta", text: back ?? undoIn(conv, lang) });
         return finish();
       }
+      onFolderAt.delete(conv);
 
       // "Pause", "next song", "louder": what plays on the computer, in any program.
       const media = small && useTools && !lastHasFiles && !/<text>/.test(question) ? mediaAsk(question, directWeb(question, "https://www.youtube.com/watch?v=x")) : null;
@@ -1801,6 +1810,32 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
           }
         }
       }
+      /** What a program of Office or the Explorer does itself, with what is open there. */
+      const inProgram = async (title: string, doing: string, about: string, f: (w: ScreenWork) => Promise<{ text: string; copy?: string } | null>, note = ""): Promise<boolean | null> => {
+        const id = `${about}_1`, startedAt = Date.now(), base = { id, name: "control_windows", displayName: doing, kind: "function", arguments: {}, startedAt };
+        writeSse(res, { type: "tool_call", toolCall: { ...base, status: "running" } });
+        const before = (body.messages ?? []).slice(-5, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${String(m.content ?? "").slice(0, 600)}`).join("\n");
+        const done = await askIn.run(askUser, () => f({ ask: question.slice(0, 6000), before, lang: lang ?? "", picture: false, online: api ? String(modelInfo.provider) : "", model: askJson, say: (text) => writeSse(res, { type: "tool_status", id, text }), signal: abort.signal })).catch((e) => ({ text: String(e?.message ?? e), copy: undefined }));
+        if (abort.signal.aborted) return null;
+        writeSse(res, { type: "tool_result", toolCall: { ...base, status: "completed", result: { output: done?.text ?? `not about ${title}`, files: done?.copy ? [rel(done.copy)] : [] }, durationMs: Date.now() - startedAt } });
+        if (done) writeSse(res, { type: "text_delta", text: `${done.text}${done.copy ? `\n\n${note} **${path.basename(done.copy)}**` : ""}` });
+        return Boolean(done);
+      };
+      // Over slides that are open in PowerPoint: in them.
+      if (pcReady() && !CLI && body.quick && !lastHasFiles && !body.board && forSlides(question) && (aboutWindow(question) || Date.now() - (onSlidesAt.get(conv) ?? 0) < 900_000)) {
+        const win = await slidesInFront(question, abort.signal).catch((e) => (console.error("PowerPoint was not looked for:", String(e?.message ?? e).slice(0, 300)), null));
+        const done = win && (await inProgram("the open slides", "Working in PowerPoint", "slides", (w) => onSlides(w, win), beforeSlides(lang ?? "")));
+        if (abort.signal.aborted) return;
+        if (done) return onSlidesAt.set(conv, Date.now()), finish();
+      }
+      // Over a folder that is open in the Explorer, or one of the user's own by its name: with its files.
+      if (pcReady() && !CLI && body.quick && !lastHasFiles && !body.board && forFolder(question)) {
+        const win = await folderInFront(question, abort.signal).catch((e) => (console.error("The Explorer was not looked for:", String(e?.message ?? e).slice(0, 300)), null));
+        const done = win && (await inProgram("the open folder", "Working in the folder", "folder", (w) => onFolder(w, win)));
+        if (abort.signal.aborted) return;
+        if (done) return onFolderAt.set(conv, Date.now()), finish();
+      }
+
       // Over a workbook that is open in Excel: in its cells.
       if (pcReady() && !CLI && body.quick && !lastHasFiles && !body.board && (forExcel(question) || goesOnInExcel(question))) {
         // Another window came between: the workbook of this conversation is still the one that is meant.
@@ -1834,7 +1869,9 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       }
 
       // "Write a letter" over an open mail: in its fields, in the program behind the small window. Never in Nabih's own browser, where the user is not signed in.
-      if (pcReady() && !CLI && body.quick && !lastHasFiles && !body.board && forScreen(question, { selected: /<text>/.test(question), again: Date.now() - (onScreenAt.get(conv) ?? 0) < 300_000 })) {
+      /** The Outlook of this computer is meant: it is used through Outlook itself, not through what its window shows. */
+      const mailHere = pcReady() && !CLI && Boolean(body.quick) && outlookAsk(question, outlookAsk(question, "outlook") ? (await windowBehind(question, abort.signal, true).catch(() => null))?.program : "");
+      if (pcReady() && !CLI && body.quick && !mailHere && !lastHasFiles && !body.board && forScreen(question, { selected: /<text>/.test(question), again: Date.now() - (onScreenAt.get(conv) ?? 0) < 300_000 })) {
         const id = "screen_1", startedAt = Date.now(), base = { id, name: "control_windows", displayName: "Looking at the screen", kind: "function", arguments: {}, startedAt };
         writeSse(res, { type: "tool_call", toolCall: { ...base, status: "running" } });
         const before = body.messages.slice(-5, -1).map((m) => `${m.role === "user" ? "User" : "You"}: ${String(m.content ?? "").slice(0, 600)}`).join("\n");
@@ -1999,8 +2036,8 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       const trivial = !lastHasFiles && !plan && question.trim().split(/\s+/).length <= 3;
       // "open hespress.com", "scroll down": done at once, no planning round.
       // The small window is always about what is open behind it.
-      const takenUp = small && Boolean(goingOn || saidTwice) && !fromStart(said1) && Boolean(past1?.steps.some((s) => /^(control_windows|browser_open|youtube|chess)$/.test(s.name))) && !playAsk(question);
-      const behind = useTools && small && !body.board && !lastHasFiles && !hasFiles && !/<text>/.test(question) ? await windowBehind(question, abort.signal, takenUp || chessAsk(question), chessHere ? CHESS_RE : undefined).catch(() => null) : null;
+      const takenUp = small && Boolean(goingOn || saidTwice) && !fromStart(said1) && Boolean(past1?.steps.some((s) => /^(control_windows|browser_open|youtube|chess|windows_settings|outlook)$/.test(s.name))) && !playAsk(question);
+      const behind = useTools && small && !forSettings(question) && !body.board && !lastHasFiles && !hasFiles && !/<text>/.test(question) ? await windowBehind(question, abort.signal, takenUp || chessAsk(question), chessHere ? CHESS_RE : undefined).catch(() => null) : null;
       const seenWin = behind && (!modelInfo.provider || (await askIn.run(askUser, () => agreedFor(`screen:${behind.program}`, `looking at ${behind.program}`, `LOOK at the window "${behind.title.slice(0, 80)}"`, `What it shows goes to ${modelInfo.provider}, whose model you chose.`, false, true)))) ? behind : null;
       if (seenWin) off.delete("control_windows");
       if (takenUp && seenWin && lastMsg?.role === "user") lastMsg.content += FROM_HERE;
@@ -2021,7 +2058,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       const waits = chessNow && gameWaits(question);
       if (chessNow) off.delete("chess"); else off.add("chess");
       if (small && plan && (seenWin && onlyHere || plan.tools.some((n) => off.has(n)))) plan = null;
-      const folder = chessNow ? { tools: ["chess", "control_windows", "browser_open"], steps: [waits ? `a game of chess goes on already in the window of the user: go on with it with the tool chess, first without move, then with the move you choose, again and again until it is over. Start no other game, open no page and click nothing beside the board` : `play chess on the screen of the user with the tool chess${seenWin ? `, window = "${seenWin.title.slice(0, 60).replace(/"/g, "'")}"` : ""}: first without move, then with the move you choose, again and again until the game is over. If no board is open: browser_open https://www.chess.com/play/computer, start a game against the computer with control_windows, then chess. A game against a person online is never played`] } : seenWin ? { tools: ["control_windows"], steps: [forWindow(seenWin)] } : useTools && !api ? withControl(folderPlan(question), modelInfo.provider ? "" : question) : null;
+      const folder = chessNow ? { tools: ["chess", "control_windows", "browser_open"], steps: [waits ? `a game of chess goes on already in the window of the user: go on with it with the tool chess, first without move, then with the move you choose, again and again until it is over. Start no other game, open no page and click nothing beside the board` : `play chess on the screen of the user with the tool chess${seenWin ? `, window = "${seenWin.title.slice(0, 60).replace(/"/g, "'")}"` : ""}: first without move, then with the move you choose, again and again until the game is over. If no board is open: browser_open https://www.chess.com/play/computer, start a game against the computer with control_windows, then chess. A game against a person online is never played`] } : seenWin ? ((c) => ({ tools: [...(c?.tools ?? []), "control_windows"], steps: [...(c?.steps ?? []), ...(c && !/^outlook$/i.test(seenWin.program) ? [] : [forWindow(seenWin)])] }))(mailHere ? controlPlan(question, "outlook") : null) : useTools && !api ? withControl(folderPlan(question), modelInfo.provider ? "" : question) : null;
       // The work on the files of the folder is clear by itself: no planning round.
       if (folder) plan = { tools: [...folder.tools, ...(plan?.tools ?? [])], hint: `(${[...folder.steps, folder.tools.includes("control_windows") && usesProgram(question) ? "" : plan?.hint.replace(/^\(|\)$/g, "")].filter(Boolean).join("; ")}.)` };
       const named = useTools && !api ? calledByName(question) : [];
@@ -2644,14 +2681,14 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
             continue;
           }
           // "Would you like me to …?" in place of doing it: the user said so already.
-          if (told && !offered && !chessNow && step < maxSteps - 2 && !abort.signal.aborted && toolLog.at(-1)?.name !== "ask_user" && !toolLog.some((l) => l.text === REFUSED || (l.ok && actsIn(l.name, l.args))) && offersAtEnd(shown)) {
+          if (told && !offered && !chessNow && step < maxSteps - 2 && !abort.signal.aborted && toolLog.at(-1)?.name !== "ask_user" && !toolLog.some((l) => l.text === REFUSED || (l.ok && (actsIn(l.name, l.args) || /^(windows_settings|outlook)$/.test(l.name)))) && offersAtEnd(shown)) {
             offered = true;
             if (held) (held = ""), (wrote = wroteBefore);
             messages.push({ role: "user", content: `(Automatic check, not a message of the user: they told you to do it, and you offer or suggest in place of doing. The answer is yes: do all of "${question.slice(0, 600)}" now with your tools, on what is open on the screen (control_windows), choose the small things yourself, and do not ask again. What sends, posts, deletes or pays: do it too, Nabih asks the user by itself at that moment. If your answer above is already the whole of what was asked, give it again without the offer.)` + (lang ? LANGUAGE_HINT[lang] : "") });
             continue;
           }
           // The work in a window: looked at on the screen before it is said to be done, and gone on with until it is.
-          if (hands && !chessNow && (toolLog.some((l) => actsIn(l.name, l.args)) || (seenWin && (saysChanged(shown) || GIVES_BACK.test(shown)))) && screenLooks < 5) {
+          if (hands && !chessNow && (toolLog.some((l) => actsIn(l.name, l.args)) || (seenWin && !toolLog.some((l) => l.ok && l.name === "outlook") && (saysChanged(shown) || GIVES_BACK.test(shown)))) && screenLooks < 5) {
             const idle = lookedAt === toolLog.length;
             if (!idle) {
               screenLooks++;

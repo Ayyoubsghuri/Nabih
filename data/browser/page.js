@@ -130,6 +130,25 @@ if (!globalThis.__helperPage) {
     }
     return [];
   }
+  /** What a click or a text can be for, by its exact name: what is on the screen first, a button before the words beside it. */
+  function exact(name, role) {
+    const want = plain(name), rank = (x) => (x.role === "Text" || x.role === "Image" ? 2 : x.off ? 1 : 0), all = look().filter((x) => plain(x.name) === want && (!role || role(x.role))).sort((a, b) => rank(a) - rank(b));
+    return all.filter((x) => rank(x) === rank(all[0]));
+  }
+  /** A list that the page draws itself: opened, and its choice clicked. */
+  async function pick(el, text) {
+    const want = plain(text), OPTIONS = "[role=option],[role=menuitem],[role=menuitemradio],[role=treeitem],li", seen = (o) => { const r = o.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(o).visibility === "visible"; };
+    const options = () => { const box = document.getElementById(el.getAttribute("aria-controls") ?? el.getAttribute("aria-owns") ?? ""), l = [...(box ?? document).querySelectorAll(OPTIONS)].filter((o) => seen(o) && !o.contains(el)); return l.some((o) => o.getAttribute("role")) ? l.filter((o) => o.getAttribute("role")) : l; };
+    const before = new Set(options());
+    if (el.getAttribute("aria-expanded") !== "true") await globalThis.__helperPage.click({ id: idOf(el) });
+    let l = [];
+    for (let n = 0; n < 25; n++) {
+      l = options(); const fresh = l.filter((o) => !before.has(o)), from = fresh.length ? fresh : l, o = from.find((x) => plain(x.innerText) === want) ?? (from.filter((x) => plain(x.innerText).includes(want)).length === 1 ? from.find((x) => plain(x.innerText).includes(want)) : null);
+      if (o) { const r = await globalThis.__helperPage.click({ id: idOf(o) }); return r.why ? { why: r.why } : { value: clean(o.innerText) }; }
+      await wait(100);
+    }
+    return { why: l.length ? `"${text}" is not one of its choices: ${l.slice(0, 30).map((o) => clean(o.innerText).slice(0, 60)).join(" | ")}` : "its list did not open: click it, then read" };
+  }
   const near = (l) => l.filter((x) => !x.off).length ? [...l.filter((x) => !x.off), ...l.filter((x) => x.off)] : l;
   globalThis.__helperPage = {
     async read({ find = "", settle = 0, load = true, ms = 15_000 }) {
@@ -206,6 +225,61 @@ if (!globalThis.__helperPage) {
       await wait(250);
       return { same: moved === was && location.href === page };
     },
+    /** The number of the one thing with this name; waited for, because the step before may just have brought it. */
+    async one({ name, field, ms = 0 }) {
+      const until = Date.now() + ms, ok = field ? (r) => /^(Edit|ComboBox|CheckBox|RadioButton|Slider|Spinner)$/.test(r) : null;
+      let l = exact(name, ok);
+      while (!l.length && Date.now() < until) { await wait(120); l = exact(name, ok); }
+      if (l.length) return { count: l.length, ...tell(l[0]) };
+      const like = match(look(), name).filter((x) => x.role !== "Image" && (!ok || ok(x.role))).slice(0, 6);
+      return { count: 0, like: like.map((x) => `${x.role} "${x.name.slice(0, 60)}"`) };
+    },
+    /** A whole form in one go: each field, and what it did not take. */
+    async fill({ fields }) {
+      const out = [];
+      for (const { id, text } of fields) {
+        let el = thing(id);
+        if (!el) { out.push({ why: "it is not in the page any more" }); continue; }
+        if (!roleOf(el)) el = el.closest("label")?.control ?? el;
+        const role = roleOf(el);
+        let r;
+        if (role === "CheckBox" || role === "RadioButton") {
+          const want = role === "RadioButton" || !/^(false|no|off|0|untick(ed)?|uncheck(ed)?|non|لا)$/i.test(String(text).trim());
+          if (onOf(el, role) === (want ? 1 : 0)) r = {};
+          else { r = await this.click({ id: idOf(el) }); if (!r.why && !r.gone && el.isConnected && onOf(el, role) !== (want ? 1 : 0)) r = { why: "it did not take the click" }; }
+          r = r.why || r.gone ? { why: r.why ?? "it is not in the page any more" } : { value: want ? "ticked" : "not ticked" };
+        } else if (role === "Button" || role === "Hyperlink") r = { why: "this is a button, not a field" };
+        else r = await this.type({ id: idOf(el), text });
+        out.push(r.gone ? { why: "it is not in the page any more" } : { value: r.value, why: r.why });
+      }
+      return { out };
+    },
+    /** The video or the sound of the page: what plays, else the largest. */
+    async media({ action, value = "", ask = false }) {
+      const all = []; const find = (n) => { for (const el of n.querySelectorAll("*")) { if (/^(VIDEO|AUDIO)$/.test(el.tagName)) all.push(el); if (el.shadowRoot) find(el.shadowRoot); } };
+      find(document);
+      const size = (m) => { const r = m.getBoundingClientRect(); return r.width * r.height; }, score = (m) => (m.paused || m.ended ? 0 : 1e8) + (m.muted ? 0 : 1e7) + size(m) + (m.currentSrc || m.srcObject ? 10 : 0), m = all.filter((x) => x.currentSrc || x.src || x.srcObject || x.querySelector("source")).sort((a, b) => score(b) - score(a))[0];
+      if (!m) return { none: true };
+      if (ask) return { score: score(m) };
+      const time = (s) => { const t = String(s).trim().split(":").map(Number); return t.length > 1 && t.every(Number.isFinite) ? t.reduce((a, b) => a * 60 + b, 0) : Number(String(s).replace(/s(ec\w*)?$/i, "")); };
+      const v = String(value).trim(), end = Number.isFinite(m.duration) ? m.duration : Infinity;
+      if (action === "play") { const no = await Promise.race([m.play().then(() => "", (e) => String(e.message)), wait(3000).then(() => "")]); if (no && m.paused) return { why: "the page does not let it start by itself: click its play button" }; }
+      else if (action === "pause") m.pause();
+      else if (action === "mute") m.muted = true;
+      else if (action === "unmute") { m.muted = false; if (!m.volume) m.volume = 0.5; }
+      else if (action === "seek") {
+        if (/(^|\.)netflix\.com$/.test(location.hostname)) return { why: "this site does not take it: press the key right or left, 10 seconds each time" };
+        const by = /^[+-]/.test(v), n = /%$/.test(v) ? (end * parseFloat(v)) / 100 : time(by ? v.slice(1) : v);
+        if (!Number.isFinite(n)) return { why: "value is +30, -10, 1:30 or 50%" };
+        const to = Math.min(Math.max(0, by ? m.currentTime + (v[0] === "-" ? -n : n) : n), end === Infinity ? 1e9 : Math.max(0, end - 0.2));
+        m.currentTime = to; await wait(200);
+        if (Math.abs(m.currentTime - to) > 5) return { why: "the player went back by itself: an advertisement may be on, or it is live" };
+      } else if (action === "speed") { const n = Number(v.replace(/x$/i, "")); if (!(n >= 0.25 && n <= 4)) return { why: "speed is between 0.25 and 4" }; m.playbackRate = n; }
+      else if (action === "volume") { const by = /^[+-]/.test(v), n = parseFloat(v); if (!Number.isFinite(n)) return { why: "value is 0 to 100, +20 or -20" }; const to = Math.min(1, Math.max(0, by ? m.volume + n / 100 : n / 100)); m.volume = to; if (to) m.muted = false; }
+      await wait(150);
+      const clock = (s) => (Number.isFinite(s) ? `${s >= 3600 ? `${Math.floor(s / 3600)}:` : ""}${String(Math.floor((s % 3600) / 60)).padStart(s >= 3600 ? 2 : 1, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "live");
+      return { state: `${m.paused ? "paused" : "playing"} at ${clock(m.currentTime)} of ${clock(m.duration)}, speed ${m.playbackRate}, volume ${Math.round(m.volume * 100)}%${m.muted ? " (muted)" : ""}` };
+    },
     async type({ id, text, add, enter }) {
       let el = thing(id);
       if (!el) return { gone: true };
@@ -221,6 +295,7 @@ if (!globalThis.__helperPage) {
         for (const t of ["input", "change"]) el.dispatchEvent(new Event(t, { bubbles: true }));
         return { value: clean(o.textContent) };
       }
+      if (roleOf(el) === "ComboBox" && !/^(INPUT|TEXTAREA)$/.test(el.tagName) && !el.isContentEditable && !el.querySelector("input:not([type=hidden]),textarea")) return pick(el, text);
       let f = el;
       if (!/^(INPUT|TEXTAREA)$/.test(el.tagName) && !el.isContentEditable) f = el.querySelector("input:not([type=hidden]),textarea,[contenteditable]:not([contenteditable=false])") ?? el;
       if (!/^(INPUT|TEXTAREA)$/.test(f.tagName) && !f.isContentEditable) { el.click(); await wait(200); f = document.activeElement ?? el; if (!/^(INPUT|TEXTAREA)$/.test(f.tagName) && !f.isContentEditable) return { why: "nothing can be written in it: click it first, then read" }; }

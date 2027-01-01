@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { Chess } from "chess.js";
 import esbuild from "esbuild";
 import { forgetPieces } from "../server/chessEyes.ts";
-import { chess, chessAsk, closest, forgetGames, fromMoves, gameWaits, goesToChess, goodMoves, isOver, moved, nearly, picks, playedLong, playedSince, shown, toChoose } from "../server/chess.ts";
+import { chess, chessAsk, closest, corrected, forgetGames, fromMoves, gameWaits, goesToChess, goodMoves, isOver, moved, nearly, picks, playedLong, playedSince, shown, toChoose } from "../server/chess.ts";
 import { lines } from "../server/chessMind.ts";
 import { askIn } from "../server/folder.ts";
 import { playAsk } from "../server/inFront.ts";
@@ -55,12 +55,13 @@ const g1 = new Chess(), a1 = shown(g1, "b"); g1.move("e4"); g1.move("d5"); const
   is("a piece taken for another one moves: the game goes on", !playedSince(q, "w", shown(now, "w")) && w?.what === "d8-d4" && w.chess.get("d4")?.type === "r" && w.chess.turn() === "w" && !w.chess.get("d8"), w?.chess.fen());
   is("  a piece on its way, or two gone: not yet", !moved(q, "w", shown(new Chess("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"), "w")));
   after.move("a6"); after.move("Bxc6");
+  { const x = new Chess(); x.move("e4"); x.move("d6"); const y = new Chess(); y.move("e4"); y.move("d5"); is("read on its way: put right when it has arrived", corrected(x, "w", shown(y, "w")) === "d5" && x.fen() === y.fen() && corrected(x, "w", shown(y, "w")) === null && x.fen() === y.fen()); }
   is("three moves nobody saw", playedLong(g, "w", shown(after, "w"))?.join() === "Bb5,a6,Bxc6");
   is("what ends a game", isOver("x. The game is over: tell the user.") && !isOver("ERROR: the board is not seen now. The game still goes on."));
 }
 // The page: green or brown, its last move lit, dots for what can be played, a question for a new queen.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nabih chess ")), lib = esbuild.buildSync({ stdin: { contents: 'export { Chess } from "chess.js"', resolveDir: process.cwd() }, bundle: true, write: false, format: "iife", globalName: "C" }).outputFiles[0].text, sheet = process.env.PIECES ? fs.readFileSync(process.env.PIECES, "utf-8").replace(/<\?xml.*?\?>/, "") : "";
-const page = (o: { flip?: boolean; light: string; dark: string; fen?: string; title: string; drag?: boolean; talk?: string; jump?: boolean }, name: string) => {
+const page = (o: { flip?: boolean; light: string; dark: string; fen?: string; title: string; drag?: boolean; talk?: string; jump?: boolean; slide?: boolean }, name: string) => {
   const f = path.join(dir, name);
   fs.writeFileSync(f, `<!doctype html><meta charset=utf-8><title>${o.title}</title><body style="margin:0;background:#302e2b;color:#ddd;font:15px Arial;user-select:none"><div style="padding:9px 30px">${o.talk ?? "Computer level 1"}</div><div style="display:none">${sheet}</div><div id=b style="position:absolute;left:37px;top:44px;width:520px;height:520px"></div><div id=m style="position:absolute;left:590px;top:60px;width:200px"></div>
 <script>${lib}
@@ -73,7 +74,7 @@ if(p)d.innerHTML+=${sheet ? "'<svg viewBox=\"0 0 40 40\" style=\"position:absolu
 if(sel&&g.moves({square:sel,verbose:true}).some(m=>m.to==s))d.innerHTML+='<u style="position:absolute;left:22px;top:22px;width:21px;height:21px;border-radius:50%;background:#0003"></u>';b.append(d)}
 if(ask)["q","n","r","b"].forEach((t,k)=>{const d=document.createElement("div"),i=[...Array(64).keys()].find(i=>sq(i)==ask.to);d.textContent=N[t];d.style.cssText="position:absolute;z-index:3;width:65px;height:65px;font:50px/64px Segoe UI Symbol,DejaVu Sans;text-align:center;background:#fff;color:#222;left:"+(i%8)*65+"px;top:"+((i>>3)+k)*65+"px";d.dataset.t=t;b.append(d)});
 m.textContent=g.history().join(" ");document.title=${JSON.stringify(o.title)}+" "+g.history().length+(g.isGameOver()?" over":"")}
-function go(x){const k=g.move(x);last=[k.from,k.to];sel=ask=null;draw();if(!g.isGameOver())setTimeout(()=>{if(${Boolean(o.jump)}){const f=g.fen().split(" ");g.load(f.join(" "));g.remove("a8");g.put({type:"r",color:"b"},"d6");const h=g.fen().split(" ");h[1]="w";h[2]="KQ";g.load(h.join(" "));last=["a8","d6"];return draw()}const l=g.moves();const k=g.move(l[Math.floor(rnd()*l.length)]);last=[k.from,k.to];draw()},500)}
+function go(x){const k=g.move(x);last=[k.from,k.to];sel=ask=null;draw();if(!g.isGameOver())setTimeout(()=>{if(${Boolean(o.jump)}){const f=g.fen().split(" ");g.load(f.join(" "));g.remove("a8");g.put({type:"r",color:"b"},"d6");const h=g.fen().split(" ");h[1]="w";h[2]="KQ";g.load(h.join(" "));last=["a8","d6"];return draw()}const l=${o.slide ? 'g.moves({verbose:true}).filter(m=>m.flags=="b").map(m=>m.san)' : "g.moves()"};const k=g.move(l[Math.floor(rnd()*l.length)]);last=[k.from,k.to];draw();if(${Boolean(o.slide)}){const i=[...Array(64).keys()].find(i=>sq(i)==k.to),e=b.children[i].lastChild;e.style.transform="translateY(-65px)";setTimeout(draw,1000)}},${o.slide ? 20 : 500})}
 const where=e=>{const q=b.getBoundingClientRect(),c=Math.floor((e.clientX-q.left)/65),w=Math.floor((e.clientY-q.top)/65);return c<0||w<0||c>7||w>7?null:sq(w*8+c)};
 function to(s){const l=g.moves({square:sel,verbose:true}).filter(m=>m.to==s);if(!l.length)return 0;if(l[0].promotion){ask={from:sel,to:s};draw()}else go({from:sel,to:s});return 1}
 let from=null;onpointerdown=e=>{const s=where(e);if(ask){const t=e.target.dataset.t;if(t)go({...ask,promotion:t});return}if(!s||g.turn()!=me)return;if(${!o.drag}&&sel&&to(s))return;from=s;sel=g.get(s)?.color==me?s:null;draw()};onpointerup=e=>{const s=where(e);if(ask||!sel)return;if(s!=from)to(s)||(sel=null,draw());else if(${Boolean(o.drag)}){sel=null;draw()}};
@@ -161,6 +162,11 @@ try {
   is("the other side played what looks impossible: it goes on with the board as it stands, soon", /they played, the board is taken as it stands now/.test(t) && /6 \. \. \. r/.test(t) && /YOUR TURN/.test(t) && Date.now() - at < 15_000, [Date.now() - at, t]);
   t = await go({ window: "Game J", move: next(t), seconds: 5 });
   is("  and the next move is taken", /you played/.test(t), t);
+
+  await show(page({ light: "#ebecd0", dark: "#739552", title: "Game S", slide: true }, "s.html"), "Game S");
+  forgetGames(); t = await go({ window: "Game S" });
+  for (let i = 0; i < 3; i++) t = await go({ window: "Game S", move: next(t) });
+  is("a pawn still on its way for a second is not taken for one that stands", /they played [a-h]5/.test(t) && /YOUR TURN/.test(t) && /Move 4/.test(t), t);
 
   await show(page({ flip: true, light: "#f0d9b5", dark: "#b58863", title: "Game B", drag: true }, "b.html"), "Game B");
   forgetGames(); t = await go({ window: "Game B" });

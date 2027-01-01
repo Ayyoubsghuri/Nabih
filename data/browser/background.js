@@ -45,7 +45,83 @@ async function inPage(tab, frames, name, args, ms = 30_000) {
 const settled = async (tab, ms = 8000) => { const until = Date.now() + ms; while (Date.now() < until) { const t = await chrome.tabs.get(tab).catch(() => null); if (!t || (t.status === "complete" && !t.pendingUrl && t.url)) return t; await new Promise((ok) => setTimeout(ok, 100)); } return chrome.tabs.get(tab).catch(() => null); };
 const split = (id) => { const [, tab, frame, el] = /^web:(\d+):(\d+):(.+)$/.exec(id) ?? []; if (!el) throw new Error("not an element of this page"); return { tab: Number(tab), frame: Number(frame), id: el }; };
 
+/** Does it, then waits until the page has gone on: another address, or loaded anew. */
+async function goes(tab, act) {
+  const was = (await chrome.tabs.get(tab)).url;
+  let went = false;
+  const hear = (id, c) => { if (id === tab && (c.status === "loading" || c.url)) went = true; };
+  chrome.tabs.onUpdated.addListener(hear);
+  try {
+    await act();
+    for (const until = Date.now() + 2500; !went && Date.now() < until; await new Promise((ok) => setTimeout(ok, 60))) if ((await chrome.tabs.get(tab)).url !== was) went = true;
+  } finally { chrome.tabs.onUpdated.removeListener(hear); }
+  await settled(tab);
+  return went;
+}
+const plain = (s) => String(s ?? "").normalize("NFKD").replace(/[\u0300-\u036f\u064b-\u065f]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+/** The open tab that is meant: by a part of its title or address, or next, previous, last. What is only for one's own eyes (private windows) is never looked at. */
+async function tabOf(m) {
+  const here = (await chrome.tabs.query({ windowId: m.window })), at = here.findIndex((t) => t.id === m.tab), want = plain(m.to);
+  if (/^(next|previous|last|first)$/.test(want)) return want === "first" ? here[0] : want === "last" ? here.at(-1) : here[(at + (want === "next" ? 1 : -1) + here.length) % here.length];
+  if (/^tab:\d+$/.test(want)) return here.find((t) => t.id === Number(want.slice(4))) ?? null;
+  const all = [...here, ...(await chrome.tabs.query({ windowType: "normal" })).filter((t) => t.windowId !== m.window && !t.incognito)], words = want.split(" "), of = (t) => `${plain(t.title)} ${plain(t.url)}`;
+  let l = all.filter((t) => plain(t.title) === want);
+  if (!l.length) l = all.filter((t) => of(t).includes(want));
+  if (!l.length) l = all.filter((t) => words.every((w) => of(t).includes(w)));
+  if (!l.length) throw new Error(`no open tab "${m.to}". Open: ${all.slice(0, 20).map((t) => `"${String(t.title).slice(0, 60)}"`).join(", ")}`);
+  const other = l.filter((t) => t.id !== m.tab), fit = m.shut ? l : other.length ? other : l;
+  if (m.shut && fit.length > 1) throw new Error(`several tabs fit "${m.to}": ${fit.slice(0, 8).map((t) => `"${String(t.title).slice(0, 60)}"`).join(", ")}. Say more of the title`);
+  return fit.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
+}
+
 async function work(m) {
+  if (m.do === "go") {
+    const act = { back: () => chrome.tabs.goBack(m.tab), forward: () => chrome.tabs.goForward(m.tab), reload: () => chrome.tabs.reload(m.tab) }[m.to];
+    try { return { went: await goes(m.tab, act) }; } catch { throw new Error(m.to === "back" ? "there is no page before this one in this tab" : m.to === "forward" ? "there is no page after this one" : "the page is not loaded again"); }
+  }
+  if (m.do === "switch") {
+    const t = await tabOf(m);
+    if (!t) throw new Error("no such tab");
+    await chrome.tabs.update(t.id, { active: true });
+    if (t.windowId !== m.window) await chrome.windows.update(t.windowId, { focused: true });
+    await settled(t.id);
+    return { tab: t.id, window: t.windowId, title: t.title };
+  }
+  if (m.do === "shut") {
+    const t = m.to ? await tabOf({ ...m, shut: true }) : await chrome.tabs.get(m.tab);
+    await chrome.tabs.remove(t.id);
+    await new Promise((ok) => setTimeout(ok, 150));
+    return { title: t.title };
+  }
+  if (m.do === "media") {
+    // The page in front; when nothing is there, the tab that is heard.
+    const tabs = [m.tab, ...(await chrome.tabs.query({ audible: true })).filter((t) => !t.incognito && t.id !== m.tab).map((t) => t.id)];
+    for (const tab of tabs) {
+      const l = (await inPage(tab, "all", "media", { ask: true }).catch(() => [])).filter((x) => x.score !== undefined).sort((a, b) => b.score - a.score);
+      if (!l.length) continue;
+      const r = (await inPage(tab, l[0].frame, "media", { action: m.action, value: m.value }))[0] ?? {};
+      return { ...r, title: tab === m.tab ? "" : (await chrome.tabs.get(tab)).title };
+    }
+    throw new Error("no video or sound is in this page");
+  }
+  if (m.do === "one") {
+    // Together: the frames are asked at the same time, the first page that has it says so.
+    const l = await inPage(m.tab, "all", "one", { name: m.name, field: m.field, ms: m.ms }), hit = l.sort((a, b) => a.frame - b.frame).filter((x) => x.count);
+    if (!hit.length) return { count: 0, like: l.flatMap((x) => x.like ?? []).slice(0, 6) };
+    return { ...hit[0], count: hit.reduce((n, x) => n + x.count, 0), id: `web:${m.tab}:${hit[0].frame}:${hit[0].id}` };
+  }
+  if (m.do === "fill") {
+    const out = [];
+    // In their order; those of one frame that follow each other together.
+    for (let i = 0; i < m.fields.length; ) {
+      const a = split(m.fields[i].el); let j = i;
+      while (j < m.fields.length && split(m.fields[j].el).frame === a.frame) j++;
+      const r = (await inPage(a.tab, a.frame, "fill", { fields: m.fields.slice(i, j).map((f) => ({ id: split(f.el).id, text: f.text })) }, 40_000))[0];
+      out.push(...(r?.out ?? m.fields.slice(i, j).map(() => ({ why: "the page went away" }))));
+      i = j;
+    }
+    return { out };
+  }
   if (m.do === "tab") {
     // The window is known by its title: that of its open tab, and the name of the browser.
     const all = await chrome.windows.getAll({ populate: true, windowTypes: ["normal", "popup", "app"] }), plain = (s) => String(s ?? "").replace(/\s+/g, " ").trim(), title = plain(m.title);

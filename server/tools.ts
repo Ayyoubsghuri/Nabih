@@ -12,6 +12,8 @@ import { CLI, OUT, fileUrl, rel, safeName, workPath } from "./config.ts";
 import { upTo, whole } from "./room.ts";
 import { AUDIO_DECLARATIONS, AUDIO_DISPLAY, AUDIO_RE, AUDIO_TOOLS, edit_audio, transcribe_audio } from "./audio.ts";
 import { MAIL_RE, mail } from "./mail.ts";
+import { outlookAsk } from "./outlook.ts";
+import { forSettings } from "./settings.ts";
 import { ALOUD_RE, SCHEDULE_RE, WATCH_RE, compare_documents, schedule_task, speak } from "./extras.ts";
 import { mineFor, myDeclarations, runMine } from "./mine.ts";
 import { AUTOMATE_DECLARATION, automate_browser } from "./automate.ts";
@@ -697,6 +699,8 @@ const OPTIONAL_TOOLS: Array<[string[], RegExp]> = [
   [["schedule_task"], SCHEDULE_RE],
   [["schedule_task"], WATCH_RE],
   [["mail"], MAIL_RE],
+  [["windows_settings"], { test: forSettings } as RegExp],
+  [["outlook"], { test: (t: string) => outlookAsk(t) } as RegExp],
   [["send_to_phone"], PHONE_RE],
   [["schedule_task"], /\b(tasks?|t[âa]ches?|scheduled|programm[ée]e?s?)\b|مهام|المهام|مبرمج/i],
   [["compare_documents"], /\b(compar\w*|diff\w*|versions?|changes?|changements?)\b|قارن|مقارنة|الفرق|تغيير|تغييرات/i],
@@ -996,7 +1000,7 @@ async function runOne(name: string, a: Record<string, any>): Promise<ToolOutput>
     if (done) return done;
   }
   if (/^my_/.test(name)) return runMine(name, a, live.getStore()?.signal, live.getStore()?.status);
-  if (!CLI && (name === "use_service" || name === "skill" || name === "control_windows" || name === "chess")) return (await controlTool(name, a, live.getStore()?.signal, live.getStore()?.status)) as ToolOutput;
+  if (!CLI && (name === "use_service" || name === "skill" || name === "control_windows" || name === "chess" || name === "windows_settings" || name === "outlook")) return (await controlTool(name, a, live.getStore()?.signal, live.getStore()?.status)) as ToolOutput;
   if (WINDOW_TOO.includes(name) || name === "zip_files" || name === "compress_files") return withStudio((await folderTool(name, a, live.getStore()?.signal, live.getStore()?.status)) as ToolOutput);
   switch (name) {
     case "acronym": return { text: acronym({ query: String(a.query ?? a.acronym ?? "") }) };

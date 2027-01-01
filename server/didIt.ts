@@ -70,4 +70,4 @@ export function forgetOld(messages: Old[], most = 38_000) {
 }
 const GONE = "the rest of this earlier result is removed";
 /** Steps that change something: a window that was only read needs no check. */
-export const actsIn = (name: string, args: Record<string, any>) => name === "youtube" || name === "browser_open" || name === "chess" || (name === "control_windows" && Array.isArray(args.steps) && args.steps.some((s: any) => /^(open|click|type|drag|draw|keys)$/i.test(String(s?.do ?? s?.action ?? ""))));
+export const actsIn = (name: string, args: Record<string, any>) => name === "youtube" || name === "browser_open" || name === "chess" || (name === "control_windows" && Array.isArray(args.steps) && args.steps.some((s: any) => /^(open|click|type|fill|drag|draw|keys|back|forward|reload|tab|close_tab|media)$/i.test(String(s?.do ?? s?.action ?? ""))));

@@ -102,7 +102,7 @@ function ask(line: Line, what: object, signal?: AbortSignal, ms = 45_000): Promi
 }
 /** Pages that draw everything themselves (a sheet, a document on the web): the window is used there, as before. Others no extension may read. */
 const NOT_THESE = /^(?!https?:|file:)|^https:\/\/(docs\.google\.com\/(spreadsheets|document|presentation)|[\w.-]*(officeapps\.live|sharepoint)\.com|chromewebstore\.google\.com|chrome\.google\.com\/webstore|microsoftedge\.microsoft\.com\/addons)/i;
-export interface Page { line: Line; tab: number; window: number; url: string }
+export interface Page { line: Line; tab: number; window: number; url: string; /** It went to a tab of another window: the hands of Windows would take the wrong one. */ far?: boolean }
 /** The page that is open in this window, when a helper is there for it. */
 export async function pageOf(win: Win, signal?: AbortSignal): Promise<Page | null> {
   if (!lines.size || !BROWSERS.test(win.program)) return null;
@@ -120,11 +120,42 @@ export async function inPage(page: Page, win: Win, steps: Array<Record<string, a
   const done: Awaited<ReturnType<Pc>> = [], { line } = page;
   /** By Windows: a click may have opened something that is not the page (to choose a file). */
   let outside = false;
-  const byWindows = async (s: Record<string, any>) => (await pc({ window: win.id, program: win.program, steps: [s] }, signal))[0] ?? { do: s.do, ok: false, why: "Windows did not answer" };
+  const byWindows = async (s: Record<string, any>) => page.far ? { do: s.do, ok: false, why: "the other tab is in another window of the browser: call again with that window" } : (await pc({ window: win.id, program: win.program, steps: [s] }, signal))[0] ?? { do: s.do, ok: false, why: "Windows did not answer" };
   for (const s of steps) {
     let r: (typeof done)[number];
     try {
-      if (s.do === "read" && !(outside && s.changes)) {
+      if (/^(back|forward|reload)$/.test(s.do)) {
+        const p = await ask(line, { do: "go", to: s.do, tab: page.tab }, signal);
+        r = { do: s.do, ok: true, still: s.do !== "reload" && !p.went };
+      } else if (s.do === "tab" || s.do === "close_tab") {
+        const p = await ask(line, { do: s.do === "tab" ? "switch" : "shut", to: s.to, tab: page.tab, window: page.window }, signal);
+        if (s.do === "tab") (page.far ||= p.window !== page.window), (page.tab = p.tab), (page.window = p.window);
+        r = { do: s.do, ok: true, value: String(p.title ?? "") };
+      } else if (s.do === "media") {
+        const p = await ask(line, { do: "media", tab: page.tab, action: s.action, value: s.value }, signal);
+        r = { do: "media", ok: !p.why, why: p.why, value: `${p.title ? `"${p.title}" (another tab): ` : ""}${p.state ?? ""}` };
+      } else if (s.do === "fill") {
+        const all = s.fields as Array<{ id?: string; name: string; text: string }>, ids: Array<{ el: string; text: string; name: string }> = [], no: string[] = [];
+        for (const f of all) {
+          if (f.id) { ids.push({ el: f.id, text: f.text, name: f.name }); continue; }
+          const p = await ask(line, { do: "one", tab: page.tab, name: f.name, field: true, ms: ids.length ? 300 : 2500 }, signal);
+          if (p.count !== 1) no.push(`"${f.name}": ${p.count ? `${p.count} fields have this name: take its number` : `no field has exactly this name${p.like?.length ? `. Like it: ${p.like.join(", ")}` : ""}`}`);
+          else if (p.password) no.push(`"${f.name}": a secret field, the user types it`);
+          else ids.push({ el: p.id, text: f.text, name: f.name });
+        }
+        const p = ids.length ? await ask(line, { do: "fill", fields: ids.map(({ el, text }) => ({ el, text })) }, signal, 120_000) : { out: [] };
+        p.out.forEach((o: any, i: number) => o.why && no.push(`"${ids[i].name}": ${o.why}`));
+        r = { do: "fill", ok: no.length < all.length, why: no.join("; ") || undefined, value: no.join("; "), count: all.length - no.length };
+      } else if ((s.do === "click" || s.do === "type") && s.name && !s.id) {
+        // By its name alone: the step before may have brought it on the page, nobody has read it yet.
+        const p = await ask(line, { do: "one", tab: page.tab, name: s.name, field: s.do === "type", ms: 4000 }, signal);
+        if (p.count !== 1) r = { do: s.do, ok: false, why: p.count ? `${p.count} things are named "${s.name}": read, and take the number of the right one` : `nothing in the page is named exactly "${s.name}"${p.like?.length ? `. Like it: ${p.like.join(", ")}` : ""}` };
+        else if (p.password) r = { do: s.do, ok: false, why: "this is a secret field: the user types it" };
+        else {
+          const { name: _n, ...rest } = s;
+          [r] = await inPage(page, win, [{ ...rest, id: p.id }], pc, signal);
+        }
+      } else if (s.do === "read" && !(outside && s.changes)) {
         const now = await ask(line, { do: "active", window: page.window }, signal, 4000);
         if (!now || (now.url && NOT_THESE.test(now.url))) r = await byWindows(s);
         else {

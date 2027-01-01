@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { MATE, think } from "./chessMind.ts";
-import { lastMover, learnPieces, readPosition } from "./chessEyes.ts";
+import { lastMover, litSquares, learnPieces, readPosition } from "./chessEyes.ts";
 import type { ToolOutput } from "./files.ts";
 import { type Win, aim, onPc, playing, stepAside } from "./windows.ts";
 
@@ -128,18 +128,30 @@ export const shown = (g: Chess, me: "w" | "b"): string => { const s = g.board().
 /** What was played since, one move or two, to come to what is seen. */
 export function playedSince(g: Chess, me: "w" | "b", seen: string): string[] | null {
   if (shown(g, me) === seen) return [];
+  const off = () => { const s = shown(g, me); let n = 0; for (let i = 0; i < 64; i++) if (s[i] !== seen[i]) n++; return n; };
   const step = (depth: number): string[] | null => {
     for (const m of g.moves({ verbose: true }).filter((x) => !x.promotion || x.promotion === "q")) {
       g.move(m.san);
       try {
-        if (shown(g, me) === seen) return [m.san];
-        const more = depth > 1 ? step(depth - 1) : null;
+        const left = off();
+        if (!left) return [m.san];
+        // One move changes four squares at most.
+        const more = depth > 1 && left <= 4 ? step(depth - 1) : null;
         if (more) return [m.san, ...more];
       } finally { g.undo(); }
     }
     return null;
   };
   return step(1) ?? step(2);
+}
+/** Their last move was read wrong (a piece that slides to b5 was seen on b6): the one they really played. The game is put right. */
+export function corrected(g: Chess, me: "w" | "b", seen: string): string | null {
+  const last = g.turn() === me && g.history({ verbose: true }).at(-1);
+  if (!last || last.color === me) return null;
+  g.undo();
+  const fit = g.moves({ verbose: true }).filter((m) => (!m.promotion || m.promotion === "q") && m.san !== last.san && (g.move(m.san), shown(g, me) === seen || (g.undo(), false)) && g.undo());
+  g.move(fit[0]?.san ?? last.san);
+  return fit[0]?.san ?? null;
 }
 /** One square is read wrong (a hint, an arrow, a check in red): the one move, or none, that all the other squares agree with. */
 export function nearly(g: Chess, me: "w" | "b", seen: string): string[] | null {
@@ -282,6 +294,12 @@ async function turn(win: Win, dir: string, a: Record<string, any>, signal: Abort
   const settle = async (g: Game, ms: number, enough: (l: string[]) => boolean, stuck?: (b: Seen | null, same: number) => Promise<boolean>): Promise<string[] | null> => {
     const until = Date.now() + ms, held0 = held;
     let last: string[] | null = null, same = 0, before = "";
+    /** What they played is believed when its two squares are lit, or when it stands still: a piece that slides is seen on the squares between. */
+    const stands = (l: string[], b: Seen | null) => {
+      if (!b || !picture || !l.length || (g.chess.turn() === g.me) === (l.length % 2 === 1)) return true;
+      const t = new Chess(g.chess.fen()), m = l.map((x) => t.move(x)).at(-1)!, at = (s: string) => { const i = (8 - Number(s[1])) * 8 + s.charCodeAt(0) - 97; return g.me === "w" ? i : 63 - i; }, lit = litSquares(picture, b);
+      return lit.length === 2 && lit.includes(at(m.from)) && lit.includes(at(m.to)) ? true : same >= (lit.length === 2 ? 4 : 2);
+    };
     do {
       const b = await grab(g);
       last = b ? playedSince(g.chess, g.me, b.squares) : null;
@@ -290,9 +308,10 @@ async function turn(win: Win, dir: string, a: Record<string, any>, signal: Abort
       // The same picture again and again: nothing is on its way, one square is only read wrong.
       if (!last && same >= 3) last = nearly(g.chess, g.me, before);
       if (stuck && same >= 7 && !last) last = closest(g.chess, g.me, before);
-      if (last && enough(last)) return last;
+      const sure = !last || stands(last, b);
+      if (last && enough(last) && sure) return last;
       if (stuck && (await stuck(last ? null : b, same))) return null;
-      await wait(200, signal);
+      await wait(last && !sure ? 60 : 150, signal);
     } while (Date.now() - (held - held0) < until && !signal?.aborted);
     return last;
   };
@@ -312,6 +331,8 @@ async function turn(win: Win, dir: string, a: Record<string, any>, signal: Abort
   if (!seen) return "ERROR: no chess board is seen in this window. It must be whole on the screen, in two plain colours. If no game is open: browser_open https://www.chess.com/play/computer, start a game there with control_windows, then call chess again. If a page of chess is open already, do not open it again: read it with control_windows, close what lies over the board, click what starts the game, then call chess again.";
   const news: string[] = [], take = (l: string[]) => { for (const m of l) { const who = g!.chess.turn() === g!.me ? "you" : "they"; g!.chess.move(m); news.push(`${who} played ${m}`); } g!.missed = 0; if (l.length) g!.guess = false; if (g!.read || g!.chess.history().length) playing.add(win.id); };
   let since = g ? playedSince(g.chess, g.me, seen.squares) : null;
+  // Seen in the middle of its way the last time: put right, before anything else is thought of.
+  if (g && since?.length !== 0) { const was = g.chess.history().at(-1), m = corrected(g.chess, g.me, seen.squares); if (m) (since = []), news.push(`they played ${m}, not ${was}`); }
   if (g && !since) since = (await settle(g, 2500, () => true)) ?? playedLong(g.chess, g.me, seen.squares);
   if (!g || !since) {
     const next = fresh(seen.squares) ?? undefined, old = g;
@@ -343,8 +364,10 @@ async function turn(win: Win, dir: string, a: Record<string, any>, signal: Abort
     say("Chess: waiting for the other side…");
     const from = Date.now(), most = Math.min(180, Math.max(5, Number(a.seconds) || 60)) * 1000;
     const l = await settle(now, most, (x) => x.length === 1, async (b, same) => {
+      // The board is as it was thought, and the last move lit on it is theirs: it is not them who must play.
+      if (!b && same >= 3 && picture && now.box && lastMover(picture, { ...now.box, squares: shown(now.chess, me) }) === (me === "w" ? "b" : "w")) return turnTo(me) && (now.read = true);
       // Nothing changed, and whose turn it is was only a guess: the last move is lit on the board, else a computer does not think this long.
-      if (now.guess && !b) return same >= 4 && ((picture && now.box && lastMover(picture, { ...now.box, squares: shown(now.chess, me) }) === (me === "w" ? "b" : "w")) || Date.now() - from > Math.min(most * 0.8, 12_000)) ? turnTo(me) : false;
+      if (now.guess && !b) return same >= 4 && Date.now() - from > Math.min(most * 0.8, 12_000) ? turnTo(me) : false;
       // The board stands still and is another one than after any move: they played, and it is taken as it stands now.
       if (!b || same < 9 || !picture) return false;
       const r = await readPosition(picture, b, me), m = r?.sure ? { chess: new Chess(r.fen), what: "" } : moved(now.chess, me, b.squares);

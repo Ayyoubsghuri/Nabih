@@ -27,9 +27,17 @@ const PAGES: Record<string, string> = {
 let v="";nm.addEventListener("input",e=>{v=e.target.value;setTimeout(()=>{nm.value=v})});</script>`,
   // As on YouTube: the comments come late, only when one is there; a box stands for the field, the button is off until something is written.
   watch: `<title>A film</title><h1>A film</h1><div style="height:1500px">player</div><div id=c style="min-height:200px">Loading</div><div style="height:900px">end</div><script>new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();setTimeout(()=>{c.innerHTML='<h2>12 Comments</h2><div id=ph role=textbox tabindex=0 aria-label="Add a comment...">Add a comment...</div><p>Great film</p>';ph.onclick=()=>{ph.outerHTML='<div id=f contenteditable role=textbox aria-label="Add a comment..."></div><button id=b aria-label="Comment" disabled>Comment</button>';f.focus();f.oninput=()=>{b.disabled=!f.innerText.trim()};b.onclick=()=>{document.title="Posted "+f.innerText}}},500)}).observe(c)</script>`,
+  // A list the page draws itself, a menu that comes late, ticks, a radio.
+  booking: `<title>Booking</title><label>First name <input id=a></label><label>Phone <input id=b></label><label>Secret <input type=password id=pw></label>
+<div role=combobox tabindex=0 aria-expanded=false aria-controls=ls aria-label="Country" id=co onclick="ls.hidden=!ls.hidden;this.setAttribute('aria-expanded',!ls.hidden)">Choose</div><ul role=listbox id=ls hidden><li role=option>Spain<li role=option>Morocco<li role=option>France</ul>
+<label><input type=checkbox id=ok> Window seat</label><label><input type=radio name=r value=1> One way</label><label><input type=radio name=r value=2 id=two> Return trip</label>
+<button onclick="setTimeout(()=>{m.hidden=false},500)">More</button><div id=m hidden><button onclick="document.title='Shared'">Share link</button><button onclick="document.title='Gone'">Delete</button></div><button>Twin</button><button>Twin</button>
+<script>for(const o of ls.children)o.onclick=e=>{co.textContent=o.textContent;co.setAttribute("aria-label","Country");ls.hidden=true;co.setAttribute("aria-expanded",false)}</script>`,
+  film: `<title>Film</title><audio muted loop id=x src="/sound"></audio><p>A film</p>`,
   inner: `<title>in</title><button onclick="this.textContent='Frame pressed'">Inside the frame</button>`,
 };
-const site = http.createServer((q, r) => { r.setHeader("Content-Type", "text/html; charset=utf-8"); r.end(`<!doctype html>${PAGES[q.url!.slice(1)] ?? "<title>none</title>"}`); });
+const SOUND = (() => { const n = 8000 * 120, b = Buffer.alloc(44 + n, 128); b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write("data", 36); b.writeUInt32LE(n, 40); return b; })();
+const site = http.createServer((q, r) => { if (q.url === "/sound") { const m = /bytes=(\d+)-/.exec(q.headers.range ?? ""), from = Number(m?.[1] ?? 0); r.writeHead(m ? 206 : 200, { "Content-Type": "audio/wav", "Accept-Ranges": "bytes", "Content-Length": SOUND.length - from, ...(m ? { "Content-Range": `bytes ${from}-${SOUND.length - 1}/${SOUND.length}` } : {}) }); return void r.end(SOUND.subarray(from)); } r.setHeader("Content-Type", "text/html; charset=utf-8"); r.end(`<!doctype html>${PAGES[q.url!.slice(1)] ?? "<title>none</title>"}`); });
 await new Promise<void>((ok) => site.listen(0, "127.0.0.1", ok));
 const at = `http://127.0.0.1:${(site.address() as any).port}`, port = await startServer({ port: 0, production: true });
 is("nothing is written before the user adds it", !fs.existsSync(process.env.NABIH_HELPER_DIR!) && !helperState().added);
@@ -117,6 +125,37 @@ try {
   now = ctx.pages().at(-1);
   t = await use({ do: "read" }, { do: "wait", seconds: 0.2 }); t = await use({ do: "click", ref: ref(t, "Tab: Shadow") }); now = p;
   is("back to the other tab", /Full name/.test(t), t);
+  // More in one go: by names, a whole form, pages, tabs, what plays
+  await open("booking"); asks.length = 0;
+  t = await tell({ do: "fill", fields: [{ name: "First name", text: "Sara" }, { name: "Phone", text: "0600" }, { name: "Country", text: "morocco" }, { name: "Window seat", text: "true" }, { name: "Return trip", text: "true" }, { name: "Nickname", text: "x" }, { name: "Secret", text: "x" }] });
+  is("a whole form in one step, without reading first", (await p.evaluate("[a.value,b.value,co.textContent,ok.checked,two.checked,pw.value].join()")) === "Sara,0600,Morocco,true,true," && /5 field\(s\) written/.test(t) && /"Nickname": no field/.test(t) && /"Secret": a secret field/.test(t) && asks.every((q) => !q.danger), [await p.evaluate("[a.value,b.value,co.textContent,ok.checked,two.checked].join()"), t]);
+  t = await tell({ do: "fill", fields: { "Window seat": "no", Country: "Atlantis" } });
+  is("  unticked; a choice that is not there is told", (await p.evaluate("ok.checked")) === false && /not one of its choices: Spain \| Morocco \| France/.test(t), t);
+  await open("booking"); asks.length = 0;
+  t = await tell({ do: "click", name: "More" }, { do: "click", name: "share link" });
+  is("a menu opened and its button clicked in one call, by their names", (await p.title()) === "Shared" && asks.every((q) => !q.danger), [await p.title(), t]);
+  t = await tell({ do: "click", name: "Twin" }); is("  two with this name: none is clicked", /2 things are named "Twin"/.test(t), t);
+  t = await tell({ do: "click", name: "Shar" }); is("  a part of a name is not enough, what is like it is told", /named exactly "Shar"\. Like it: Button "Share link"/.test(t), t);
+  t = await tell({ do: "click", name: "Delete" }); is("  a dangerous name is asked about", asks.filter((q) => q.danger).length === 1 && (await p.title()) === "Gone", [asks, t]);
+  await open("form"); await p.goto(`${at}/booking`); asks.length = 0;
+  t = await tell({ do: "back" }); is("back: the page before is read", /^[\s\S]*Full name/.test(t) && /\/form$/.test(p.url()), t);
+  t = await tell({ do: "forward" }); is("  and on again", /First name/.test(t), t);
+  t = await tell({ do: "forward" }); is("  nothing after it: said", /no page after this one/.test(t), t);
+  await p.evaluate("a.value='typed'"); t = await tell({ do: "reload" }); is("loaded again", (await p.evaluate("a.value")) === "" && /First name/.test(t), t);
+  const more = await ctx.newPage(); await more.goto(`${at}/film`); await more.mouse.click(50, 50); await p.bringToFront();
+  t = await tell({ do: "media", action: "play" });
+  is("what plays is found in no tab that is silent", /no video or sound/.test(t), t);
+  t = await tell({ do: "tab", to: "film" }, { do: "media", action: "play" }, { do: "media", action: "seek", value: "+30" });
+  is("to another tab by its name, played, 30 seconds on", (await more.evaluate("!x.paused&&x.currentTime>=29&&x.currentTime<40")) && /The player: playing at 0:3\d of 2:00/.test(t), [t, await more.evaluate("[x.paused,x.currentTime].join()")]);
+  now = more;
+  t = await tell({ do: "media", action: "seek", value: "1:10" }, { do: "media", action: "speed", value: "1.5" }, { do: "media", action: "volume", value: "40" }, { do: "media", action: "pause" });
+  is("  to a time, faster, softer, stopped", (await more.evaluate("x.paused&&x.currentTime>=69&&x.currentTime<75&&x.playbackRate===1.5&&Math.round(x.volume*100)===40")) && /paused at 1:1\d of 2:00, speed 1\.5, volume 40%/.test(t), t);
+  t = await tell({ do: "tab", to: "nowhere land" }); is("  a tab that is not open: said, with those that are", /no open tab "nowhere land"\. Open: [^\n]*"Booking"/.test(t), t);
+  asks.length = 0; now = more;
+  t = await askIn.run(async (q: any) => (asks.push(q), { ok: !q.danger }) as any, () => control_windows({ window: "Chrome", steps: [{ do: "close_tab" }] })).then((r) => r.text);
+  is("closing a tab is asked; no: it stays", asks.filter((q) => q.danger).length === 1 && asks.some((q) => q.detail === 'close the tab "Film"') && !more.isClosed(), [asks, t]);
+  t = await tell({ do: "close_tab" }); is("  yes: closed", await until(() => more.isClosed(), 3000), t);
+  now = p; await p.bringToFront(); await open("form");
   // Its page is replaced while it is used
   t = await use({ do: "read" }); await p.goto(`${at}/shop`); t = await use({ do: "click", ref: ref(t, "Send it") });
   is("another page meanwhile: said, nothing is clicked", /not in the page any more|other page/.test(t), t);

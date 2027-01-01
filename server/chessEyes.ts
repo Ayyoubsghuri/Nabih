@@ -95,9 +95,13 @@ async function fromFonts(): Promise<Set1[]> {
 // ------------------------------------------------------------------ a position
 export interface Read { fen: string; me: "w" | "b"; /** From a design that was learned: as good as sure. */ sure: boolean }
 /** Whose move was the last one: sites colour its two squares, one of them empty. */
-export function lastMover(p: Pixels, b: Seen): "w" | "b" | null {
+/** The squares that are lit in another colour than the others. */
+export function litSquares(p: Pixels, b: Box): number[] {
   const g = Array.from({ length: 64 }, (_, i) => groundOf(p, b, i >> 3, i % 8)), mid = (odd: number) => { const l = g.filter((_, i) => ((i >> 3) + (i % 8)) % 2 === odd); return [0, 1, 2].map((k) => l.map((v) => v[k]).sort((x, y) => x - y)[16]); }, two = [mid(0), mid(1)];
-  const lit = g.map((v, i) => (far(v, two[((i >> 3) + (i % 8)) % 2]) > 16 ? i : -1)).filter((i) => i >= 0), full = lit.filter((i) => b.squares[i] !== ".");
+  return g.map((v, i) => (far(v, two[((i >> 3) + (i % 8)) % 2]) > 16 ? i : -1)).filter((i) => i >= 0);
+}
+export function lastMover(p: Pixels, b: Seen): "w" | "b" | null {
+  const lit = litSquares(p, b), full = lit.filter((i) => b.squares[i] !== ".");
   return lit.length === 2 && full.length === 1 ? (b.squares[full[0]] as "w" | "b") : null;
 }
 export async function readPosition(p: Pixels, b: Seen, mine1?: "w" | "b"): Promise<Read | null> {

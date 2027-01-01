@@ -16,7 +16,7 @@
 | **Videos** | News, maps, figures and presentations as MP4, with music and a voice. |
 | **Web** | Searches, opens the sites and goes through their pages, and puts what it finds in Excel. |
 | **Your phone** | An Android app: see your conversations, be told when the work is done, open the result, say yes or no when Nabih asks. |
-| **Your computer** | Sorts and renames files, archives, smaller files, and work in your other programs. |
+| **Your computer** | In the small window: works in the Excel, Word or PowerPoint file, the folder, the web page or the Outlook that is open in front of you, and changes the settings of Windows. Also archives and smaller files. |
 
 Ask in your own words:
 
