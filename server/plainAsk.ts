@@ -66,4 +66,25 @@ export function followAbout(answer: string, title: string, lang: Lang, request: 
   return [request.trim() ? SAY[lang].asked(cut(request, 160)) : "", before ? SAY[lang].before(before.length > 220 ? `…${before.slice(-219)}` : before) : ""].filter(Boolean).join("\n");
 }
 /** For the model, with a request from the small window. */
-export const SMALL_ANSWER = "\n\n(I read you in a very small window over my work. What you say to me: one or two short sentences, the result first, in simple words, without a list of your steps. Longer only when I ask for a text, a list or an explanation. If you end with a question, it says exactly what you would do next, in simple words, for example \"Would you like me to send it to Sara?\": never only \"go on?\" or \"proceed?\".)";
+export const SMALL_ANSWER = "\n\n(I read you in a very small window over my work. What you say to me: one or two short sentences, the result first, in simple words, without a list of your steps. Longer only when I ask for a text, a list or an explanation. When I tell you to do something, do it at once and to the end: do not ask whether you should, do not suggest it, do not offer something more afterwards. Ask only what you cannot know without me, such as which of two persons; the question then says exactly what you would do next, in simple words: never only \"go on?\" or \"proceed?\".)";
+
+/** "Open the comments and write …", "can you close it": told to do it, not asked about it. */
+const ASKS = /^\W*(?:(?:and|so|ok|et|و)\W+)?(?:what|who|whose|why|when|where|which|how|is|are|was|were|does|did|do (?:you|i|we|they)|am i|should|comment|pourquoi|quel(?:le)?s?|qui|quand|o[uù]|combien|est-ce|qu'|que |c'est quoi|شنو|شكون|علاش|كيفاش|فين|فوقاش|شحال|ماذا|ما هو|ما هي|من هو|كيف|لماذا|متى|أين|كم|هل|واش)(?!\p{L})/iu;
+const GREETS = /^\W*(?:hi|hello|hey|thanks?|thank you|bonjour|salut|merci|سلام|السلام|مرحبا|شكرا|yes|no|ok(?:ay)?|oui|non|نعم|لا|واخا)\W*(?:\p{L}+\W*)?$/iu;
+export const isOrder = (ask: string) => { const t = ask.replace(/<text>[\s\S]*<\/text>/g, " ").trim(); return t.length > 3 && !ASKS.test(t) && !GREETS.test(t); };
+/** The last sentence offers to do something, or something more. A real choice ("the first or the second?") is not that. */
+const OFFERS = /^(?:(?:so|also|or|and|alors|و)\W+)?(?:(?:would you like|do you want|want|voulez-vous|veux-tu|souhaitez-vous) (?:me|que je)\b|would you like (?:to|a|an|some|help)\b|(?:shall|should|may|can) i\b|dois-je\b|puis-je\b|let me know\b|if you(?:'d| would)? (?:like|want|need|prefer)\b|feel free\b|i can also\b|you can also\b|is there anything\b|n'h[ée]sitez\b|si vous (?:le )?(?:voulez|souhaitez)\b|dites-moi si\b|هل (?:تريد|ترغب|تود)|أخبرني (?:إذا|إن)|إذا (?:أردت|كنت ترغب|رغبت)|يمكنني أيضا|واش (?:بغيتي|نبدا|نكمل))/i;
+const PICKS = /^(?:shall|should|may|can) i\b.*\bor\b(?! not\b)|\b(?:which|who|whose)\b/i;
+const ends = (answer: string) => {
+  const t = answer.replace(/[\s*_\p{Extended_Pictographic}\uFE0F\u200d]+$/u, "");
+  let from = t.lastIndexOf("\n") + 1;
+  for (const x of t.slice(from).matchAll(/[.!?؟…][\s*_"”»\p{Extended_Pictographic}\uFE0F]*\s+(?=\S)/gu)) from = Math.max(from, t.lastIndexOf("\n") + 1 + x.index + x[0].length);
+  return t && { from, last: t.slice(from).replace(/^[^\p{L}\p{N}]+/u, "").replace(/[’]/g, "'") };
+};
+export const offersAtEnd = (answer: string) => { const e = ends(answer); return Boolean(e && OFFERS.test(e.last) && !PICKS.test(e.last)); };
+/** The answer without what it offers at its end. */
+export function withoutOffer(answer: string): string {
+  let t = answer;
+  for (let n = 0; n < 3 && offersAtEnd(t); n++) { const left = t.slice(0, (ends(t) as { from: number }).from).replace(/\s+(?:[-*_#]+\s*)?$/, ""); if (!left.trim()) return t; t = left; }
+  return t;
+}

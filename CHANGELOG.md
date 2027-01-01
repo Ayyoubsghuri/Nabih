@@ -1,5 +1,10 @@
 # What changed
 
+## 1.3.2
+
+- Told to do something in the small window, Nabih does it. When the model only suggests it ("Would you like me to …?"), it is sent back to do it, and after the work it offers nothing more. A question stays when it cannot know something without you, and Yes or No before it sends, posts, deletes or pays.
+- Pages open in the browser that has the browser helper, also when Windows has another one as the usual browser, and also when that browser was closed. Say "in Edge" or "in Firefox" for another one.
+
 ## 1.3.1
 
 - "Open the comment section and write …" is done in the page on your screen. Before, every "open …" was taken for a program or a site, the page was not looked at, and the answer was "I do not have access". The same for "open the first video", "open the description", "open the menu". "Write a comment nice video" no longer starts to make a video.

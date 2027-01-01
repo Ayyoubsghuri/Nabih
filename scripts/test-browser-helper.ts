@@ -122,7 +122,12 @@ try {
   is("another page meanwhile: said, nothing is clicked", /not in the page any more|other page/.test(t), t);
   await p.goto("chrome://version"); hands = []; t = await use({ do: "read" });
   is("a page no extension may read: by Windows, as before", hands.length > 0 && /by Windows/.test(t), t);
+  const { browserFor, helperInstead } = await import("../server/ownBrowser.ts");
+  is("a page opens in the browser that has the helper, unless another is named", browserFor(false) === "Chrome" && browserFor("Edge") === "Edge" && browserFor("usual") === null, browserFor(false));
+  is("  also when the model wants to open another browser by itself", helperInstead("msedge", "open youtube") === "chrome" && helperInstead("browser", "open a page") === "chrome" && helperInstead("youtube.com", "open youtube") === "https://youtube.com" && helperInstead("msedge", "open edge") === null && helperInstead("notepad", "open notepad") === null);
   await ctx.close();
+  await until(() => !helperState().connected.length);
+  is("  and when that browser is closed: it is remembered", browserFor(false) === "Chrome");
   is("the browser is closed: known", await until(() => !helperState().connected.length));
 } catch (e: any) { is("no error", false, e?.stack ?? String(e)); }
 console.log(bad ? `${bad} BAD` : "all right");

@@ -5,13 +5,19 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { helperBrowser } from "./browserHelper.ts";
 import { askWords } from "./folder.ts";
 import { electron } from "./render.ts";
 
-/** In the browser of the user, where they are signed in: Chrome when they name it, else their usual one. */
-export async function openPage(url: string, chrome: boolean): Promise<void> {
+/** What the user named: Chrome, Edge, or another one ("usual": that of Windows). */
+export type Named = boolean | "Edge" | "usual";
+/** The browser for a page: the one the user names, else the one that has the helper of Nabih, else the usual one. */
+export const browserFor = (named: Named): "Chrome" | "Edge" | null => (named === "usual" ? null : named === "Edge" ? "Edge" : named ? "Chrome" : helperBrowser());
+/** In the browser of the user, where they are signed in. */
+export async function openPage(url: string, named: Named): Promise<void> {
   const dirs = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA].filter(Boolean) as string[];
-  const exe = chrome && process.platform === "win32" ? dirs.map((d) => path.join(d, "Google", "Chrome", "Application", "chrome.exe")).find((f) => fs.existsSync(f)) : undefined;
+  const which = browserFor(named), place = which === "Edge" ? ["Microsoft", "Edge", "Application", "msedge.exe"] : ["Google", "Chrome", "Application", "chrome.exe"];
+  const exe = which && process.platform === "win32" ? dirs.map((d) => path.join(d, ...place)).find((f) => fs.existsSync(f)) : undefined;
   const e = exe ? null : await electron();
   if (e) return void (await e.shell.openExternal(url));
   const [run, args] = exe ? [exe, [url]]
@@ -22,11 +28,18 @@ export async function openPage(url: string, chrome: boolean): Promise<void> {
 let opener = openPage;
 /** For the tests. */
 export const setOpener = (f: typeof openPage) => (opener = f);
-export const openTheirs: typeof openPage = (url, chrome) => opener(url, chrome);
+export const openTheirs: typeof openPage = (url, named) => opener(url, named);
 
 const CHROME = /\bchrome\b|كروم/i;
 const OURS = /\b(nabih)('s)? (own )?browser\b|\b(in|inside|with|dans|avec) (nabih)\b|\bside panel\b|\bnavigateur d'?e? ?(nabih)\b|متصفح (نبيه|nabih)/i;
 const THEIRS = /\b(chrome|edge|firefox|brave|opera|vivaldi)\b|\b(my|desktop|default|usual|normal) (own |desktop |default )?browser\b|\bmon (propre )?navigateur\b|كروم|متصفحي|المتصفح ديالي/i;
+/** "browser", "msedge", "youtube.com": a model that opens a browser by itself takes the one with the helper. Null: not a browser, or the user named it. */
+export function helperInstead(what: string, ask: string): string | null {
+  const w = what.trim(), to = helperBrowser();
+  if (!to || THEIRS.test(ask)) return null;
+  if (/^(https?:\/\/|www\.)\S+$/i.test(w) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|org|net|ma|fr|io|tv)(\/\S*)?$/i.test(w)) return /^https?:/i.test(w) ? w : `https://${w}`;
+  return /^((the|a|my|web|internet|default)\s+)*(browser|navigateur|متصفح)$|^(google\s+)?chrome(\.exe)?$|^(microsoft\s+|ms)?edge(\.exe)?$/i.test(w) ? (to === "Edge" ? "msedge" : "chrome") : null;
+}
 export const namedBrowser = (t: string): "mine" | "nabih" | null => (OURS.test(t) ? "nabih" : THEIRS.test(t) ? "mine" : null);
 
 const WORDS: Record<string, [string, string, string]> = {
@@ -62,7 +75,7 @@ export async function inTheirBrowser(o: Open): Promise<{ ok: boolean; text: stri
   if (!o.front) chosen.set(o.conv, { which, at: Date.now() });
   if (chosen.size > 200) chosen.delete(chosen.keys().next().value!);
   if (which === "nabih") return null;
-  const chrome = CHROME.test(o.ask), more = "If the user asked for more than this (a search, a click, a text, full screen), it is NOT done yet: go on now with control_windows: read that window, then click or type with its [e…] numbers, or press keys. You CAN do it: never say that you cannot, and never ask the user to do it by hand. If nothing more was asked, say in one short sentence what was opened.", only = o.front ? `It is open on the screen of the user. ${more}` : "It is in the user's OWN browser: Nabih cannot pause it, press or read there. Say in one short sentence what was opened there.";
+  const chrome: Named = CHROME.test(o.ask) || (/\b(microsoft )?edge\b/i.test(o.ask) ? "Edge" : /\b(firefox|brave|opera|vivaldi)\b|\b(default|usual) browser\b/i.test(o.ask) && "usual"), more = "If the user asked for more than this (a search, a click, a text, full screen), it is NOT done yet: go on now with control_windows: read that window, then click or type with its [e…] numbers, or press keys. You CAN do it: never say that you cannot, and never ask the user to do it by hand. If nothing more was asked, say in one short sentence what was opened.", only = o.front ? `It is open on the screen of the user. ${more}` : "It is in the user's OWN browser: Nabih cannot pause it, press or read there. Say in one short sentence what was opened there.";
   let url = String(o.args.url ?? "").trim(), title = "";
   if (play && !url) {
     const query = String(o.args.query ?? "").trim();

@@ -39,6 +39,18 @@ export function prepareHelper(): string {
   if (here) write([...hosts(), here]);
   return HELPER_DIR;
 }
+/** The browser that has the helper: the one on the line now, else the last one that was (it may be closed). Pages are opened there. */
+const LAST = path.join(path.dirname(HELPER_DIR), "browser-helper.json");
+export function helperBrowser(): "Chrome" | "Edge" | null {
+  const now = [...lines].at(-1)?.browser;
+  if (now) return now === "Edge" ? "Edge" : "Chrome";
+  try {
+    // Not seen for a month: it was taken away.
+    if (!fs.existsSync(CONFIG) || Date.now() - fs.statSync(LAST).mtimeMs > 30 * 86_400_000) return null;
+    const { browser } = JSON.parse(fs.readFileSync(LAST, "utf-8"));
+    return browser === "Edge" || browser === "Chrome" ? browser : null;
+  } catch { return null; }
+}
 export const helperState = () => ({ connected: [...new Set([...lines].map((l) => l.browser))], folder: HELPER_DIR, added: fs.existsSync(CONFIG) });
 
 const proof = (key: string, text: string) => createHmac("sha256", key).update(text).digest("hex");
@@ -67,6 +79,7 @@ export function listenHelper(server: Server, port: number) {
         } else if (typeof m.hello === "string" && m.hello.length < 100) ws.send(JSON.stringify({ hello: mine, proof: proof(key, `server ${m.hello}`) }));
         else if (same(m.proof, proof(key, `browser ${mine}`))) {
           lines.add((line = { ws, browser: m.browser === "Edge" ? "Edge" : "Chrome", waits: new Map() }));
+          try { fs.writeFileSync(LAST, JSON.stringify({ browser: m.browser === "Edge" ? "Edge" : "Chrome" })); } catch { /* only the line of now counts then */ }
           // The browser puts an extension to sleep when nothing comes for half a minute.
           ping = setInterval(() => ws.send('{"ping":1}'), 20_000);
           ping.unref();

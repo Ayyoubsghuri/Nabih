@@ -63,8 +63,8 @@ import { CAN, usesProgram, CONTROL_TOOLS, SKILLS, controlPlan, controlPrompt, ke
 import { answersIt, beforeText, excelInFront, forExcel, noExcel, goesOnInExcel, onExcel, warmExcel } from "./excelLive.ts";
 import { freeName, isMine, notMine, ownFiles } from "./ownFiles.ts";
 import { followUp, saysChanged, yesTo } from "./followUp.ts";
-import { SMALL_ANSWER, followAbout, plainly } from "./plainAsk.ts";
-import { inTheirBrowser } from "./ownBrowser.ts";
+import { SMALL_ANSWER, followAbout, isOrder, offersAtEnd, plainly, withoutOffer } from "./plainAsk.ts";
+import { helperInstead, inTheirBrowser } from "./ownBrowser.ts";
 import { helperState, listenHelper, prepareHelper } from "./browserHelper.ts";
 import { FULL_SAID, GIVES_BACK, NO_HANDS, IN_PANEL, ON_PC, doMedia, fullAsk, fullScreen, mediaAsk, playAsk, showFile, titleInFront } from "./inFront.ts";
 import { beforeWord, forWord, onWord, warmWord, wordInFront } from "./wordLive.ts";
@@ -1454,6 +1454,10 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       const target = ["filename", "name", "path"].find((k) => typeof args[k] === "string" && /\.\w{3,4}$/.test(String(args[k])));
       if (target && /^(write_report|create_document|create_spreadsheet|create_presentation)$/.test(name) && sources.some((p) => path.basename(p).toLowerCase() === path.basename(String(args[target])).toLowerCase())) args = { ...args, [target]: String(args[target]).replace(/(\.\w+)$/, "_2$1") };
       args = freeName(name, args);
+      if (name === "control_windows" && Array.isArray(args.steps) && (args.steps[0] as any)?.do === "open") {
+        const first = args.steps[0] as any, other = helperInstead(String(first.what ?? first.text ?? ""), latestAsk);
+        if (other) args = { ...args, steps: [{ ...first, what: other }, ...args.steps.slice(1)] };
+      }
       const foreign = notMine(args);
       // The design of a video follows the words of the request, then the model's choice, then the scenes.
       if (name === "create_video") args = { ...args, template: askedTemplate(latestAsk) ?? (TEMPLATE_NAMES.includes(String(args.template)) ? args.template : chooseTemplate(latestAsk, Array.isArray(args.scenes) ? (args.scenes as any[]) : [], String(args.format ?? ""))) };
@@ -2298,6 +2302,9 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       if (quiz && lastMsg?.role === "user") lastMsg.content += practiceHow(question);
       if (small && useTools && lastMsg?.role === "user") lastMsg.content += SMALL_ANSWER;
       const hands = small && useTools && pcReady() && !direct?.only;
+      /** Told to do it, over what is on the screen: it does it, and offers nothing in its place or after. */
+      const told = hands && !keeps && !quiz && isOrder(question);
+      let offered = false;
       /** Times it was sent back to its game since the last move, and the work done by then. */
       let sentBack = 0, sentAt = -1;
       let maxSteps = chessNow ? 260 : whole() ? API_STEPS : hands ? MAX_STEPS * 3 : onWeb(likely.map((t) => t.function.name)) ? MAX_STEPS * 2 : MAX_STEPS;
@@ -2438,7 +2445,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
         /** An API model is asked once to look at what it made before the user does. */
         const willCheck = api && !keeps && reviewOn && !reviews && toolLog.some((l) => l.ok && l.files.length) && !sureResult(toolLog);
         const mayAsk = api && Boolean(target) && !nudged && !toolLog.some((l) => l.ok && l.files.length);
-        const holdBack = light || quiz || same || (hands && toolLog.some((l) => actsIn(l.name, l.args))) || Boolean(seeks && further < 2 && (goFurther() || (looks && !toolLog.length))) || Boolean(plan && !toolsRan && !nudged) || willReview || willCheck || mayAsk || (!api && useTools && forced < 3 && (!made() || sources.length > 0));
+        const holdBack = light || quiz || same || told || (hands && toolLog.some((l) => actsIn(l.name, l.args))) || Boolean(seeks && further < 2 && (goFurther() || (looks && !toolLog.length))) || Boolean(plan && !toolsRan && !nudged) || willReview || willCheck || mayAsk || (!api && useTools && forced < 3 && (!made() || sources.length > 0));
         let held = "";
         const emit = (t: string) => {
           if (!t) return;
@@ -2451,6 +2458,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
           else writeSse(res, { type: "text_delta", text: t });
         };
         const release = () => {
+          if (told) held = withoutOffer(held);
           if (held) writeSse(res, { type: "text_delta", text: held });
           held = "";
         };
@@ -2635,6 +2643,13 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
             messages.push({ role: "user", content: `(Automatic check, not a message of the user: you gave the work back to the user, and it is yours. ${seenWin || toolLog.length ? "" : 'You have hands on this computer: control_windows with the steps [{do: "windows"}] shows what is open, then the page is read and used there. '}` + "Nothing forbids it, and a web page is clicked like any program: every [e…] number can be clicked, a name in a list of chats too, and what is not in the list is found with the step read and find = the name: do the steps that are left now with control_windows on the window that is open: read it, click and type with its [e…] numbers, press keys (on YouTube: f = full screen, k = play). Then say in one sentence what is done. A message the user asked to send: find the person in the list or with the search, open the conversation, write the text, then press Enter or Send: Nabih itself shows the user what goes out and asks them. You have the permission, and the user is signed in unless the window shows a sign-in page. Only a password or a payment stays with the user.)" + (lang ? LANGUAGE_HINT[lang] : "") });
             continue;
           }
+          // "Would you like me to …?" in place of doing it: the user said so already.
+          if (told && !offered && !chessNow && step < maxSteps - 2 && !abort.signal.aborted && toolLog.at(-1)?.name !== "ask_user" && !toolLog.some((l) => l.text === REFUSED || (l.ok && actsIn(l.name, l.args))) && offersAtEnd(shown)) {
+            offered = true;
+            if (held) (held = ""), (wrote = wroteBefore);
+            messages.push({ role: "user", content: `(Automatic check, not a message of the user: they told you to do it, and you offer or suggest in place of doing. The answer is yes: do all of "${question.slice(0, 600)}" now with your tools, on what is open on the screen (control_windows), choose the small things yourself, and do not ask again. What sends, posts, deletes or pays: do it too, Nabih asks the user by itself at that moment. If your answer above is already the whole of what was asked, give it again without the offer.)` + (lang ? LANGUAGE_HINT[lang] : "") });
+            continue;
+          }
           // The work in a window: looked at on the screen before it is said to be done, and gone on with until it is.
           if (hands && !chessNow && (toolLog.some((l) => actsIn(l.name, l.args)) || (seenWin && (saysChanged(shown) || GIVES_BACK.test(shown)))) && screenLooks < 5) {
             const idle = lookedAt === toolLog.length;
@@ -2683,7 +2698,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
             continue;
           }
           // "Would you like me to go on?" about what was just asked for: the answer is yes.
-          if (api && useTools && !nudged && step < maxSteps - 2 && !toolLog.some((l) => l.ok && l.files.length) && (target || makesNew(question) || EDITWORD.test(question) ? asksLeave(shown) : asks.slice(-4, -1).some((q) => wantedFile(q) || makesNew(q)) && asksLeave(shown, true))) {
+          if ((api || !small) && useTools && !nudged && step < maxSteps - 2 && !toolLog.some((l) => l.ok && l.files.length) && (target || makesNew(question) || EDITWORD.test(question) ? asksLeave(shown) : asks.slice(-4, -1).some((q) => wantedFile(q) || makesNew(q)) && asksLeave(shown, true))) {
             nudged = true;
             if (held) wrote = wroteBefore;
             messages.push({ role: "user", content: "(Automatic check of Nabih, not a message of the user, who has not seen this answer whole: what you offer is what they already asked for. Do the whole work now with your tools, and make the choices yourself. Keep a question only for what nobody but the user can know, or for something that pays, sends, publishes or deletes.)" });

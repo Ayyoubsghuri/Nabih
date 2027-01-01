@@ -17,7 +17,7 @@ import { noteDone, type Kept, type Mark } from "./automation.ts";
 import { hereNow } from "./board.ts";
 import { REFUSED, agreedFor, isReadOnly, type FolderOutput } from "./folder.ts";
 import { upTo } from "./room.ts";
-import { inPage, pageOf } from "./browserHelper.ts";
+import { helperBrowser, inPage, pageOf } from "./browserHelper.ts";
 import { WIN, endTree, runProgram, smallEnv } from "./toolkit.ts";
 
 export interface Win { id: string; title: string; program: string; front: boolean }
@@ -271,7 +271,8 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
       if (!(await agreedFor(`open:${start}`, `opening ${what}`, `OPEN ${what}`, start === what ? "With Windows, as from the Start menu." : start))) return { text: REFUSED };
       say?.(`opening ${what}…`);
       const ps = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-      const r = await opener(ps, start, signal);
+      // A page: in the browser that has the helper.
+      const r = /^https?:/i.test(start) && helperBrowser() ? await import("./ownBrowser.ts").then((o) => o.openTheirs(start, false)).then(() => "", (e) => String(e?.message ?? e)) : await opener(ps, start, signal);
       if (r) return { text: `ERROR: ${what} does not open: ${r}${item && !exe ? `. ${item.title} is not found on this computer.` : ""}` };
       steps = steps.slice(1);
       const before = new Set(all.map((w) => w.id)), front = all.find((w) => w.front)?.id ?? "", at = Date.now();

@@ -28,4 +28,12 @@ ok("a yes after a shop search stays with it", wholeAsk(["laptop under 3500dh in 
 for (const [x, song] of [["open chrome and play i was never there", "i was never there"], ["Open Google Chrome and play Blinding Lights on YouTube", "Blinding Lights"], ["ouvre chrome et joue la vie en rose", "la vie en rose"], ["افتح كروم وشغل فيروز", "فيروز"]]) ok(`plays: ${x}`, directWeb(x, "")?.args.query === song && directWeb(x, "")?.name === "youtube" && !usesProgram(x));
 for (const x of ["open chrome", "open chrome and go to gmail", "open vlc and play movie.mp4", "open chrome and play the first one", "open steam and play a game", "open chrome and play chess"]) ok(`not a song: ${x}`, !playsInBrowser(x));
 ok("Chrome alone is still the program", usesProgram("open chrome") && usesProgram("open calculator and compute 2+2"));
+{ // Told to do it: no offer in its place, and none after it
+  const { isOrder, offersAtEnd, withoutOffer } = await import("../server/plainAsk.ts");
+  for (const q of ["open comment section and write open heart", "can you close it", "go down", "دير weekend starboy", "مسح هاد الصف", "ferme cette page"]) ok(`told to do it: ${q}`, isOrder(q));
+  for (const q of ["which windows are open", "what is this about", "hello", "yes", "واش كاين شي جديد", "comment ça va"]) ok(`asked, not told: ${q}`, !isOrder(q));
+  for (const [a, b] of [["Here is the text:\n\nopen heart ❤️\n\nWould you like me to search for hearts or find images of them?", "Here is the text:\n\nopen heart ❤️"], ["The file report.v2.docx is ready. Let me know if you need anything else!", "The file report.v2.docx is ready."], ["**Done.** 😊 Do you want me to send it? 😊", "**Done.** 😊"], ["تم الحفظ. هل تريد أن أفتح الملف؟", "تم الحفظ."], ["C'est fait. N'hésitez pas si besoin.", "C'est fait."]]) ok(`an offer taken off: ${a.slice(-40)}`, offersAtEnd(a) && withoutOffer(a) === b);
+  for (const a of ["Should I open the first one or the second one?", "It is 5. Which file do you want?", "It is done.", "The page says: would you like tea? No."]) ok(`stays: ${a}`, !offersAtEnd(a) && withoutOffer(a) === a);
+  ok("never an empty answer", withoutOffer("Would you like me to do it?") === "Would you like me to do it?");
+}
 console.log(bad ? `${bad} BAD` : "all ok"); process.exit(bad ? 1 : 0);
