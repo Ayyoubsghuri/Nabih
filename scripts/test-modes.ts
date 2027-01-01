@@ -153,5 +153,6 @@ try {
   is("no error", false, e?.stack ?? String(e));
 }
 console.log(bad ? `${bad} BAD` : "all right");
-fs.rmSync(box, { recursive: true, force: true });
+// On Windows the helper of the small window is still in this folder: it ends with this process.
+try { fs.rmSync(box, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* a temporary folder */ }
 process.exit(bad ? 1 : 0);
