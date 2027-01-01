@@ -48,10 +48,10 @@ export const WITH_WINDOW = new Set(["control_windows", "chess", "web_search", "w
 /** The request speaks of files on the disk, not of the window. */
 export const OWN_FILES = /\b(?:folders?|dossiers?|director(?:y|ies)|(?:my|these|those|all|both|two|mes|ces|les|deux) (?:\w+ )?(?:files|pdfs?|documents|fichiers|pictures|images|photos))\b|\b(?:in|from|with|dans|avec) (?:nabih|nabih)\b|مجلد|ملفاتي|هاد الملفات|هذه الملفات/i;
 /** The window behind the small one, when the request is for it and Nabih may use it. */
-export async function windowBehind(ask: string, signal?: AbortSignal, always = false): Promise<Win | null> {
+export async function windowBehind(ask: string, signal?: AbortSignal, always = false, /** Asked in the large window of Nabih, which lies over the others: the first one with this in its title. */ named?: RegExp): Promise<Win | null> {
   if (!pcReady() || (!always && !aboutWindow(ask))) return null;
-  const [seen] = await onPc({ steps: [{ do: "under" }] }, signal), win = seen?.windows?.[0];
-  return win && !NEVER.test(win.program) && !NEVER_TITLE.test(win.title.trim()) ? win : null;
+  const [seen] = await onPc({ steps: [{ do: "under" }] }, signal), ok = (w: Win) => !NEVER.test(w.program) && !NEVER_TITLE.test(w.title.trim()), win = named ? seen?.windows?.find((w) => ok(w) && named.test(w.title)) : seen?.windows?.[0];
+  return win && ok(win) ? win : null;
 }
 export const forWindow = (win: Win) => `the user speaks over the window "${win.title.slice(0, 100).replace(/"/g, "'")}" (${nameOf(win)}), open on their screen: "this", "it", "here" and every file not named are what it shows. What it shows is read below. Answer from it, or do the work IN it with control_windows, window = a part of its title, with the [e…] numbers. You have the permission of the user for all they ask, a message to send too: Nabih shows them what goes out and asks them before it is sent. Never say that you may not, and never that they are not signed in unless the window shows a sign-in page. Never ask which file, its path or which program, and never make a new file in its place. Only a request that has clearly nothing to do with this window is done as usual`;
 

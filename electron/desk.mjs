@@ -360,6 +360,8 @@ export function desk({ window, url, icon, folder }) {
     news: (n) => { try { return news(n); } catch { return false; /* the work is done all the same */ } },
     /** Someone is at this computer: the mouse or a key moved a moment ago. */
     here: () => powerMonitor.getSystemIdleTime() < 60,
+    /** The user is in the large window now. */
+    inFront: () => { const w = window(); return Boolean(w && w.isVisible() && !w.isMinimized() && w.isFocused()); },
     /** The small window goes out of the way while Nabih looks at the program behind it and writes there; then it is back, without taking the front. */
     aside: (on) => {
       if (!small || mini || on === apart) return;

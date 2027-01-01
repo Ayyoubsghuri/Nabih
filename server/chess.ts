@@ -8,21 +8,23 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { MATE, Mind, nameOf } from "./chessMind.ts";
+import { MATE, think } from "./chessMind.ts";
 import { lastMover, learnPieces, readPosition } from "./chessEyes.ts";
 import type { ToolOutput } from "./files.ts";
 import { type Win, aim, onPc, playing, stepAside } from "./windows.ts";
 
 // ------------------------------------------------------------------ good moves
-/** The moves from best to worst. before: the positions of the game so far: to come back to one of them again is a draw, not what a side that wins wants. */
-export function goodMoves(fen: string, ms = 300, before: string[] = []): Array<{ san: string; from: string; to: string; score: number }> {
+/** The best moves, best first. before: the positions of the game so far: to come back to one of them again is a draw, not what a side that wins wants. */
+export function goodMoves(fen: string, ms = 600, before: string[] = []): Array<{ san: string; from: string; to: string; score: number }> {
   const g = new Chess(fen);
-  return new Mind(fen, before).best(ms).map(({ m, score }) => {
-    const x = g.move({ from: nameOf(m & 127), to: nameOf((m >> 7) & 127), promotion: " nbrq"[((m >> 14) & 7) - 1] });
+  return think(fen, ms, before, 3, g.moves().length).map(({ from, to, promotion, score }) => {
+    const x = g.move({ from, to, promotion });
     g.undo();
     return { san: x.san, from: x.from, to: x.to, score };
   });
 }
+/** What the model chooses from: the best move, and others only when they are as good (100 = one pawn). A checkmate is not put off. */
+export const toChoose = <T extends { score: number }>(l: T[]): T[] => l.filter((x, i) => !i || (l[0].score < MATE - 200 && x.score >= l[0].score - 12));
 
 // ------------------------------------------------------------------ the board in a picture
 export interface Pixels { width: number; height: number; data: Uint8ClampedArray | Uint8Array }
@@ -212,6 +214,8 @@ const over = (g: Chess, me: "w" | "b") => (g.isCheckmate() ? `CHECKMATE: ${g.tur
 const COUNTS = /\brated\b|\bclass[ée]e?\b|مصنف/i, NOT_COUNTS = /\b(unrated|casual|amicale|computer|ordinateur|stockfish|bots?|engine|level \d|niveau \d)\b|الكمبيوتر|الحاسوب/i;
 const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((ok) => { const t = setTimeout(ok, ms); signal?.addEventListener("abort", () => (clearTimeout(t), ok()), { once: true }); });
 
+/** The boards that were in front already in this call: the first look puts the board there. */
+const seenOnce = new Set<string>();
 /** Asks the model of the conversation for one move. */
 export const picks = new AsyncLocalStorage<(prompt: string) => Promise<{ move?: unknown } | null>>();
 export async function chess(a: Record<string, any>, signal?: AbortSignal, say: (t: string) => void = () => {}): Promise<ToolOutput> {
@@ -219,6 +223,7 @@ export async function chess(a: Record<string, any>, signal?: AbortSignal, say: (
   const win = await aim(String(a.window ?? ""), "PLAY CHESS", "It looks at the board and moves the pieces with the mouse.", signal, lastWin);
   if (typeof win === "string") return { text: win };
   lastWin = win.id;
+  seenOnce.delete(win.id);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nabih-chess-")), back = stepAside();
   try {
     const old = games.get(win.id);
@@ -251,10 +256,20 @@ export async function chess(a: Record<string, any>, signal?: AbortSignal, say: (
 async function turn(win: Win, dir: string, a: Record<string, any>, signal: AbortSignal | undefined, say: (t: string) => void): Promise<string> {
   let corner = { x: 0, y: 0 };
   const file = path.join(dir, "board.png");
-  let picture: Pixels | null = null;
+  let picture: Pixels | null = null, held = 0;
+  /** The user came back to the window of Nabih (to read, to press Stop): the game waits, or the board would be put in front again at once. */
+  const waitForUser = async () => {
+    const from = Date.now(), inNabih = () => Boolean((globalThis as any).nabihDesk?.inFront?.());
+    if (!seenOnce.has(win.id) || !inNabih()) return;
+    say("Chess: waiting. Go back to the board and I play on.");
+    while (inNabih() && !signal?.aborted) await wait(200, signal);
+    held += Date.now() - from;
+  };
   const grab = async (g?: Game): Promise<Seen | null> => {
+    await waitForUser();
     const [r] = (await onPc({ window: win.id, program: win.program, steps: [{ do: "grab", file }] }, signal)) as Array<{ ok: boolean; why?: string; x?: number; y?: number }>;
     if (!r?.ok) throw new Error(r?.why || "the window could not be seen");
+    seenOnce.add(win.id);
     corner = { x: r.x ?? 0, y: r.y ?? 0 };
     const { createCanvas, loadImage } = await import("@napi-rs/canvas"), i = await loadImage(fs.readFileSync(file)), c = createCanvas(i.width, i.height), t = c.getContext("2d");
     t.drawImage(i, 0, 0);
@@ -265,7 +280,7 @@ async function turn(win: Win, dir: string, a: Record<string, any>, signal: Abort
   };
   /** Until the picture says a position that can be: a piece on its way is on no square. */
   const settle = async (g: Game, ms: number, enough: (l: string[]) => boolean, stuck?: (b: Seen | null, same: number) => Promise<boolean>): Promise<string[] | null> => {
-    const until = Date.now() + ms;
+    const until = Date.now() + ms, held0 = held;
     let last: string[] | null = null, same = 0, before = "";
     do {
       const b = await grab(g);
@@ -278,7 +293,7 @@ async function turn(win: Win, dir: string, a: Record<string, any>, signal: Abort
       if (last && enough(last)) return last;
       if (stuck && (await stuck(last ? null : b, same))) return null;
       await wait(200, signal);
-    } while (Date.now() < until && !signal?.aborted);
+    } while (Date.now() - (held - held0) < until && !signal?.aborted);
     return last;
   };
   let g = games.get(win.id);
@@ -349,6 +364,7 @@ async function turn(win: Win, dir: string, a: Record<string, any>, signal: Abort
     const plain = move.replace(/^\d+\s*\.+\s*/, "").replace(/0/g, "O").replace(/[+#!?]+$/, ""), all = now.chess.moves({ verbose: true }), uci = plain.toLowerCase().replace(/[-\s]|to/g, "");
     const m = all.find((x) => x.san.replace(/[+#]$/, "") === plain && (!x.promotion || x.promotion === "q")) ?? all.find((x) => x.from + x.to === uci.slice(0, 4) && /^[a-h][1-8][a-h][1-8]q?$/.test(uci));
     if (!m) return `ERROR: ${move} cannot be played now, nothing was moved.\n${tell(now, news)}`;
+    await waitForUser();
     say(`Chess: ${m.san}`);
     const l = await put(now, m, corner, win, settle, signal);
     if (!l && now.guess && !signal?.aborted && turnTo(me === "w" ? "b" : "w")) { await theirs(); return now.chess.turn() === me ? tell(now, news) : lost(`${m.san} was not taken by the board`); }
@@ -379,9 +395,17 @@ function tell(g: Game, news: string[]): string {
   const head = `${news.length ? `${news.join(", ")}.\n` : ""}You are ${side} (capital letters = white). Move ${g.chess.moveNumber()}.\n${draw(g.chess, g.me)}\n`;
   if (end) return `${head}${end}. The game is over: tell the user.`;
   if (!mine) return `${head}The other side has not played yet. Call chess again without move to wait for it.`;
-  const best = goodMoves(g.chess.fen(), 300, g.chess.history({ verbose: true }).map((m) => m.before)), l = best.filter((x) => x.score > best[0].score - 60).slice(0, 3), say = (s: number) => (s > MATE - 200 ? "wins by checkmate" : s < 200 - MATE ? "is mated later" : `${s >= 0 ? "+" : ""}${(s / 100).toFixed(1)}`);
-  return `${head}${g.chess.isCheck() ? "You are in CHECK. " : ""}YOUR TURN. Good moves: ${l.map((x) => `${x.san} (${say(x.score)})`).join(", ")}. Choose one and call chess with move = it. The game goes on until it is over: do not stop to ask.`;
+  const l = toChoose(goodMoves(g.chess.fen(), 600, g.chess.history({ verbose: true }).map((m) => m.before))), say = (s: number) => (s > MATE - 500 ? "wins by checkmate" : s < 500 - MATE ? "is mated later" : `${s >= 0 ? "+" : ""}${(s / 100).toFixed(1)}`);
+  return `${head}${g.chess.isCheck() ? "You are in CHECK. " : ""}YOUR TURN. ${l.length > 1 ? "The best moves, all as good" : "The best move"}: ${l.map((x) => `${x.san} (${say(x.score)})`).join(", ")}. Choose one and call chess with move = it. The game goes on until it is over: do not stop to ask.`;
 }
 /** "Play chess", "joue aux échecs", "العب الشطرنج"; not a film or a video about it. */
 export const CHESS_RE = /(?<!\p{L})(chess|[ée]checs)(?!\p{L})|شطرنج/iu;
 export const chessAsk = (t: string) => CHESS_RE.test(t) && /\b(play|game|move|beat|win|joue[rz]?|partie|gagne[rz]?|coup)\b|لعب|اربح|غلب/i.test(t) && !/\b(video|vid[ée]o|song|tutorial|learn|youtube|film|movie|history|who (is|was)|openings? (explained|list))\b|فيديو|يوتيوب/i.test(t);
+/** The last message is about a game on the screen: asked now, or gone on with ("continue") after it was asked. A file that came with it is other work. */
+export function goesToChess(asks: Array<{ content?: string; attachments?: unknown[] }>, goesOn: (t: string) => boolean): boolean {
+  const last = asks.at(-1), said = String(last?.content ?? "");
+  if (!last || last.attachments?.length) return false;
+  if (chessAsk(said)) return true;
+  const before = asks.slice(0, -1).reverse().find((m) => !goesOn(String(m.content ?? "")));
+  return goesOn(said) && chessAsk(String(before?.content ?? ""));
+}

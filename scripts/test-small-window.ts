@@ -332,8 +332,9 @@ is("  then it is back", seen.at(-1) === false && seen.filter((x) => !x).length =
   r = await say("delete automation new page");
   is("  deleted", /is deleted/.test(r.text) && !automations().length, r.text);
 }
-// ---- Chess: "I have clicked Play" is not the end, the page has another title then, and the site is not opened a second time
-{
+// ---- Chess: "I have clicked Play" is not the end, the page has another title then, and the site is not opened a second time. Asked in the large window it is the same work, there over Nabih itself.
+for (const quick of [true, false]) {
+  const where = quick ? "" : ", from the large window";
   const { Chess } = await import("chess.js"), { forgetGames } = await import("../server/chess.ts");
   const g = new Chess(), replies = ["e5", "Nc6", "Nf6"], S = 60;
   let title = "Play against the computer - Browser", begun = false, from = "", pressed: string[] = [];
@@ -349,7 +350,7 @@ is("  then it is back", seen.at(-1) === false && seen.filter((x) => !x).length =
   };
   const square = (p: { x: number; y: number }) => "abcdefgh"[Math.floor((p.x - 20) / S)] + (8 - Math.floor((p.y - 20) / S));
   setPc(async (a) => a.steps.map((s: any) => {
-    if (s.do === "windows" || s.do === "under") return { do: s.do, ok: true, own: [], windows: [{ id: "95", title, program: "browser", front: true }] };
+    if (s.do === "windows" || s.do === "under") return { do: s.do, ok: true, own: [], windows: [...(quick || s.do === "windows" ? [] : [{ id: "1", title: "Nabih", program: "nabih", front: true }, { id: "2", title: "Budget - Excel", program: "excel", front: false }]), { id: "95", title, program: "browser", front: true }] };
     if (s.do === "click") pressed.push(s.id), (begun = true), (title = "White to move - Browser");
     if (s.do === "grab") fs.writeFileSync(s.file, board());
     if (s.do === "spots" && begun) for (const p of s.at) { const q = square(p); if (from) { try { g.move({ from, to: q }); const y = replies.shift(); if (y && !g.isGameOver()) g.move(y); } catch { /* not a move */ } from = ""; } else from = q; }
@@ -359,8 +360,8 @@ is("  then it is back", seen.at(-1) === false && seen.filter((x) => !x).length =
   const w = "Play against the computer";
   next = [["control_windows", { window: w, steps: [{ do: "click", ref: "e1" }] }], null as any, ["chess", { window: w }], ["chess", { window: w, move: "e4" }], null as any, ["control_windows", { window: "White", steps: [{ do: "click", ref: "e2" }] }], ["control_windows", { window: "White", steps: [{ do: "click", ref: "e3" }] }], ["control_windows", { window: "White", steps: [{ do: "click", ref: "e4" }] }], ["browser_open", { url: "https://www.chess.com/play/computer" }], ["chess", { window: w, move: "Bc4" }], ["chess", { window: w, move: "Qh5" }], ["chess", { window: w, move: "Qxf7" }]];
   answers = ["I have clicked Play. Enjoy your game!", "I played e4.", "Checkmate, we won."];
-  r = await say("play chess");
-  is("chess: gone on with after Play, with another title, until checkmate", g.isCheckmate() && g.history().length === 7 && !next.length, [g.history(), next, r.sent.slice(-1500)]);
+  r = await say("play chess", quick);
+  is(`chess: gone on with after Play, with another title, until checkmate${where}`, g.isCheckmate() && g.history().length === 7 && !next.length, [g.history(), next, r.sent.slice(-1500)]);
   is("  the site is not opened again", /not opened again/.test(r.sent), r.sent.slice(r.sent.indexOf("chess.com/play") - 200).slice(0, 1200));
   is("  in a game no hint and no new game is clicked, only what closes a pop-up", pressed.join() === "Play,Close", [pressed, r.sent.split("tool_name").filter((x) => /^[^{]{0,20}control_windows/.test(x)).map((x) => x.slice(0, 420))]);
   is("  only the end is told", /Checkmate, we won/.test(r.text) && !/Enjoy your game/.test(r.text), r.text.slice(-900));

@@ -27,6 +27,7 @@ import { DoclingSetting } from "./DoclingSetting";
 import { NetSearch } from "./NetSearch";
 import { MailSetting } from "./MailSetting";
 import { MeaningSetting } from "./MeaningSetting";
+import { BrowserHelper } from "./BrowserHelper";
 import { DeskSettings, PhoneSettings } from "./PhoneSettings";
 import { EngineSetting } from "./EngineSetting";
 import { SpeechSetting } from "./SpeechSetting";
@@ -365,7 +366,7 @@ export function SettingsSheet({
           <Separator />
 
           <PhoneSettings open={open} />
-          {window.nabihDesktop?.desk && <><Separator /><DeskSettings open={open} /></>}
+          {window.nabihDesktop?.desk && <><Separator /><DeskSettings open={open} /><Separator /><BrowserHelper open={open} /></>}
 
           <Separator />
 

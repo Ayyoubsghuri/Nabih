@@ -80,6 +80,8 @@ Phone and computer must be on the same Wi-Fi. Away from home, a private network 
 - [ZXing](https://github.com/zxing/zxing) (Apache-2.0): reads the code in the phone app. [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT, © Kazuhiko Arase): draws it.
 - [Playwright](https://github.com/microsoft/playwright) (Apache-2.0, Microsoft): the automation of websites.
 - [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause, © Jeff Hlywa): the rules of chess.
+- [ws](https://github.com/websockets/ws) (MIT): the line to the browser helper.
+- [Chal](https://github.com/namanthanki/chal) (MIT, © Naman Thanki): the chess engine that finds the good moves (`chess-engine/`).
 - [hyparquet](https://github.com/hyparam/hyparquet) (MIT, Hyperparam): reads the questions of the GAIA test.
 - [croner](https://github.com/Hexagon/croner) (MIT, © Hexagon): the times of the cron requests. [ImapFlow](https://github.com/postalsys/imapflow) and [Mailparser](https://github.com/nodemailer/mailparser) (MIT, © Postal Systems OÜ / Andris Reinman), [Nodemailer](https://github.com/nodemailer/nodemailer) (MIT-0, © Andris Reinman): the mail.
 - [sqlite-vec](https://github.com/asg017/sqlite-vec) (MIT, © 2024 Alex Garcia) and [Qwen3-Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) (Apache-2.0, Qwen), downloaded by Ollama only when you install it: finding by meaning.

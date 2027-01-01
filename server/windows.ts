@@ -17,11 +17,12 @@ import { noteDone, type Kept, type Mark } from "./automation.ts";
 import { hereNow } from "./board.ts";
 import { REFUSED, agreedFor, isReadOnly, type FolderOutput } from "./folder.ts";
 import { upTo } from "./room.ts";
+import { inPage, pageOf } from "./browserHelper.ts";
 import { WIN, endTree, runProgram, smallEnv } from "./toolkit.ts";
 
 export interface Win { id: string; title: string; program: string; front: boolean }
 export interface El { /** A field of the page, found further than the reading goes. */ page?: boolean; id: string; role: string; name: string; value: string; depth: number; off: boolean; enabled: boolean; password: boolean; /** Cannot be written in. */ ro?: boolean; /** How high it is on the screen. */ h?: number; /** Ticked, chosen. */ on?: number | null }
-interface Done { do: string; ok: boolean; why?: string; windows?: Win[]; own?: string[]; title?: string; elements?: El[]; /** The element that holds the cursor. */ focus?: string; /** What a field holds after it was written. */ value?: string; /** How many programs that play something answered. */ count?: number }
+interface Done { do: string; ok: boolean; why?: string; windows?: Win[]; own?: string[]; title?: string; elements?: El[]; /** The element that holds the cursor. */ focus?: string; /** What a field holds after it was written. */ value?: string; /** How many programs that play something answered. */ count?: number; /** Read by the helper in the browser: how far down the page, what was found. */ page?: { where: string; found: number; down: number; late: boolean }; /** The page did not change after the click. */ still?: boolean }
 interface Ask { window?: string; program?: string; steps: Array<Record<string, unknown>> }
 export type Pc = (ask: Ask, signal?: AbortSignal) => Promise<Done[]>;
 
@@ -169,12 +170,13 @@ const short = (s: string, n: number) => ((s = s.replace(/\s+/g, " ").trim()).len
 /** What only holds the others: its number is of no use, and a short list is read faster. */
 const HOLDS = /^(Window|Pane|ToolBar|TitleBar|MenuBar|StatusBar|ScrollBar|Thumb|Separator|Tab|Table|DataGrid)$/;
 /** Gives each element its number and returns the lines; only = those that are new or changed. */
-function lines(window: string, els: El[], only: boolean, find = ""): string[] {
+function lines(window: string, els: El[], only: boolean, find = "", /** Found already: all of it is told. */ found = false): string[] {
   const k = known.get(window) ?? { n: 0, byId: new Map() };
   known.set(window, k);
-  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = found ? [] : find.toLowerCase().split(/\s+/).filter(Boolean);
   const out: string[] = [];
-  const now = new Map<string, { ref: string; el: El }>();
+  // Only what was looked for came back: what was read before keeps its number.
+  const now = new Map<string, { ref: string; el: El }>(found ? k.byId : []);
   let above = "";
   for (const el of els) {
     const old = k.byId.get(el.id);
@@ -293,7 +295,7 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
     }
     if (steps.some((s) => s.do === "open")) return { text: "ERROR: open must be the first step." };
     if (target.program.toLowerCase() === "explorer" && RUN_BOX.test(target.title.trim())) return { text: "ERROR: the Run box is not used. For a command: run_command (the user is asked)." };
-    const { program } = target, who = nameOf(target), k = known.get(target.id);
+    const { program } = target, who = nameOf(target), k = known.get(target.id), page = await pageOf(target, signal);
     lastOf.set(program.toLowerCase(), target.id);
     const kept: Kept["steps"] = [], markOf = (el: El): Mark => ({ role: el.role, name: el.name });
     const told: string[] = [], send: Array<Record<string, unknown>> = [], pictures: string[] = [];
@@ -303,6 +305,8 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
     const refOf = (v: unknown) => String(v ?? "").replace(/^\[|\]$/g, ""),
       // Several things in one drag: "e3, e4" or a list.
       refsOf = (s: Record<string, any>) => { const l = [s.ref ?? s.id ?? s.refs ?? ""].flat().flatMap((v) => String(v).split(/[\s,]+/)).map(refOf).filter(Boolean); return l.length ? [...new Set(l)] : [""]; }, known1 = (ref: string) => [...(k?.byId.values() ?? [])].find((x) => x.ref === ref);
+    /** In a page: the names, Windows has other numbers for the same things. */
+    const named = (...l: Array<{ el: El }>) => (page ? { names: Object.fromEntries(l.map((o) => [o.el.id, o.el.name])) } : {});
     const onto = (s: Record<string, any>) => refOf(s.to ?? s.onto ?? s.target ?? s.ref ?? s.id);
     const unread = steps.findIndex((s) => /^(click|type|hover|drag|draw)$/.test(s.do) && (refsOf(s).some((r) => !known1(r)) || (s.do === "drag" && !known1(onto(s)))));
     const early = unread >= 0;
@@ -316,13 +320,13 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
         const called = (x: { ref: string; el: El }) => `${x.el.role}${x.el.name ? ` "${short(x.el.name, 80)}"` : ` ${x.ref}`}`, name = called(it);
         if (s.do === "hover") {
           told.push(`put the mouse over ${name}`);
-          send.push({ do: "hover", id: it.el.id });
+          send.push({ do: "hover", id: it.el.id, ...named(it) });
           kept.push({ do: "hover", on: markOf(it.el) });
         } else if (s.do === "draw") {
           const strokes = strokesOf(s.strokes);
           if (typeof strokes === "string") return { text: strokes };
           told.push(`draw ${strokes.length} line(s) on ${name}`);
-          send.push({ do: "draw", id: it.el.id, strokes });
+          send.push({ do: "draw", id: it.el.id, strokes, ...named(it) });
           kept.push({ do: "draw", on: markOf(it.el), strokes: s.strokes });
         } else if (s.do === "drag") {
           const there = known1(onto(s))!, part = (v: unknown) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Math.max(-500, Math.min(600, Number(v))));
@@ -334,14 +338,14 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
           strong ||= !self && (RISKY.test(there.el.name) || BIN.test(there.el.name));
           const others = self ? [] : more.filter((r) => r !== there.ref).map((r) => known1(r)!);
           told.push(others.length ? `drag ${[it, ...others].map(called).join(", ")} onto ${called(there)}` : self ? `move ${name}${x == null ? "" : ` to ${x}%`}` : `drag ${name} onto ${called(there)}`);
-          send.push({ do: "drag", id: it.el.id, onto: there.el.id, ...(others.length ? { with: others.map((o) => o.el.id) } : {}), ...(s.slow ? { slow: true } : {}), ...(x == null ? {} : { x }), ...(y == null ? {} : { y }) });
+          send.push({ do: "drag", ...named(it, there, ...others), id: it.el.id, onto: there.el.id, ...(others.length ? { with: others.map((o) => o.el.id) } : {}), ...(s.slow ? { slow: true } : {}), ...(x == null ? {} : { x }), ...(y == null ? {} : { y }) });
           // Several at once: an automation carries them one by one.
           for (const o of others) kept.push({ do: "drag", on: markOf(o.el), onto: markOf(there.el) });
           kept.push({ do: "drag", on: markOf(it.el), ...(self ? {} : { onto: markOf(there.el) }), ...(x == null ? {} : { x }), ...(y == null ? {} : { y }) });
         } else if (s.do === "click") {
           strong ||= RISKY.test(it.el.name) && !(forChess.getStore() && playing.has(target.id));
           told.push(`${s.double ? "double-click" : s.right ? "right-click" : "click"} ${name}`);
-          send.push({ do: "click", id: it.el.id, double: Boolean(s.double), right: Boolean(s.right) });
+          send.push({ do: "click", id: it.el.id, double: Boolean(s.double), right: Boolean(s.right), ...(page && s.mouse ? { mouse: true } : {}) });
           kept.push({ do: "click", on: markOf(it.el), ...(s.double ? { double: true } : {}), ...(s.right ? { right: true } : {}) });
         } else {
           if (it.el.password) return { text: "ERROR: this is a field for a password: ask the user to type it themselves (ask_user), never ask for the password." };
@@ -362,8 +366,9 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
         kept.push({ do: "keys", keys });
       } else if (s.do === "scroll") {
         const n = Math.max(-100, Math.min(100, Math.round(Number(s.lines) || 5)));
-        told.push(`scroll ${n > 0 ? "down" : "up"}`);
-        send.push({ do: "scroll", lines: n });
+        const to = /^(top|start|begin\w*)$/i.test(String(s.to ?? "").trim()) ? "top" : /^(bottom|end)$/i.test(String(s.to ?? "").trim()) ? "bottom" : "";
+        told.push(`scroll ${to ? `to the ${to}` : n > 0 ? "down" : "up"}`);
+        send.push(page ? { do: "scroll", lines: n, to } : to ? { do: "keys", keys: [to === "top" ? "ctrl+home" : "ctrl+end"] } : { do: "scroll", lines: n });
         kept.push({ do: "scroll", lines: n });
       } else if (s.do === "wait") {
         const until = String(s.until ?? "").trim().slice(0, 200), gone = until ? "" : String(s.gone ?? "").trim().slice(0, 200);
@@ -387,8 +392,8 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
     if (!(await agreedFor(`window:${who}`, `the windows of ${who}`, `USE the window "${short(target.title, 80)}" (${who})`, told.join("\n"), strong))) return { text: REFUSED };
     say?.(`${program}: ${told.map((x) => stepWords(x)).find(Boolean) || (told.some((x) => /^read/.test(x)) ? "reading" : "looking")}…`);
     // Reading needs no room: the user goes on seeing the answer.
-    const room = send.some((s) => /^(click|type|hover|drag|draw|keys|scroll|picture)$/.test(String(s.do))) ? stepAside() : null;
-    const done = await pc({ window: target.id, program, steps: send }, signal).finally(() => room?.());
+    const room = send.some((s) => /^(hover|drag|draw|keys|picture)$/.test(String(s.do)) || (/^(click|type|scroll)$/.test(String(s.do)) && !(page && !s.mouse))) ? stepAside() : null;
+    const done = await (page ? inPage(page, target, send, pc, signal) : pc({ window: target.id, program, steps: send }, signal)).finally(() => room?.());
     const out: string[] = [];
     const images: string[] = [];
     const most = upTo(6500, 24_000);
@@ -398,14 +403,15 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
         out.push(`ERROR: step ${i + 1} (${r.do}) was not done: ${r.why}. ${i ? `The ${i} step(s) before it were done; those after it were not.` : "Nothing was done."}`);
         break;
       }
+      if (r.still) out.push("The page did not change after the click. If it really did nothing, click it once more with mouse = true (the mouse itself).");
       if (r.do === "wait" && (s.until || s.gone)) {
         if (r.count === 0) out.push(`"${s.until ?? s.gone}" ${s.until ? "did not appear" : "is still there"} after ${Number(s.ms) / 1000} s.`);
         else told.push(`"${s.until ?? s.gone}" ${s.until ? "is there" : "is gone"}`);
       }
       if (r.do === "read") {
-        const l = lines(target.id, r.elements ?? [], Boolean(s.changes), String(s.find ?? ""));
+        const l = lines(target.id, r.elements ?? [], Boolean(s.changes), String(s.find ?? ""), Boolean(r.page && s.find));
         const hidden = s.changes || s.find ? 0 : (r.elements ?? []).filter((e) => e.off && e.name && /^(Text|Button|Hyperlink|Edit|CheckBox|RadioButton|ListItem|DataItem)$/.test(e.role)).length;
-        out.push(s.changes ? `Done: ${told.join("; ")}.\nWindow "${r.title}". ${l.length ? `New or changed:\n${cut(l, upTo(4000, 60_000))}` : "Nothing new is seen in it: check that it worked (read, or picture)."}` : `Window "${r.title}" (${program}). Every [e…] can be clicked, a Text or a name in a list too:\n${cut(l, most) || (s.find ? `(nothing with "${short(String(s.find), 60)}" in it: other words, or scroll and read again)` : "(nothing that can be read: try picture)")}${hidden ? `\n(${hidden} more things of the page are not on the screen: scroll, or read with find to get their numbers.)` : ""}`);
+        out.push(s.changes ? `Done: ${told.join("; ")}.\nWindow "${r.title}". ${l.length ? `New or changed:\n${cut(l, upTo(4000, 60_000))}` : "Nothing new is seen in it: check that it worked (read, or picture)."}${r.page ? `\n(${r.page.where})` : ""}` : `Window "${r.title}" (${program}). Every [e…] can be clicked, a Text or a name in a list too:\n${cut(l, most) || (s.find ? r.page ? `(nothing with "${short(String(s.find), 60)}" in the whole page${r.page.down ? `, looked through to ${r.page.late ? "where the time was over" : "its end"}` : ""}: try fewer or other words, the language of the page, its search box or its next page)` : `(nothing with "${short(String(s.find), 60)}" in it: other words, or scroll and read again)` : "(nothing that can be read: try picture)")}${hidden ? `\n(${hidden} more things of the page are not on the screen: scroll, or read with find to get their numbers.)` : ""}${r.page && !s.find ? `\n(${r.page.where}. read with find looks through the whole page, also what loads while scrolling, and brings it on the screen.)` : r.page?.found ? `\n(${r.page.found} found, the first one is on the screen now; what belongs to it is listed too.)` : ""}`);
       }
     }
     for (const f of pictures) if (fs.existsSync(f)) {

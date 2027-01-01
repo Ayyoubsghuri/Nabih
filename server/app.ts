@@ -65,10 +65,11 @@ import { freeName, isMine, notMine, ownFiles } from "./ownFiles.ts";
 import { followUp, saysChanged, yesTo } from "./followUp.ts";
 import { SMALL_ANSWER, followAbout, plainly } from "./plainAsk.ts";
 import { inTheirBrowser } from "./ownBrowser.ts";
+import { helperState, listenHelper, prepareHelper } from "./browserHelper.ts";
 import { FULL_SAID, GIVES_BACK, IN_PANEL, ON_PC, doMedia, fullAsk, fullScreen, mediaAsk, playAsk, showFile, titleInFront } from "./inFront.ts";
 import { beforeWord, forWord, onWord, warmWord, wordInFront } from "./wordLive.ts";
 import { NEW_FILE, OWN_FILES, aboutWindow, forScreen, forWindow, onScreen, type ScreenWork, theirPlace, windowBehind } from "./screen.ts";
-import { CHESS_SITE, chessAsk, gameWaits, isOver, picks } from "./chess.ts";
+import { CHESS_RE, CHESS_SITE, chessAsk, gameWaits, goesToChess, isOver, picks } from "./chess.ts";
 import { forChess, lastWindow, playing, refOfMark, wantsPicture, pcReady, warmPc, RISKY, type Win } from "./windows.ts";
 import { REFUSED, FOLDER_PROMPT, type Question, type Reply, agreedFor, askIn, beginTurn, endTurn, folderPlan, goesOn, history, setAsk, setReadOnly, undoLast, walkFolder, watchFolder } from "./folder.ts";
 import { automationAsk, automations, deleteAutomation, newWork, noteDone, runAutomation, saveAutomation } from "./automation.ts";
@@ -622,6 +623,16 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
 
   // The phone: only the settings of the window join one, or let it in.
   if (!CLI) {
+    // The helper for Chrome and Edge: its folder is made ready and opened, the user adds it in the browser.
+    app.get("/api/browser-helper", (_req, res) => void res.json(helperState()));
+    app.post("/api/browser-helper", async (req, res) => {
+      if (req.body?.add !== true) return void res.status(400).end();
+      try {
+        const folder = prepareHelper();
+        if (process.platform === "win32") (await import("node:child_process")).spawn("explorer.exe", [folder], { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
+        res.json(helperState());
+      } catch (e: any) { res.status(500).json({ error: String(e?.message ?? e) }); }
+    });
     app.get("/api/phone", (_req, res) => void res.json(phoneState()));
     app.get("/api/phone/news", (_req, res) => phoneWindow(res));
     app.post("/api/phone/prefs", (req, res) => (phonePrefs(req.body), void res.json({ ok: true })));
@@ -1427,7 +1438,9 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
     /** Asked in the small window: on the computer, in front of the user, never in the side panel. */
     /** While an automation runs that the user kept and asked for: only what is risky is asked. */
     let yes: typeof askUser | null = null;
-    const small = !CLI && body.quick === true, shownHere = new Map<string, string>();
+    // "Play chess" in the large window is the same work: on the screen, with the same hands.
+    const chessHere = !CLI && body.quick !== true && !body.board && pcReady() && useTools && goesToChess((body.messages ?? []).filter((m) => m.role === "user"), goesOnWith);
+    const small = !CLI && (body.quick === true || chessHere), shownHere = new Map<string, string>();
     if (small) for (const n of IN_PANEL) off.add(n);
     const runTool = async (name: string, args: Record<string, unknown>, step: number) => {
       if (name === "news_video") {
@@ -1983,7 +1996,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       // "open hespress.com", "scroll down": done at once, no planning round.
       // The small window is always about what is open behind it.
       const takenUp = small && Boolean(goingOn || saidTwice) && !fromStart(said1) && Boolean(past1?.steps.some((s) => /^(control_windows|browser_open|youtube|chess)$/.test(s.name))) && !playAsk(question);
-      const behind = useTools && !CLI && body.quick && !body.board && !lastHasFiles && !hasFiles && !/<text>/.test(question) ? await windowBehind(question, abort.signal, takenUp || chessAsk(question)).catch(() => null) : null;
+      const behind = useTools && small && !body.board && !lastHasFiles && !hasFiles && !/<text>/.test(question) ? await windowBehind(question, abort.signal, takenUp || chessAsk(question), chessHere ? CHESS_RE : undefined).catch(() => null) : null;
       const seenWin = behind && (!modelInfo.provider || (await askIn.run(askUser, () => agreedFor(`screen:${behind.program}`, `looking at ${behind.program}`, `LOOK at the window "${behind.title.slice(0, 80)}"`, `What it shows goes to ${modelInfo.provider}, whose model you chose.`, false, true)))) ? behind : null;
       if (seenWin) off.delete("control_windows");
       if (takenUp && seenWin && lastMsg?.role === "user") lastMsg.content += FROM_HERE;
@@ -2852,6 +2865,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
     const server = app.listen(opts.port ?? PORT, "127.0.0.1", () => {
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : Number(opts.port ?? PORT);
+      listenHelper(server, port);
       // The next times of the cron requests, given to Windows.
       setTimeout(() => void renewTasks().catch(() => {}), CLI ? 3000 : 20_000).unref();
       if (CLI) return resolve(port);

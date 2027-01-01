@@ -11,8 +11,8 @@ import { pathToFileURL } from "node:url";
 import { Chess } from "chess.js";
 import esbuild from "esbuild";
 import { forgetPieces } from "../server/chessEyes.ts";
-import { chess, chessAsk, closest, forgetGames, fromMoves, gameWaits, goodMoves, isOver, moved, nearly, picks, playedLong, playedSince, shown } from "../server/chess.ts";
-import { Mind } from "../server/chessMind.ts";
+import { chess, chessAsk, closest, forgetGames, fromMoves, gameWaits, goesToChess, goodMoves, isOver, moved, nearly, picks, playedLong, playedSince, shown, toChoose } from "../server/chess.ts";
+import { lines } from "../server/chessMind.ts";
 import { askIn } from "../server/folder.ts";
 import { playAsk } from "../server/inFront.ts";
 import { onPc, setPc } from "../server/windows.ts";
@@ -22,11 +22,23 @@ for (const t of ["play chess", "play chess against the computer", "joue aux éch
 for (const t of ["play a chess video on youtube", "who is the best chess player", "play weeknd", "what is this"]) is(`not chess: ${t}`, !chessAsk(t));
 is("mate in one, a free queen, a mate to avoid", goodMoves("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", 800)[0].san === "Rd8#" && goodMoves("rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1", 800)[0].san === "Nxh4" && !/^(Nc6|a6|h6)$/.test(goodMoves("rnbqkbnr/pppp1ppp/8/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 0 1", 1200)[0].san), goodMoves("rnbqkbnr/pppp1ppp/8/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 0 1", 1200).slice(0, 3));
 { // Its own rules are those of chess: every line of play to some depth is counted, against the numbers that are known.
-  const count = (g: Mind, d: number): number => { let n = 0; for (const m of g.moves()) if (g.make(m)) { n += d > 1 ? count(g, d - 1) : 1; g.undo(); } return n; };
   const l: Array<[string, number, number]> = [["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 4, 197281], ["r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", 3, 97862], ["8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", 5, 674624], ["r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1", 4, 422333], ["rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8", 3, 62379]];
-  is("the rules: castling, taking in passing, new pieces, checks", l.every(([f, d, n]) => count(new Mind(f), d) === n), l.map(([f, d]) => count(new Mind(f), d)));
-  const f = "7k/8/8/8/8/8/5Q2/6K1 w - - 0 1", first = goodMoves(f, 200)[0], g = new Chess(f); g.move(first.san);
-  is("a side that wins does not come back to the same position", goodMoves(f, 200, [g.fen()])[0].san !== first.san || goodMoves(f, 200, [g.fen()])[0].score > 90_000, first);
+  is("the rules: castling, taking in passing, new pieces, checks", l.every(([f, d, n]) => lines(f, d) === n), l.map(([f, d]) => lines(f, d)));
+  // White wins with a rook; the move it likes best led to this same position before (white went there and back, black too).
+  const back = (fen: string) => { const g = new Chess(fen), m = goodMoves(fen, 300)[0], before = [g.fen()]; g.move(m.san);
+    for (const b of g.moves({ verbose: true })) { const t = new Chess(g.fen()), l = [...before, t.fen()]; t.move(b); l.push(t.fen()); try { t.move({ from: m.to, to: m.from }); l.push(t.fen()); t.move({ from: b.to, to: b.from }); } catch { continue; } if (t.fen().split(" ")[0] === fen.split(" ")[0]) return { m, l, now: t.fen() }; }
+    return null; };
+  const seen = ["8/8/8/3k4/8/8/4R3/4K3 w - - 0 1", "8/8/4k3/8/8/8/R7/4K3 w - - 0 1", "8/8/8/4k3/8/8/1Q6/K7 w - - 0 1"].map(back).filter((x) => x !== null), again = seen.map((x) => goodMoves(x.now, 300, x.l)[0]);
+  is("a side that wins does not come back to the same position", seen.length > 0 && again.every((a, i) => a.score > 300 && a.san !== seen[i].m.san), [seen.map((x) => x.m), again]);
+}
+{ // What is offered is only what is as good, and it sees further than a few moves.
+  is("only moves as good as the best are offered, a checkmate is not put off", toChoose([{ score: 40 }, { score: 30 }, { score: 20 }]).length === 2 && toChoose([{ score: 29_999 }, { score: 29_995 }]).length === 1 && toChoose([{ score: -50 }]).length === 1);
+  const hard: Array<[string, string]> = [["r1b1kb1r/pppp1ppp/5q2/4n3/3KP3/2N3PN/PPP4P/R1BQ1B1R b kq - 0 1", "Bc5+"], ["2rr3k/pp3pp1/1nnqbN1p/3pN3/2pP4/2P3Q1/PPB4P/R4RK1 w - - 0 1", "Qg6"], ["r2qkb1r/pp2nppp/3p4/2pNN1B1/2BnP3/3P4/PPP2PPP/R2bK2R w KQkq - 1 1", "Nf6+"]];
+  const said = hard.map(([f]) => goodMoves(f, 1500)[0].san);
+  is("known problems: mate in 3, mate in 2", said.join() === hard.map((x) => x[1]).join(), said);
+  const t = Date.now(); goodMoves("r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10"); is("in its time", Date.now() - t < 1500, Date.now() - t);
+  const on = (t2: string) => /^continue$/i.test(t2), said2 = (...l: string[]) => l.map((content) => ({ content }));
+  is("the large window: asked for, gone on with, or other work", goesToChess(said2("play chess"), on) && goesToChess(said2("play chess", "continue"), on) && !goesToChess(said2("play chess", "write a letter"), on) && !goesToChess(said2("play chess", "write a letter", "continue"), on) && !goesToChess([{ content: "play chess", attachments: [1] }], on));
 }
 const g0 = fromMoves("1. e4 e5 2. Nf3 {book} Nc6 3. ♗b5 a6 4. O-O?!");
 is("a list of moves is read", g0?.moveNumber() === 4 && g0.turn() === "b", g0?.fen());
@@ -102,7 +114,7 @@ if (WIN) {
 }
 const go = (a: object) => askIn.run(async () => ENV, () => chess({ against: "computer", seconds: 8, ...a })).then((r) => r.text);
 /** As the model does: the first good move, or the second. */
-const next = (t: string) => /Good moves: (\S+) \(/.exec(t)?.[1] ?? "";
+const next = (t: string) => /The best moves?[^:]*: (\S+) \(/.exec(t)?.[1] ?? "";
 try {
   await show(page({ light: "#ebecd0", dark: "#739552", title: "Game A" }, "a.html"), "Game A");
   let t = await go({ window: "Game A" });
@@ -128,6 +140,20 @@ try {
     await show(page({ light: "#ebecd0", dark: "#739552", title: "Game L" }, "l.html"), "Game L"); forgetGames();
     const asked: string[] = [], at = Date.now(), some = 8, l = await picks.run(async (p) => (asked.push(p), { move: asked.length > some ? "none" : next(p) }), () => go({ window: "Game L" }));
     is(`the model plays move after move without the conversation (${Math.round((Date.now() - at) / asked.length)} ms a move, ${asked[3]?.length} letters)`, (asked.length === some + 1 || isOver(l)) && asked.every((p) => p.length < 900 && !/call chess/.test(p)) && /they played|over/.test(asked[2] ?? "") && !/^ERROR/.test(l), [asked.length, asked[2], l]);
+  }
+  { // The user goes to the window of Nabih, to read or to press Stop: the board is not put in front again until they leave it.
+    await show(page({ light: "#ebecd0", dark: "#739552", title: "Game W" }, "w.html"), "Game W"); forgetGames();
+    let inFront = true, n = 0, before = 0, after = 0; const told: string[] = [], stop = new AbortController();
+    (globalThis as any).nabihDesk = { inFront: () => inFront };
+    const play = () => picks.run(async (p) => { if (++n === 2) inFront = true; return { move: n > 2 ? "none" : next(p) }; }, () => askIn.run(async () => ENV, () => chess({ against: "computer", seconds: 8, window: "Game W" }, stop.signal, (x) => { told.push(x); if (/YOUR|Choosing|choosing/.test(x) && !n) inFront = false; })));
+    const game = play();
+    for (let i = 0; i < 150 && !told.some((x) => /waiting\. Go back/.test(x)); i++) await new Promise((ok) => setTimeout(ok, 100));
+    before = told.length; await new Promise((ok) => setTimeout(ok, 1500)); after = told.length;
+    inFront = false; const l = (await game).text;
+    is("the user looks at Nabih: the game waits for them, then goes on", told.some((x) => /waiting\. Go back/.test(x)) && before === after && n === 3 && !/^ERROR/.test(l), [told, n, l]);
+    const again = play(); inFront = true; n = 1; await new Promise((ok) => setTimeout(ok, 1500)); stop.abort();
+    is("  and Stop is heard while it waits", /stopped/.test((await again).text));
+    delete (globalThis as any).nabihDesk;
   }
   await show(page({ light: "#ebecd0", dark: "#739552", title: "Game J", jump: true }, "j.html"), "Game J");
   forgetGames(); t = await go({ window: "Game J" }); const at = Date.now();
