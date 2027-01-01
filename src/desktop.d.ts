@@ -9,7 +9,7 @@ export interface BrowserState {
 }
 
 /** What the desktop app does outside its window. */
-export interface Desk { keep: boolean; notify: boolean; quick: boolean; /** What the small window looks like. */ style: "notch" | "glass" | "black"; key: string; keys: string[]; problem: string; select: boolean }
+export interface Desk { keep: boolean; notify: boolean; quick: boolean; /** What the small window looks like. */ style: "notch" | "island" | "glass" | "black"; key: string; keys: string[]; problem: string; select: boolean }
 
 /** A conversation that goes from one window to the other. */
 export interface Talk { id: string; title: string; ask: string; turns: Array<{ role: "user" | "assistant"; content: string }>; /** The buttons under its last answer. */ follow?: { id: string; yes: string; no: string } }

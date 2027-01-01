@@ -25,6 +25,8 @@ const PAGES: Record<string, string> = {
 <div contenteditable role=textbox aria-label="Write a message" style="min-height:30px">old</div><a href="/shop" target=_blank>Open the shop</a><button disabled>Not yet</button><div id=host></div><iframe src="/inner" style="width:500px;height:150px"></iframe><button onclick="">Does nothing</button><script>host.attachShadow({mode:"open"}).innerHTML='<button onclick="document.title=\\'Shadow\\'">In the shadow</button>';
 // As React does: only what comes as an event counts.
 let v="";nm.addEventListener("input",e=>{v=e.target.value;setTimeout(()=>{nm.value=v})});</script>`,
+  // As on YouTube: the comments come late, only when one is there; a box stands for the field, the button is off until something is written.
+  watch: `<title>A film</title><h1>A film</h1><div style="height:1500px">player</div><div id=c style="min-height:200px">Loading</div><div style="height:900px">end</div><script>new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();setTimeout(()=>{c.innerHTML='<h2>12 Comments</h2><div id=ph role=textbox tabindex=0 aria-label="Add a comment...">Add a comment...</div><p>Great film</p>';ph.onclick=()=>{ph.outerHTML='<div id=f contenteditable role=textbox aria-label="Add a comment..."></div><button id=b aria-label="Comment" disabled>Comment</button>';f.focus();f.oninput=()=>{b.disabled=!f.innerText.trim()};b.onclick=()=>{document.title="Posted "+f.innerText}}},500)}).observe(c)</script>`,
   inner: `<title>in</title><button onclick="this.textContent='Frame pressed'">Inside the frame</button>`,
 };
 const site = http.createServer((q, r) => { r.setHeader("Content-Type", "text/html; charset=utf-8"); r.end(`<!doctype html>${PAGES[q.url!.slice(1)] ?? "<title>none</title>"}`); });
@@ -77,6 +79,19 @@ try {
   is("a list that scrolls by itself and forgets what is not seen; accents and أ do not matter", /Élodie أحمد"/.test(t), t);
   t = await use({ do: "click", ref: ref(t, "Élodie") });
   is("  a box without a role is clicked", (await p.title()) === "Open Élodie أحمد", [await p.title(), t]);
+
+  await open("watch");
+  const asks: any[] = [], tell = (...steps: object[]) => askIn.run(async (q: any) => (asks.push(q), { ok: true }) as any, () => control_windows({ window: "Chrome", steps })).then((r) => r.text);
+  t = await tell({ do: "read", find: "comment" });
+  is("comments that come late, far below: found, with their field", /Add a comment/.test(t), t);
+  if (!/Edit "Add a comment/.test(t)) t = await tell({ do: "read", find: "Add a comment" });
+  t = await tell({ do: "click", ref: ref(t, "Add a comment") });
+  if (!/Edit "Add a comment/.test(t)) t = await tell({ do: "read", find: "Add a comment" });
+  t = await tell({ do: "type", ref: ref(t, "Add a comment"), text: "❤️" });
+  if (!/Button "Comment"/.test(t)) t = await tell({ do: "read", find: "comment" });
+  const quiet = asks.every((q) => !q.danger); asks.length = 0;
+  t = await tell({ do: "click", ref: ref(t, "Comment\"") });
+  is("  written, and put on the page after a question that shows the words", (await p.title()) === "Posted ❤️" && quiet && asks.filter((q) => q.danger).length === 1 && /❤️/.test(JSON.stringify(asks)), [await p.title(), quiet, asks, t]);
 
   await open("form");
   t = await use({ do: "read" });

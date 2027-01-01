@@ -1,5 +1,13 @@
 # What changed
 
+## 1.3.1
+
+- "Open the comment section and write …" is done in the page on your screen. Before, every "open …" was taken for a program or a site, the page was not looked at, and the answer was "I do not have access". The same for "open the first video", "open the description", "open the menu". "Write a comment nice video" no longer starts to make a video.
+- Before a comment or a reply is put on a page, you see its words and say Yes or No.
+- When a model says that it has no access to the page, it is told that it has, and does the work.
+- The small window: after an answer there is a button to write again, or you only start to type.
+- A new style, Island: the same line as a small pill that floats just below the top of the screen. In the settings.
+
 ## 1.3.0 (2027-01-01)
 
 - The small window is a notch now: one thin black line at the top of the screen, no taller than the tabs of a browser. When it waits, only its face is there; click it or press the key to write. It shows one thing at a time: what you write, what it does, the answer, or Yes and No. A long answer opens when you click it, and the other buttons are in one small menu. Glass and all black are still there, in the menu and in the settings.

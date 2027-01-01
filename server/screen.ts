@@ -8,6 +8,7 @@ import path from "node:path";
 import { agreedFor, isReadOnly } from "./folder.ts";
 import { openTheirs } from "./ownBrowser.ts";
 import { upTo } from "./room.ts";
+import { REMARK_ASK } from "./toolHints.ts";
 import { NEVER, NEVER_TITLE, type El, type Win, nameOf, onPc, pcReady, stepAside } from "./windows.ts";
 
 // ------------------------------------------------------------------ when
@@ -22,7 +23,7 @@ export const theirPlace = (ask: string) => PLACE.test(ask);
 const HANDS = /\b(?:click|press|tap|scroll|select|choose|drag|hover|clique[rz]?|appuie|s[ée]lectionne|glisse[rz]?|survole[rz]?)\b|\b(?:and|then|&)\s+(?:then )?(?:send|submit)\b|^\W*(?:please\W+)?send\b|\b(?:et|puis)\s+(?:l')?envo(?:ie|yer)\b|\benvoie-(?:le|la|lui)\b|(?<!\p{L})و?(?:اضغط|كليكي|انقر|اسحب|جرّ? |أرسل|ارسل|صيفط|ابعث)/iu;
 export const needsHands = (ask: string) => {
   const t = ask.replace(/<text>[\s\S]*<\/text>|"[^"]*"|“[^”]*”|«[^»]*»/g, " ").trim();
-  return !newMessage(t) && !MAILBOX.test(t) && (HANDS.test(t) || (OPEN.test(t) && !HERE.test(t)));
+  return !newMessage(t) && !MAILBOX.test(t) && (HANDS.test(t) || REMARK_ASK.test(t) || (OPEN.test(t) && !HERE.test(t)));
 };
 /** Is it for the program behind the small window? A text to write goes there first. */
 export function forScreen(ask: string, o: { selected: boolean; again: boolean }): boolean {
@@ -39,9 +40,15 @@ export function forScreen(ask: string, o: { selected: boolean; again: boolean })
 /** What is said in the small window is about the window behind it, unless it says another thing: open, play, search the web, make a new file. */
 const AWAY = /^\W*(?:(?:please|can you|could you|svp|stp|ok(?:ay)?|now|عافاك|من فضلك)\W+)*(?:open|launch|start|play|go to|download|search|google|look up|remind|schedule|every (?:day|week|morning)|ouvre[sz]?|lance[sz]?|joue[sz]?|mets|t[ée]l[ée]charge[rz]?|cherche[rz]?|recherche[rz]?|rappelle|hi|hello|hey|thanks?|thank you|ok\W*$|bonjour|salut|merci)(?!\p{L})|^\W*(?:افتح|فتح|حل|شغل|خدم|ابحث|بحث|قلب|حمل|ذكرني|فكرني|سلام|السلام|مرحبا|شكرا)(?!\p{L})|\b(?:weather|m[ée]t[ée]o|news|on the (?:web|internet)|sur (?:le web|internet)|youtube)\b|الطقس|الأخبار|الانترنت|الإنترنت|يوتيوب/iu;
 export const NEW_FILE = /\b(?:make|create|generate|prepare|write|build|fais|faire|cr[ée]e[rz]?|g[ée]n[èe]re[rz]?|pr[ée]pare[rz]?)\b(?: me| moi)? (?:an?|une?|new|the|le|la)\b.{0,40}\b(?:files?|fichier|docx?|word|pdf|xlsx|excel|pptx?|power ?point|slides?|presentation|pr[ée]sentation|video|vid[ée]o|picture|image|report|rapport)\b|(?:اكتب|أنشئ|انشئ|صاوب|دير|اعمل|حضر).{0,20}(?:ملف|وورد|بوربوينت|عرض تقديمي|تقرير|فيديو|صورة)/i;
+/** "Open the comments", "open the first video": a part of what is on the screen, not a program or a site. */
+const OPENS_PART = new RegExp(String.raw`^\W*(?:(?:please|can you|could you|svp|stp|ok(?:ay)?|now|عافاك|من فضلك)\W+)*(?:open|go to|ouvre[sz]?|va (?:dans|sur|[àa]|aux?)|ا?فتح|حل|سير ل|دخل ل)\s*(?:up )?(?:(?:the|this|that|its|his|her|a|new|le|la|les|l'|ce|cette|aux?|du|des|ليا|لي|هاد|هذا|هذه)\s*)*(?:`
+  + String.raw`comments?|repl(?:y|ies)|description|transcript|menu|tabs?|side ?bar|link|button|section|thread|conversation|chat|profile|post|reel|story|commentaires?|r[ée]ponses?|onglets?|lien|bouton|profil|(?:ال)?(?:تعليق|كومنط|كومنت|وصف|قائم|رابط|محادث|زر)\p{L}*`
+  + String.raw`|(?:first|second|third|last|next|previous|premi[eè]re?|deuxi[eè]me|derni[eè]re?) (?:one|video|result|link|post|picture|photo|product|item|song|vid[ée]o|r[ée]sultat|lien|image|produit)(?!.{0,20}\b(?:about|of|sur|de)\b))(?!\p{L})`, "iu");
+/** How the comments of a page are reached: they are far below, and load only then. */
+export const commentHow = (ask: string, win: Win) => (BROWSER.test(win.program) && /comment|تعليق|كومنط|كومنت/i.test(ask) ? `\n\n(The comments of a page are below it and load late: go to them with the step {do: "read", find: "comment"}. To write one: click its field ("Add a comment"), type the words in the field, then click its button (Comment, Post). The name of an emoji in the request, such as heart or thumbs up, means the emoji itself.)` : "");
 export const aboutWindow = (ask: string) => {
   const t = ask.replace(/<text>[\s\S]*<\/text>/, " ").trim();
-  return t.length > 2 && t.length < 3000 && !AWAY.test(t) && (!NEW_FILE.test(t) || HERE.test(t));
+  return t.length > 2 && t.length < 3000 && ((OPENS_PART.test(t) && !/https?:|www\.|\byoutube\b|يوتيوب/i.test(t)) || (!AWAY.test(t) && (!NEW_FILE.test(t) || HERE.test(t) || REMARK_ASK.test(t))));
 };
 /** What stays beside the hands for the open window: to look something up, to count, to ask. */
 export const WITH_WINDOW = new Set(["control_windows", "chess", "web_search", "web_read", "search_site", "search_news", "live_info", "current_time", "evaluate_expression", "speak", "memory", "ask_user"]);

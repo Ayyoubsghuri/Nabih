@@ -157,6 +157,10 @@
   #bars { flex:none; display:flex; align-items:center; gap:2.5px; height:18px } #bars u { width:2.5px; height:5px; border-radius:2px; background:#fff; transform:scaleY(var(--loud,1)); transition:transform .08s linear } #bars u:nth-child(even) { height:8px } #bars u:nth-child(3) { height:10px }
   /* One thing at a time. */
   .notch[data-now=rest] #notch { width:64px; min-height:24px; justify-content:center; padding:0; cursor:pointer } .notch[data-now=rest] #notch > :not(#face), .notch:not([data-now=write]) #bar, .notch[data-now=write] #line, .notch:not([data-now=voice]) #bars, .notch:not([data-now=work],[data-now=voice]) #nstop, .notch[data-now=work] #nmore, .notch[data-now=voice] #nmore, .notch[data-now=ask] #nmore { display:none }
+  .notch:not([data-now=done],[data-now=offer]) #nwrite { display:none }
+  /* The island: the same line, a pill that floats a little below the edge. */
+  .island #notch { margin-top:7px; --r:17px; border-radius:17px; box-shadow:0 0 0 1px #ffffff1c } .island #notch::before, .island #notch::after { display:none } .island[data-now=rest] #notch { min-height:26px }
+  .notch.island[data-under]:not([data-now=rest]) #notch { --r:17px } .notch.island #bubble { margin-top:6px; border-radius:18px; padding-top:10px; max-height:calc(100% - 64px); box-shadow:0 0 0 1px #ffffff1c }
   .notch.ready[data-now=rest] #face::after { content:""; position:absolute; top:4px; left:calc(50% + 7px); width:7px; height:7px; border-radius:50%; background:#35c46a }
   .notch #bubble { width:420px; max-height:calc(100% - 40px); padding:4px 12px 12px; border-radius:0 0 18px 18px; background:#000; box-shadow:0 14px 26px -14px #000c; animation:seen .18s both; gap:8px } @keyframes seen { from { opacity:0 } }
   .notch:not([data-under]) #bubble, .notch[data-now=rest] #bubble { display:none } .notch[data-under]:not([data-now=rest]) #notch { --r:0 }
@@ -183,6 +187,7 @@
     <span id="line" role="status" dir="auto"><b></b><small></small></span>
     <i id="bars" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i>
     <button class="say" id="nopen"></button><button class="say main" id="nyes"></button><button class="say" id="nno"></button>
+    <button id="nwrite" class="ic" aria-label="Write again" title="Write again (or only start to type)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
     <button class="ic" id="nlong" title="Show the whole answer" aria-label="Show the whole answer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
     <button class="ic" id="nstop" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
     <button class="ic" id="nmore" title="More" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.4"/></svg></button>
@@ -224,7 +229,7 @@
       <button class="chip" id="use" aria-pressed="false" title="Takes the text you selected in the other program, to translate, correct or explain it" hidden>Use selected text</button>
       <button class="chip" id="top" aria-pressed="true" title="This window stays above the other windows" hidden>Stay in front</button>
       <button class="chip" id="up" aria-pressed="false" title="Puts this window at the top of the screen, or back at the side. You can also drag Nabih there" hidden>Top of screen</button>
-      <select class="chip" id="style" aria-label="Style of this window" title="Style of this window" hidden><option value="notch">Notch</option><option value="glass">Glass</option><option value="black">All black</option></select>
+      <select class="chip" id="style" aria-label="Style of this window" title="Style of this window" hidden><option value="notch">Notch</option><option value="island">Island</option><option value="glass">Glass</option><option value="black">All black</option></select>
     </div>
   </div>
 </div>

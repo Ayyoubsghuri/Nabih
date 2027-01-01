@@ -100,6 +100,9 @@ export const FULL_SAID: Record<string, [string, string]> = { en: ["Full screen."
 /** It hands the work back: "please click Play yourself", "due to security restrictions I cannot…". */
 export const GIVES_BACK = /\bmanually\b|\bby hand\b|\byourself\b|(?:security|privacy) (?:restrictions|protocols|reasons|policies)|(?:do not|don't) have (?:the )?permission|please (?:complete|click|press|type|do)\b|\b(?:cannot|can't|can not|unable to|not able to)\b.{0,40}\b(?:click|press|play|type|scroll|control|interact|switch|search|open|send|write|automatically|directly)|manuellement|vous-m[êe]me|toi-m[êe]me|je ne peux pas|يدوي|بنفسك|لا يمكنني|لا أستطيع|ما نقدرش/i;
 
+/** It says that it has no hands: "I do not have direct access to web pages". */
+export const NO_HANDS = /\b(?:do not|don't|does not) have (?:the |any )?(?:direct )?(?:access|ability|capability)|\b(?:cannot|can't|can not|unable to|not able to)\b.{0,60}\b(?:interact|open|click|scroll|access|browse|control)|pas (?:d'|un |l')?acc[èe]s (?:direct )?[àa]|ليس لدي (?:وصول|إمكانية)|ما ?عنديش (?:الوصول|access)/i;
+
 const SHOWN = /\.(docx?|xlsx?|csv|pptx?|pdf|png|jpe?g|webp|gif|mp4|mp3|wav|txt|md)$/i;
 let opener = async (file: string): Promise<string> => { const e = await electron(); return e ? await e.shell.openPath(file) : "no desktop"; };
 /** For the tests. */

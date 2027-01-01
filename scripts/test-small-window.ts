@@ -146,6 +146,12 @@ answers = ["I cannot send the message for you: I do not have permission to autom
 r = await say("send hello to Sara here");
 is("'I may not send': it is told that it may, and how", /You have the permission/.test(r.sent) && /gave the work back/.test(r.sent), r.sent.slice(-700));
 answers = []; next = []; checks = [];
+answers = ["I cannot open comment sections as that requires interacting with specific applications or web pages which I do not have direct access to in this context."];
+r = await say("open comment section and write open heart");
+is("the comments of the page: the window is read, and 'I have no access' is sent back to it", looked > 0 && /Shop lease/.test(r.sent) && /gave the work back/.test(r.sent) && r.tools.includes("control_windows") && !/direct access/.test(r.text), [looked, r.tools, r.sent.slice(-900), r.text.slice(-300)]);
+r = await say("write a comment nice video");
+is("a comment is no video to make", looked > 0 && !r.tools.includes("create_video"), [looked, r.tools]);
+answers = []; next = []; checks = [];
 // ---- "Do the same for …": the tools of the time before, and no made-up "NOT made"
 clear(); checks = [];
 {

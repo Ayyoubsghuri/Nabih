@@ -21,8 +21,8 @@ for (const t of ["write a letter in my gmail", "write mail in gmail use my keybo
 is("a letter that names no place may become a file", !theirPlace("write a letter to my landlord"));
 is("a selected text is changed, not written elsewhere", !forScreen("rewrite it shorter", { ...q, selected: true }) && forScreen("write the answer here", { ...q, selected: true }));
 
-for (const t of ["make the title bold", "what does this say", "add borders", "sum up this page", "translate it", "make a chart here", "make this word title red", "لخص ليا هادشي", "شنو مكتوب هنا", "corrige les fautes"]) is(`about the window behind: ${t}`, aboutWindow(t));
-for (const t of ["play weeknd starboy", "open youtube", "what is the weather in Rabat", "make a powerpoint about water", "search for laptops", "hello", "افتح يوتيوب", "اكتب ليا تقرير عن الماء", "crée une vidéo sur Fès", "remind me tomorrow"]) is(`about something else: ${t}`, !aboutWindow(t));
+for (const t of ["make the title bold", "what does this say", "add borders", "sum up this page", "translate it", "make a chart here", "make this word title red", "لخص ليا هادشي", "شنو مكتوب هنا", "corrige les fautes", "open comment section and write open heart", "open the comments", "write a comment nice video", "open the first video", "comment ❤️", "ouvre les commentaires", "افتح التعليقات", "كتب تعليق زوين", "open the menu"]) is(`about the window behind: ${t}`, aboutWindow(t));
+for (const t of ["play weeknd starboy", "open youtube", "what is the weather in Rabat", "make a powerpoint about water", "search for laptops", "hello", "افتح يوتيوب", "اكتب ليا تقرير عن الماء", "crée une vidéo sur Fès", "remind me tomorrow", "open youtube and play the first video", "open notepad", "open the first video about cats", "make a video about comments"]) is(`about something else: ${t}`, !aboutWindow(t));
 if (process.platform !== "win32") {
   const seen = (program: string, title: string) => setPc(async () => [{ do: "under", ok: true, windows: [{ id: "5", title, program, front: false }] }] as any);
   seen("winword", "Contrat.docx - Word");

@@ -163,10 +163,10 @@ export function DeskSettings({ open }: { open: boolean }) {
       {d.quick && (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-foreground">Small window</p>
-          <p className="text-[11px] text-subtle-foreground">{{ notch: "One thin line at the top of the screen. When it waits, only its face is there", glass: "A window at the edge of the screen. What is behind shows through", black: "A window at the edge of the screen, all black" }[d.style]}</p>
+          <p className="text-[11px] text-subtle-foreground">{{ notch: "One thin line at the top of the screen. When it waits, only its face is there", island: "The same line as a small pill that floats just below the top of the screen", glass: "A window at the edge of the screen. What is behind shows through", black: "A window at the edge of the screen, all black" }[d.style]}</p>
           <div role="group" aria-label="Style of the small window" className="flex flex-wrap gap-1.5">
-            {(["notch", "glass", "black"] as const).map((s) => (
-              <button key={s} type="button" aria-pressed={d.style === s} onClick={() => set({ style: s })} className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] ${d.style === s ? "border-accent bg-accent-soft text-accent-text" : "border-border bg-background text-foreground hover:bg-surface-muted"}`}>{{ notch: "Notch", glass: "Glass", black: "All black" }[s]}</button>
+            {(["notch", "island", "glass", "black"] as const).map((s) => (
+              <button key={s} type="button" aria-pressed={d.style === s} onClick={() => set({ style: s })} className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] ${d.style === s ? "border-accent bg-accent-soft text-accent-text" : "border-border bg-background text-foreground hover:bg-surface-muted"}`}>{{ notch: "Notch", island: "Island", glass: "Glass", black: "All black" }[s]}</button>
             ))}
           </div>
         </div>

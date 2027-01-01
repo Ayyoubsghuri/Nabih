@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const KEYS = ["Control+Shift+Space", "Control+Alt+Space", "Alt+Shift+I", "Control+Shift+Y"];
-/** The small window: a notch (one thin line at the top of the screen), glass, or all black. */
-const STYLES = ["notch", "glass", "black"];
+/** The small window: a notch (one thin line at the top of the screen), an island (the same line as a pill below the edge), glass, or all black. */
+const STYLES = ["notch", "island", "glass", "black"];
 const FIRST = { keep: false, notify: true, quick: true, track: false, top: true, style: "notch", key: KEYS[0] };
 
 /** Takes the selected text of the program in front, and writes in it: a small PowerShell that stays ready (Windows). */
@@ -105,7 +105,7 @@ export function desk({ window, url, icon, folder }) {
   const WIDE = 540, TAB = 352, EDGE = 14, STRIP = { width: 78, height: 262 }, STRIP_UP = { width: 400, height: 74 }, NOTCH = { width: 460, height: 44, open: 480 };
   /** mini: the strip. wanted: the user has it open (pc.ps1 can hide the strip for a moment). */
   let mini = false, wanted = false, rest = false;
-  const notch = () => set.style === "notch";
+  const notch = () => set.style === "notch" || set.style === "island";
   /** The window beside the edge the user chose, with its tab at the height they chose. It is as high as the longest answer: what is empty lets the clicks through. */
   const place = (area) => {
     const fit = (n, to) => Math.round(Math.min(Math.max(0, n), Math.max(0, to))), up = set.up === true, left = !up && set.left === true;

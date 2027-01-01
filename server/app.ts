@@ -33,7 +33,7 @@ import { keepFiles } from "./codeRunner.ts";
 import { makesNew, sameIn } from "./fileAsk.ts";
 import { convertSaid, directConvert } from "./convertAsk.ts";
 import { directSplit } from "./splitAsk.ts";
-import { SAID_RE, filmWork, EDITWORD, NEWS_RE, PICTURE_RE, directWeb, toolPlan, toolReminder } from "./toolHints.ts";
+import { REMARK_ASK, SAID_RE, filmWork, EDITWORD, NEWS_RE, PICTURE_RE, directWeb, toolPlan, toolReminder } from "./toolHints.ts";
 import { NO_MODEL, isGptOss, listModels, resolveModel, thinkFor, type ModelInfo } from "./models.ts";
 import { appKey } from "./keys.ts";
 import { apiChat, apiModel, apiModels, apiRoom, hidesTools, isProvider, isSaid, removeKey, setKey } from "./providers.ts";
@@ -66,9 +66,9 @@ import { followUp, saysChanged, yesTo } from "./followUp.ts";
 import { SMALL_ANSWER, followAbout, plainly } from "./plainAsk.ts";
 import { inTheirBrowser } from "./ownBrowser.ts";
 import { helperState, listenHelper, prepareHelper } from "./browserHelper.ts";
-import { FULL_SAID, GIVES_BACK, IN_PANEL, ON_PC, doMedia, fullAsk, fullScreen, mediaAsk, playAsk, showFile, titleInFront } from "./inFront.ts";
+import { FULL_SAID, GIVES_BACK, NO_HANDS, IN_PANEL, ON_PC, doMedia, fullAsk, fullScreen, mediaAsk, playAsk, showFile, titleInFront } from "./inFront.ts";
 import { beforeWord, forWord, onWord, warmWord, wordInFront } from "./wordLive.ts";
-import { NEW_FILE, OWN_FILES, aboutWindow, forScreen, forWindow, onScreen, type ScreenWork, theirPlace, windowBehind } from "./screen.ts";
+import { NEW_FILE, OWN_FILES, aboutWindow, commentHow, forScreen, forWindow, onScreen, type ScreenWork, theirPlace, windowBehind } from "./screen.ts";
 import { CHESS_RE, CHESS_SITE, chessAsk, gameWaits, goesToChess, isOver, picks } from "./chess.ts";
 import { forChess, lastWindow, playing, refOfMark, wantsPicture, pcReady, warmPc, RISKY, type Win } from "./windows.ts";
 import { REFUSED, FOLDER_PROMPT, type Question, type Reply, agreedFor, askIn, beginTurn, endTurn, folderPlan, goesOn, history, setAsk, setReadOnly, undoLast, walkFolder, watchFolder } from "./folder.ts";
@@ -2000,9 +2000,10 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       const seenWin = behind && (!modelInfo.provider || (await askIn.run(askUser, () => agreedFor(`screen:${behind.program}`, `looking at ${behind.program}`, `LOOK at the window "${behind.title.slice(0, 80)}"`, `What it shows goes to ${modelInfo.provider}, whose model you chose.`, false, true)))) ? behind : null;
       if (seenWin) off.delete("control_windows");
       if (takenUp && seenWin && lastMsg?.role === "user") lastMsg.content += FROM_HERE;
+      if (seenWin && lastMsg?.role === "user") lastMsg.content += commentHow(question, seenWin);
       // Over an open window a local model has the hands for that window, not Nabih's own files and makers: it would take those instead. A file of Nabih that is named keeps them.
       // From the small window it is the same with nothing open: only the hands on the computer, unless a file is spoken of.
-      const onlyHere = small && useTools && !body.board && !hasFiles && !lastHasFiles && !OWN_FILES.test(question) && !NEW_FILE.test(question) && !namedFiles(question).length;
+      const onlyHere = small && useTools && !body.board && !hasFiles && !lastHasFiles && !OWN_FILES.test(question) && (!NEW_FILE.test(question) || REMARK_ASK.test(question)) && !namedFiles(question).length;
       // "Do the same for …": what did it the time before stays at hand.
       const same = !api && useTools && !goingOn && !hasFiles && !lastHasFiles && asksBefore.length > 0 && sameAgain(question);
       const didIt = new Set(same ? past1?.steps.map((s) => s.name) : []);
@@ -2627,11 +2628,11 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
             messages.push({ role: "user", content: practiceHow(question).trim() + (lang ? LANGUAGE_HINT[lang] : "") });
             continue;
           }
-          if (small && useTools && pcReady() && !nudged && step < maxSteps - 2 && (toolLog.length || seenWin) && toolLog.at(-1)?.name !== "ask_user" && GIVES_BACK.test(shown)) {
+          if (small && useTools && pcReady() && !nudged && step < maxSteps - 2 && toolLog.at(-1)?.name !== "ask_user" && (((toolLog.length || seenWin) && GIVES_BACK.test(shown)) || NO_HANDS.test(shown.replace(/[’`]/g, "'")))) {
             nudged = true;
             if (held) (held = ""), (wrote = wroteBefore);
             else if (!holdBack) writeSse(res, { type: "text_delta", text: "\n\n" });
-            messages.push({ role: "user", content: "(Automatic check, not a message of the user: you gave the work back to the user, and it is yours. Nothing forbids it, and a web page is clicked like any program: every [e…] number can be clicked, a name in a list of chats too, and what is not in the list is found with the step read and find = the name: do the steps that are left now with control_windows on the window that is open: read it, click and type with its [e…] numbers, press keys (on YouTube: f = full screen, k = play). Then say in one sentence what is done. A message the user asked to send: find the person in the list or with the search, open the conversation, write the text, then press Enter or Send: Nabih itself shows the user what goes out and asks them. You have the permission, and the user is signed in unless the window shows a sign-in page. Only a password or a payment stays with the user.)" + (lang ? LANGUAGE_HINT[lang] : "") });
+            messages.push({ role: "user", content: `(Automatic check, not a message of the user: you gave the work back to the user, and it is yours. ${seenWin || toolLog.length ? "" : 'You have hands on this computer: control_windows with the steps [{do: "windows"}] shows what is open, then the page is read and used there. '}` + "Nothing forbids it, and a web page is clicked like any program: every [e…] number can be clicked, a name in a list of chats too, and what is not in the list is found with the step read and find = the name: do the steps that are left now with control_windows on the window that is open: read it, click and type with its [e…] numbers, press keys (on YouTube: f = full screen, k = play). Then say in one sentence what is done. A message the user asked to send: find the person in the list or with the search, open the conversation, write the text, then press Enter or Send: Nabih itself shows the user what goes out and asks them. You have the permission, and the user is signed in unless the window shows a sign-in page. Only a password or a payment stays with the user.)" + (lang ? LANGUAGE_HINT[lang] : "") });
             continue;
           }
           // The work in a window: looked at on the screen before it is said to be done, and gone on with until it is.

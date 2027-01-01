@@ -517,8 +517,8 @@
   $("top").hidden = !q?.top;
   $("up").hidden = !q?.up;
   const styled = (name) => {
-    const b = document.body.classList, was = notch(), on = name === "notch";
-    b.toggle("black", name !== "glass"); b.toggle("notch", on);
+    const b = document.body.classList, was = notch(), on = name === "notch" || name === "island";
+    b.toggle("black", name !== "glass"); b.toggle("notch", on); b.toggle("island", name === "island");
     $("style").value = name;
     if (on !== was) {
       // The field to write in is in the line of the notch, or at the top of the bubble.
@@ -535,7 +535,10 @@
   $("face").onpointerdown = me.onpointerdown; $("face").onpointermove = me.onpointermove; $("face").onpointerup = $("face").onpointercancel = me.onpointerup;
   $("face").onclick = (e) => { e.stopPropagation(); if (dropped) return void (dropped = false); if (now === "write") fold(true); else if (/^(rest|done|offer)$/.test(now)) write(); };
   $("notch").onclick = (e) => { if (now === "rest" && !e.target.closest("button")) write(); };
-  $("line").onclick = () => { if (now === "voice") return void voice?.over?.(); if (!$("nlong").hidden) $("nlong").onclick(); };
+  $("line").onclick = () => { if (now === "voice") return void voice?.over?.(); if (!$("nlong").hidden) $("nlong").onclick(); else if (now === "done") write(); };
+  $("nwrite").onclick = write;
+  // After an answer the user only goes on typing: the letter lands in the field.
+  addEventListener("keydown", (e) => { if (notch() && (now === "done" || now === "offer") && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) write(); });
   $("nlong").onclick = () => { under = under === "answer" ? "" : "answer"; line(); };
   $("nmore").onclick = () => {
     under = under === "menu" ? "" : "menu";

@@ -165,6 +165,8 @@ const keyOf = (k: unknown) => String(k).toLowerCase().trim().split(/\s*\+\s*/).m
 // ------------------------------------------------------------------ the elements, with numbers that stay
 interface Known { n: number; byId: Map<string, { ref: string; el: El }> }
 const known = new Map<string, Known>();
+/** A comment under a page is read by everyone: its button, or Enter in its field, when something is written there. Without a text that button only opens the field. */
+const REMARK = /^\W*(?:(?:add|post|leave|ajouter|publier)\b.{0,12})?(?:comment(?:er|aire)?|reply|r[ée]pondre)\W*$|^\W*(?:إضافة )?(?:تعليق|ردّ?|الردّ?)\W*$/iu, REMARKS = /\bcomment|\brepl(?:y|ies)\b|r[ée]pon[ds]|تعليق|(?<!\p{L})(?:ال)?ردّ?(?!\p{L})/iu;
 const ACTS = /^(Button|Hyperlink|Edit|ComboBox|CheckBox|RadioButton|TabItem|MenuItem|ListItem|TreeItem|Slider|Spinner|SplitButton|Document|DataItem)$/;
 const short = (s: string, n: number) => ((s = s.replace(/\s+/g, " ").trim()).length > n ? `${s.slice(0, n - 1)}…` : s);
 /** What only holds the others: its number is of no use, and a short list is read faster. */
@@ -312,6 +314,8 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
     const early = unread >= 0;
     if (forChess.getStore() && playing.has(target.id) && steps.some((s) => s.do === "click" && refsOf(s).some((r) => known1(r) && !SHUTS.test(known1(r)!.el.name)))) return { text: IN_GAME };
     if (early) steps = [{ do: "read" }];
+    /** What is written in the field of a comment, and not sent yet. */
+    let remark = [...(k?.byId.values() ?? [])].map((x) => x.el).find((e) => /^(Edit|Document)$/.test(e.role) && REMARKS.test(e.name) && e.value.trim() && e.value.trim() !== e.name.trim())?.value ?? "";
     for (const s of steps) {
       if (/^(click|type|hover|drag|draw)$/.test(s.do)) {
         const [ref, ...more] = refsOf(s), it = known1(ref);
@@ -344,14 +348,17 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
           kept.push({ do: "drag", on: markOf(it.el), ...(self ? {} : { onto: markOf(there.el) }), ...(x == null ? {} : { x }), ...(y == null ? {} : { y }) });
         } else if (s.do === "click") {
           strong ||= RISKY.test(it.el.name) && !(forChess.getStore() && playing.has(target.id));
-          told.push(`${s.double ? "double-click" : s.right ? "right-click" : "click"} ${name}`);
+          const posts = remark && REMARK.test(it.el.name);
+          strong ||= Boolean(posts);
+          told.push(`${s.double ? "double-click" : s.right ? "right-click" : "click"} ${name}${posts ? `, which puts "${short(remark, 300)}" on the page for everyone` : ""}`);
           send.push({ do: "click", id: it.el.id, double: Boolean(s.double), right: Boolean(s.right), ...(page && s.mouse ? { mouse: true } : {}) });
           kept.push({ do: "click", on: markOf(it.el), ...(s.double ? { double: true } : {}), ...(s.right ? { right: true } : {}) });
         } else {
           if (it.el.password) return { text: "ERROR: this is a field for a password: ask the user to type it themselves (ask_user), never ask for the password." };
           const text = String(s.text ?? "");
           const terminal = /terminal|console|powershell|command prompt|invite de commandes/i.test(it.el.name);
-          strong ||= terminal || Boolean(s.enter) && (talks || files) || /\n/.test(text) && talks;
+          if (REMARKS.test(it.el.name) && /^(Edit|Document|ComboBox)$/.test(it.el.role)) remark = text;
+          strong ||= terminal || Boolean(s.enter) && (talks || files || (Boolean(remark) && remark === text)) || /\n/.test(text) && talks;
           told.push(`type "${short(text, 1500)}" in ${name}${s.enter ? " and press Enter" : ""}`);
           send.push({ do: "type", id: it.el.id, text, enter: Boolean(s.enter), add: Boolean(s.add) });
           kept.push({ do: "type", on: markOf(it.el), text, ...(s.enter ? { enter: true } : {}), ...(s.add ? { add: true } : {}) });
@@ -360,7 +367,7 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
         const keys = (Array.isArray(s.keys) ? s.keys : String(s.keys ?? s.text ?? "").split(/[\s,]+/)).flatMap(pressed).filter(Boolean);
         const wrong = keys.find((x: string) => !KEY.test(x) || KEY_NEVER.test(x));
         if (!keys.length || wrong) return { text: `ERROR: ${wrong ? `the keys "${wrong}" are not used here` : "give keys, e.g. [\"ctrl+s\"]"}. To write a text: type.` };
-        strong ||= keys.some((x: string) => KEY_STRONG.test(x) || (/(^|\+)enter$/.test(x) && (talks || files)));
+        strong ||= keys.some((x: string) => KEY_STRONG.test(x) || (/(^|\+)enter$/.test(x) && (talks || files || Boolean(remark))));
         told.push(`press ${keys.join(", ")}`);
         send.push({ do: "keys", keys });
         kept.push({ do: "keys", keys });

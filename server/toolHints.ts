@@ -101,6 +101,8 @@ function webPlan(t: string): [string[], string] {
 
 /** A song or a video to play, said without the name of the site; not a file, a game or a program. */
 const PLAY = /^(?:(?:please|pls|hey|ok|nabih|can you|could you|s'il te pla[iî]t|stp|peux[- ]tu|عافاك|من فضلك|بغيت)[\s,،]+)*(?:play|listen to|put on|joue[rz]?|[ée]coute[rz]?|mets?(?= (?:moi |la |une |de la )*(?:chanson|musique))|شغ[ّ]?ل|سم[ّ]?عني|خد[ّ]?م)(?:\s+(?:me|moi|ليا|لي))?\s+(\S.*)$/iu;
+/** "Write a comment nice video": words for the page on the screen, not a video to make. */
+export const REMARK_ASK = /\b(?:write|post|leave|add|put|type|drop|[ée]cri[st]|[ée]crire|ajoute[rz]?|laisse[rz]?|mets)\b.{0,25}\b(?:comments?|commentaires?)\b|^\W*(?:please\W+)?comment\b(?!aire)(?! (?:faire|est|on|je|tu|ça|ca|puis|peut)\b)|(?:ا?كتب|حط|دير|خلي|ضع|[أا]ضف|زيد).{0,20}(?:تعليق|كومنط|كومنت)|^\W*علّ?ق(?!\p{L})/iu;
 /** "دير weekend starboy": "do" and a name in Latin letters, nothing of the screen or of a file. One word alone can be anything. */
 const DO_PLAY = /^(?:(?:عافاك|من فضلك)[\s,،]+)*دير(?:\s+(?:ليا|لي))?\s+([a-zà-ÿ0-9][a-zà-ÿ0-9'’&.,-]*(?:\s+[a-zà-ÿ0-9'’&.,()-]+)+)[.!?]*$/iu;
 const NO_SONG = /\b(full|screen\w*|zoom|search|recherche|refresh|scroll|excel|word|pdf|power ?point|pptx?|docx?|xlsx?|csv|copy|paste|copi\w*|coll\w*|mail|e-?mail|message|table\w*|total\w*|sum|somme|download|upload|update|install\w*|tab|page|pause|stop|next|previous|log ?(in|out)|sign|click|open|close|save|print|imprim\w*|folder|dossier|document|report|rapport|sheet|graph\w*|chart|color|colou?r|bold|border\w*|font|size|test|backup|wifi|bluetooth|volume|mute|dark|mode|window\w*|google|chrome|analy\w*|summary|r[ée]sum\w*|translat\w*|traduc\w*)\b/i;
@@ -283,7 +285,7 @@ export function toolPlan(question: string, opts: { hasFiles: boolean; lastHasFil
     else if (exp || (/\b(layers|couches)\b|طبقات/i.test(t))) { geoDone = true; use(["gis_layers"], "use gis_layers (list, show, rename, export with to = geojson / csv / xlsx / kml, delete, restore)"); }
     else if (ask) { geoDone = true; use(["gis_query", "gis_import", "gis_layers"], `answer from the data with gis_query${layer ? `, layer = "${layer}"` : files.length ? `, after gis_import of "${files[0]}"` : ""} (by = a column to count by it; near + radius_km; column + value)`); }
   }
-  const video = on("create_video") && !film && !newsVideo && (music || has(VIDEO_RE, t)) && (music || has(MAKE, t) || VIDEO_OF.test(t) || (opts.hasVideo && has(EDITWORD, t)) || (opts.hasVideo && namedTemplate(t)));
+  const video = on("create_video") && !(REMARK_ASK.exec(t)?.index! < 12) && !film && !newsVideo && (music || has(VIDEO_RE, t)) && (music || has(MAKE, t) || VIDEO_OF.test(t) || (opts.hasVideo && has(EDITWORD, t)) || (opts.hasVideo && namedTemplate(t)));
   /** An animated map: a trip, countries, figures by country. */
   const mapped = video && has(MAP_RE, t);
   const fileTask = !geoDone && !film && (opts.lastHasFiles || (opts.hasFiles && (has(FILE_OPS, t) || has(EXCEL, t) || /uploads\//.test(t))));
