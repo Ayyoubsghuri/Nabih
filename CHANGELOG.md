@@ -1,5 +1,10 @@
 # What changed
 
+## 1.1.0 (2027-01-01)
+
+- Voice conversation in the small window too: press the microphone, say what to do, and hear the answer. Closing the small window closes the microphone.
+- The small window can be all black instead of glass: the "Black" button in it, or in the settings.
+
 ## 1.0.1 (2026-12-31)
 
 - Voice conversation talks back: a new quick voice for Arabic, French, English and more. It is fetched once (400 MB) when you open the conversation, then works without the internet.

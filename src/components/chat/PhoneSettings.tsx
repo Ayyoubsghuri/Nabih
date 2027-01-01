@@ -160,6 +160,7 @@ export function DeskSettings({ open }: { open: boolean }) {
           ))}
         </div>
       )}
+      {d.quick && <Row title="Small window all black" about="Off: it is glass, and what is behind shows through" on={d.black} set={(black) => set({ black })} />}
       {d.problem && <p className="text-[11px] text-warning">{d.problem}</p>}
       <Row title="Keep Nabih running when I close it" about="It stays near the clock: for the quick key and the phone. To stop it: right click on its icon, Quit" on={d.keep} set={(keep) => set({ keep })} />
     </section>

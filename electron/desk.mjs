@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const KEYS = ["Control+Shift+Space", "Control+Alt+Space", "Alt+Shift+I", "Control+Shift+Y"];
-const FIRST = { keep: false, notify: true, quick: true, track: false, top: true, key: KEYS[0] };
+const FIRST = { keep: false, notify: true, quick: true, track: false, top: true, black: false, key: KEYS[0] };
 
 /** Takes the selected text of the program in front, and writes in it: a small PowerShell that stays ready (Windows). */
 export function hands() {
@@ -140,7 +140,7 @@ export function desk({ window, url, icon, folder }) {
   const make = () => {
     const w = new BrowserWindow({
       width: WIDE, height: 600, show: false, frame: false, transparent: true, hasShadow: false, movable: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, fullscreenable: false, maximizable: false, minimizable: false, title: "Nabih", icon: icon(), backgroundColor: "#00000000",
-      webPreferences: { preload: path.join(here, "quick.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
+      webPreferences: { preload: path.join(here, "quick.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, autoplayPolicy: "no-user-gesture-required" },
     });
     w.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     w.webContents.on("will-navigate", (e) => e.preventDefault());
@@ -175,7 +175,8 @@ export function desk({ window, url, icon, folder }) {
    * only whole rectangles by itself. It stays in memory, on this computer; without it the glass is only darker.
    */
   const behind = async () => {
-    if (process.platform !== "win32" && !process.env.NABIH_GLASS) return;
+    // The black style shows nothing of it: no picture is taken.
+    if (set.black || (process.platform !== "win32" && !process.env.NABIH_GLASS)) return;
     const late = new Promise((ok) => setTimeout(ok, 300, []));
     const l = await Promise.race([desktopCapturer.getSources({ types: ["screen"], thumbnailSize: { width: 480, height: 480 } }).catch(() => []), late]), all = screen.getAllDisplays();
     if (!small || small.isDestroyed()) return;
@@ -200,6 +201,7 @@ export function desk({ window, url, icon, folder }) {
     if (w.isDestroyed()) return;
     shrink(false, area);
     w.setAlwaysOnTop(set.top !== false);
+    w.webContents.send("quick:style", set.black === true);
     w.webContents.send("quick:text", text, set.track, set.top !== false);
     w.show();
     w.focus();
@@ -243,6 +245,18 @@ export function desk({ window, url, icon, folder }) {
   /** At the top of the screen, or back at its side. */
   ipcMain.on("quick:up", (e, on) => { if (mine(e)) (set.up = on === true), keepSet(), place(screen.getDisplayMatching(small.getBounds()).workArea); });
   ipcMain.on("quick:top", (e, on) => { if (mine(e)) (set.top = on === true), keepSet(), small.setAlwaysOnTop(set.top); });
+  /** Glass, or all black. Back to glass: what is behind is taken, without this window in the picture. */
+  const style = async () => {
+    const w = small;
+    if (!w) return;
+    w.webContents.send("quick:style", set.black === true);
+    if (set.black || mini || !w.isVisible()) return;
+    w.setContentProtection(true);
+    await new Promise((ok) => setTimeout(ok, 60));
+    await behind();
+    if (!w.isDestroyed()) w.setContentProtection(mini);
+  };
+  ipcMain.on("quick:black", (e, on) => { if (mine(e)) (set.black = on === true), keepSet(), void style(); });
   let asked = false;
   ipcMain.on("quick:mini", async (e, on) => {
     if (!mine(e)) return;
@@ -371,9 +385,10 @@ export function desk({ window, url, icon, folder }) {
   ipcMain.handle("desk:get", (e) => (fromWindow(e) ? state() : null));
   ipcMain.handle("desk:set", (e, patch) => {
     if (!fromWindow(e)) return null;
-    for (const k of ["keep", "notify", "quick"]) if (typeof patch?.[k] === "boolean") set[k] = patch[k];
+    for (const k of ["keep", "notify", "quick", "black"]) if (typeof patch?.[k] === "boolean") set[k] = patch[k];
     if (KEYS.includes(patch?.key)) set.key = patch.key;
     keepSet();
+    if ("black" in patch) void style();
     if ("quick" in patch || "key" in patch) listenKey(), tray?.destroy(), (tray = null);
     drawTray();
     return state();

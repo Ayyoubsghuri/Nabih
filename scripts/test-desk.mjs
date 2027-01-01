@@ -12,13 +12,29 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), w
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "nabih desk "));
 app.setPath("userData", path.join(folder, "data"));
 app.on("window-all-closed", () => {});
+// Someone speaks for a second and a half, then is silent.
+const sound = (secs, f) => { const n = Math.round(secs * 16000), b = Buffer.alloc(44 + n * 2); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(16000, 24); b.writeUInt32LE(32000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(f(i / 16000) * 32000), 44 + i * 2); return b; };
+const voiceFile = path.join(folder, "voice.wav");
+fs.writeFileSync(voiceFile, sound(5, (t) => (t > 1 && t < 2.5 ? 0.5 * Math.sin(t * 1400) : 0.002 * Math.sin(t * 900))));
+for (const [k, v] of [["disable-audio-output"], ["use-fake-device-for-media-stream"], ["use-fake-ui-for-media-stream"], ["use-file-for-fake-audio-capture", voiceFile]]) app.commandLine.appendSwitch(k, v);
+const spoken = { heard: 0, said: [], asked: [], answer: "short work" };
 app.whenReady().then(async () => {
   let bad = 0;
   const is = (what, ok, saw = "") => { console.log(`${ok ? "ok  " : "BAD "} ${what} ${ok ? "" : JSON.stringify(saw)}`); if (!ok) bad++; };
   const server = http.createServer((q, r) => {
+    if (q.url === "/api/hear" || q.url === "/api/say") {
+      let b = "";
+      return void q.on("data", (x) => (b += x)).on("end", () => {
+        const a = JSON.parse(b);
+        if (a.pcm) spoken.heard++, r.write(`${JSON.stringify({ text: spoken.answer })}\n`);
+        else if (a.text) spoken.said.push(a.text), r.write(`${JSON.stringify({ wav: sound(1, (t) => 0.1 * Math.sin(t * 2000)).toString("base64") })}\n`);
+        r.end();
+      });
+    }
     if (q.url === "/api/chat") {
       let b = "";
       q.on("data", (x) => (b += x)).on("end", () => {
+        spoken.asked.push(JSON.parse(b).spoken === true);
         const say = (o) => r.write(`data: ${JSON.stringify(o)}\n\n`), end = setTimeout(() => (say({ type: "text_delta", text: "It is done" }), r.end()), /short work/.test(b) ? 900 : 60_000);
         r.setHeader("content-type", "text/event-stream");
         say({ type: "tool_call", toolCall: { displayName: "Use a window" } });
@@ -145,6 +161,37 @@ app.whenReady().then(async () => {
     await wait(1800);
     is("  the work is done: the answer is seen", quick.getBounds().width === whole.width && /It is done/.test(await look("document.getElementById('out').textContent")), await look("document.body.innerText"));
     if (process.env.SHOTS) { fs.writeFileSync(path.join(process.env.SHOTS, "done.png"), (await quick.webContents.capturePage()).toPNG()); await look("document.getElementById('new').click()"); await wait(500); fs.writeFileSync(path.join(process.env.SHOTS, "new.png"), (await quick.webContents.capturePage()).toPNG()); }
+    // All black, or glass.
+    const colour = () => look("getComputedStyle(document.getElementById('bubble')).backgroundColor + getComputedStyle(document.getElementById('bubble')).backgroundImage");
+    await look("document.getElementById('new').click(), document.getElementById('black').click()");
+    await wait(300);
+    is("the small window all black, and this is kept", (await colour()) === "rgb(0, 0, 0)none" && kept().black === true, await colour());
+    await shot("black.png");
+    is("  glass again, from the settings", (await page("nabihDesktop.desk.set({ black: false })")).black === false && (await wait(700), /gradient/.test(await colour())) && kept().black === false, await colour());
+    await page("nabihDesktop.desk.set({ black: true })");
+    await look("document.getElementById('close').click()");
+    await wait(400);
+    await d.quick("");
+    await wait(500);
+    is("  still black when it is opened again", (await colour()) === "rgb(0, 0, 0)none", await colour());
+    // The voice conversation.
+    const talks = () => look("document.getElementById('talk').hidden ? '' : document.getElementById('talk').innerText"), until = async (ok, ms = 12_000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(50)) if (await ok()) return true; return false; };
+    spoken.asked.length = 0;
+    await look("document.getElementById('mic').click()");
+    is("voice: it listens", await until(async () => /I am listening/.test(await talks())), await talks());
+    await shot("voice.png");
+    is("  what is said is done, as spoken", (await until(() => spoken.asked.length)) && spoken.asked[0] && spoken.heard === 1, spoken);
+    is("  the answer is read aloud", (await until(async () => /Speaking/.test(await talks()))) && spoken.said[0] === "It is done", [spoken, await talks()]);
+    await shot("speaking.png");
+    is("  then it listens again", await until(async () => /I am listening/.test(await talks())), await talks());
+    await look("document.getElementById('end').click()");
+    is("  End ends it", (await talks()) === "" && (await look("document.getElementById('mic').getAttribute('aria-pressed')")) === "false");
+    await look("document.getElementById('mic').click()");
+    await until(async () => /I am listening/.test(await talks()));
+    await look("document.getElementById('close').click()");
+    await wait(500);
+    is("  closed: the microphone is closed too", (await talks()) === "" && !quick.isVisible(), await talks());
+    await page("nabihDesktop.desk.set({ black: false })");
     await page("window.got = null, nabihDesktop.desk.onAsk((t) => (window.got = t)), nabihDesktop.desk.small({ id: 'conv_1', turns: [{ role: 'user', content: 'Hello' }, { role: 'assistant', content: 'Good morning' }] })");
     await wait(900);
     is("from the big window to the small one, with the conversation", quick.isVisible() && /Good morning/.test(await look("document.getElementById('out').textContent")), await look("document.body.innerText"));

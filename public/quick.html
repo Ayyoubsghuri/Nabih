@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; media-src blob:">
 <title>Nabih</title>
 <style>
   /* The colours --o0 to --o4 are those of the light of the theme (quick.js). The rest is dark glass: what is behind shows through, dark enough to read white words on a white page. */
@@ -11,6 +11,11 @@
     --card:#00000059; --text:#fafafa; --soft:#cfcfd5; --line:#ffffff30; --link:color-mix(in srgb,var(--o3) 75%,#fff); color-scheme:dark }
   /* With what is behind, blurred (quick.js), the glass can be clear. */
   .glass { --soft:#e3e3e8; --glass:#1c1c22a6; --glass2:#0c0c10ad; --pane:linear-gradient(var(--glass),var(--glass2)) fixed,var(--behind) var(--at,0 0)/var(--size) no-repeat fixed }
+  /* All black, like the edge of the screen. */
+  .black { --glass:#000; --glass2:#000; --pane:#000; --rim:inset 0 0 #0000; --card:#161616; --soft:#a9a9ad; --line:#ffffff24 }
+  .black #tab > svg { stroke:none } .black.mini #tab { background:#000; box-shadow:none }
+  .black #bar { background:#1b1b1c; box-shadow:none } .black .chip:not(.main) { background:#161616 } .black #word { background:#000 }
+  .black.up #bubble { box-shadow:0 14px 30px -12px #0009 }
   * { box-sizing:border-box; margin:0 }
   html,body { height:100%; background:transparent; overflow:hidden }
   body { color:var(--text); font:14px/1.6 "DM Sans","Segoe UI Variable Text","Segoe UI",system-ui,"Noto Sans Arabic",sans-serif }
@@ -57,7 +62,7 @@
   .mini.left #tab { border-radius:0 26px 26px 0; right:auto; left:0 }
   .mini #tab::before { display:none }
   .mini #tab .me { font-size:0; line-height:0; padding:2px 0 }
-  #up[aria-pressed=true], #use[aria-pressed=true], #top[aria-pressed=true] { border-color:var(--o2); color:#fff } #use, #top, #up { color:var(--soft) }
+  #up[aria-pressed=true], #use[aria-pressed=true], #top[aria-pressed=true], #black[aria-pressed=true] { border-color:var(--o2); color:#fff } #use, #top, #up, #black { color:var(--soft) }
   /* At the top of the screen: the tab lies down, with the bubble under it. --from: where the tab starts in this window. */
   .up #box { padding:0 24px 24px }
   .up #box::before { display:none }
@@ -90,6 +95,13 @@
   .go { flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:#fff; background:var(--a) }
   .go:hover { filter:brightness(1.1) }
   .go svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+
+  #mic { background:#ffffff1f } #mic[aria-pressed=true] { background:var(--a) }
+  /* The voice conversation: what it does now, and how loud the microphone hears. */
+  #talk { display:flex; flex-wrap:wrap; align-items:center; gap:7px }
+  #talk b { flex:1 1 60%; min-width:0; font-size:15px; display:flex; align-items:center; gap:10px }
+  #talk b::before { content:""; flex:none; width:12px; height:12px; border-radius:50%; background:var(--o2); transform:scale(var(--loud,1)); transition:transform .08s linear }
+  #talk small { flex-basis:100%; color:var(--soft); font-size:12.5px; overflow-wrap:anywhere } #talk small:empty { display:none }
 
   .row { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
   .chip { border:1px solid var(--line); background:#ffffff1f; border-radius:99px; padding:5px 13px; font-size:13px }
@@ -146,9 +158,11 @@
   <div id="bubble">
     <div id="bar">
       <textarea id="ask" dir="auto" rows="1" placeholder="Ask Nabih anything"></textarea>
+      <button class="go" id="mic" aria-label="Voice conversation" aria-pressed="false" title="Voice conversation: speak, and hear the answer" hidden><svg viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 0-3 3V12a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
       <button class="go" id="go" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
       <button class="go" id="stop" aria-label="Stop" hidden><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
     </div>
+    <div id="talk" role="status" hidden><b></b><button class="chip" id="over"></button><button class="chip" id="end">End</button><small dir="auto"></small></div>
     <div id="given" dir="auto" hidden></div>
     <div class="row" id="does" hidden>
       <button class="chip" data-do="translate">Translate</button>
@@ -177,6 +191,7 @@
       <button class="chip" id="use" aria-pressed="false" title="Takes the text you selected in the other program, to translate, correct or explain it" hidden>Use selected text</button>
       <button class="chip" id="top" aria-pressed="true" title="This window stays above the other windows" hidden>Stay in front</button>
       <button class="chip" id="up" aria-pressed="false" title="Puts this window at the top of the screen, or back at the side. You can also drag Nabih there" hidden>Top of screen</button>
+      <button class="chip" id="black" aria-pressed="false" title="All black, or glass" hidden>Black</button>
     </div>
   </div>
 </div>

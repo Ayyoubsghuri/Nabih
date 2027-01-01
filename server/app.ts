@@ -781,6 +781,19 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
     }
   });
 
+  /** The voice conversation of the small window: what was said, in words. */
+  app.post("/api/hear", async (req, res) => {
+    const give = (o: object) => void (res.writableEnded || res.write(`${JSON.stringify(o)}\n`));
+    res.setHeader("Content-Type", "application/x-ndjson");
+    try {
+      const pcm = String(req.body?.pcm ?? "");
+      if (!pcm) throw new Error("there is no sound");
+      give({ text: (await transcribePcm(pcm, (status) => give({ status }))).text });
+    } catch (e: any) {
+      give({ error: String(e?.message ?? e).slice(0, 400) });
+    }
+    res.end();
+  });
   /** The voice conversation: an answer read aloud, one line of JSON for each piece of sound. */
   app.post("/api/say", async (req, res) => {
     const stop = new AbortController(), give = (o: object) => void (res.writableEnded || res.write(`${JSON.stringify(o)}\n`));
@@ -998,7 +1011,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
   app.post("/api/spelling", (req, res) => void res.json({ items: Array.isArray(req.body?.rows) ? toCheck(req.body.rows.filter(Array.isArray), req.body.keep, req.body.twice) : [] }));
 
   app.post("/api/chat", async (req, res) => {
-    const body = req.body as { messages?: ClientMessage[]; settings?: ClientSettings; /** Asked from the board, from these cards. */ board?: { id: string; cards: string[] }; /** The conversation it belongs to. */ session?: string; /** The board the user chose for it, when it is not its own. */ shown?: string; /** Asked in the small window of the quick key: with the settings of the window. */ quick?: boolean };
+    const body = req.body as { messages?: ClientMessage[]; settings?: ClientSettings; /** Asked from the board, from these cards. */ board?: { id: string; cards: string[] }; /** The conversation it belongs to. */ session?: string; /** The board the user chose for it, when it is not its own. */ shown?: string; /** Asked in the small window of the quick key: with the settings of the window. */ quick?: boolean; /** Said aloud there: the answer is read aloud. */ spoken?: boolean };
     if (!Array.isArray(body?.messages) || body.messages.length === 0) {
       res.status(400).json({ error: "Messages array is required." });
       return;
@@ -1946,6 +1959,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       const parts = mode === "goal" ? listed : partsOf(question), rules = hasRules(question);
       goals = parts.length ? parts : [question];
       if (mode && lastMsg?.role === "user") lastMsg.content += mode === "goal" ? goalNote(parts) : mode === "night" ? nightNote(watch!.hours) : VOICE_NOTE;
+      else if (body.quick && body.spoken === true && lastMsg?.role === "user") lastMsg.content += VOICE_NOTE;
       if (!api && !goingOn && mode !== "goal" && parts.length && lastMsg?.role === "user") lastMsg.content += partsNote(parts);
       if (itFile && lastMsg?.role === "user") lastMsg.content += `\n\n(This is about "${rel(itFile)}", the file you just made, not about what it was made from.)`;
       // Verified meaning of the acronyms in the request.

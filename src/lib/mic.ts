@@ -56,6 +56,7 @@ export async function explainMic(e: unknown): Promise<MicProblem> {
         : 'Windows blocks the microphone. Turn on "Microphone access" and "Let desktop apps access your microphone", then try again.',
       settings: true,
     };
+  if (name === "NotAllowedError" && "quick" in window) return { text: "The microphone is blocked. Allow it for desktop apps in the privacy settings of the computer, then try again." };
   if (name === "NotAllowedError") return { text: "The browser blocks the microphone. Click the icon beside the address, allow the microphone, then try again." };
   if (name === "NotFoundError") return { text: "No microphone found. Plug one in, or turn it on in the sound settings of the computer.", settings: Boolean(desktop) };
   if (name === "NotReadableError" || name === "AbortError") return { text: "The microphone is used by another program (Teams, Zoom, WhatsApp…) or its driver does not answer. Close that program, then try again.", settings: Boolean(desktop) };

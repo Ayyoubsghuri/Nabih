@@ -106,6 +106,14 @@ try {
   const say = await fetch(`http://127.0.0.1:${port}/api/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "  " }) });
   is("voice: nothing to say is no error", say.ok && (await say.text()) === "");
   is("voice: Darija is answered in standard Arabic", /Darija[^.]*standard Arabic/.test(JSON.stringify(got[0])));
+  for (const spoken of [true, false]) {
+    next = [{ content: "It is ten o'clock." }];
+    got.length = 0;
+    await (await fetch(`http://127.0.0.1:${port}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quick: true, spoken, session: `small_${spoken}`, messages: [{ role: "user", content: "what is a good hour to water olive trees" }] }) })).text();
+    is(`voice: in the small window, ${spoken ? "short words to be heard" : "typed words as before"}`, got.length > 0 && got.some((g) => /SPOKEN conversation/.test(JSON.stringify(g))) === spoken, got.length);
+  }
+  const hear = await (await fetch(`http://127.0.0.1:${port}/api/hear`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).text();
+  is("voice: no sound is said, not a crash", /"error":"there is no sound"/.test(hear), hear);
   const { readable, sentences } = await import("../server/quickVoice.ts");
   is("voice: the first sentence is said alone, long ones are cut", sentences("نعم. فتحت الملف. ماذا تريد؟").length === 2 && sentences("kalima ".repeat(200)).every((x) => x.length <= 240) && sentences("… !").length === 0, sentences("نعم. فتحت الملف. ماذا تريد؟"));
   is("voice: signs are made plain", readable("Oui — « ok » 😀") === 'Oui - " ok "', readable("Oui — « ok » 😀"));
