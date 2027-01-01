@@ -375,5 +375,9 @@ for (const quick of [true, false]) {
   did.length = 0; await say("play starboy on youtube"); is("  a song is not for Word", !did.length, did);
   did.length = 0; await say("make it 24 months", false); is("  nor what is said in the main window", !did.length, did);
 }
+{ // "Do" and the name of a song, as it is said in darija
+  const { playsSong } = await import("../server/toolHints.ts");
+  is("دير and a song: played; not what is done on the screen or in a file", ["دير weekend starboy", "دير ليا the weeknd - blinding lights"].every(playsSong) && !["دير full screen", "دير table word", "دير ليا جدول", "دير starboy", "دير google search", "دير dark mode"].some(playsSong));
+}
 console.log(bad ? `${bad} BAD` : "all right");
 process.exit(bad ? 1 : 0);

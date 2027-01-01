@@ -80,6 +80,49 @@
     document.body.classList.toggle("mini", on);
     q.mini(on);
   };
+  /**
+   * The notch: one line, and one thing at a time. writing: the user writes in it. under: what is open below the line ("menu", "answer"), only when they ask for it.
+   * It is only a face when nothing happens (folded).
+   */
+  let writing = true, under = "", plan = 0, now = "";
+  const notch = () => document.body.classList.contains("notch"), wrong = () => $("out").className === "bad" && !work;
+  const first = (t) => t.replace(/```[\s\S]*?(```|$)/g, " ").split("\n").map((l) => l.replace(/^[\s#>*•-]+|\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim()).find(Boolean) ?? "";
+  const put = (id, t) => { const e = typeof id === "string" ? $(id) : id; if (e.textContent !== t) e.textContent = t; };
+  function line() {
+    if (!notch()) return;
+    const b = document.body, said = wrong() ? $("out").textContent : result, talk = $("talk"), was = now;
+    now = question ? "ask" : work ? "work" : voice ? "voice" : b.classList.contains("folded") ? "rest" : writing ? "write" : more ? "offer" : said || cutOff ? "done" : "write";
+    b.dataset.now = now;
+    b.classList.toggle("wrong", now === "done" && wrong());
+    if (now !== "rest") b.classList.remove("ready");
+    const [main, sub] = now === "ask" ? [question.title || "May I go on?", ""] : now === "work" ? [$("asked").textContent, $("where").textContent.replace(/^Chess: /, "")] : now === "voice" ? [talk.querySelector("b").textContent, talk.querySelector("small").textContent] : now === "offer" ? [more.title || first(result), ""] : now === "done" ? [said ? first(said) : "Stopped", ""] : ["", ""];
+    // While it works, what it does now is what counts.
+    put($("line").firstChild, now === "work" && sub ? sub : main);
+    put($("line").lastChild, now === "work" && sub ? "" : sub);
+    $("line").title = [main, sub].filter(Boolean).join("\n");
+    // Yes and No are in the line; a choice, or words to give, are under it. What is to be confirmed can always be read whole.
+    const plain = question && !question.words && !question.choices?.length, yes = plain ? "Yes" : now === "offer" ? more.yes : now === "done" && cutOff ? "Continue" : "", no = plain ? "No" : now === "offer" ? more.no : "";
+    for (const [id, t] of [["nyes", yes], ["nno", no], ["nopen", now === "done" && files.length ? "Open" : ""]]) put(id, t), ($(id).hidden = !t);
+    b.classList.toggle("plain-ask", !!plain);
+    const cut = $("line").scrollWidth > $("line").clientWidth + 1, all = now === "done" || now === "offer", long = all && !!said && (cut || first(said) !== said.trim().replace(/\*\*|`/g, ""));
+    $("nlong").hidden = !long;
+    b.classList.toggle("long-ask", !!question && cut);
+    if (now === "rest" || now === "work" || now === "voice") under = "";
+    const below = question ? (!plain || question.detail || cut ? "ask" : "") : under || (all && text && said ? "answer" : now === "write" && text ? "text" : "");
+    if (below) b.dataset.under = below; else delete b.dataset.under;
+    $("nlong").setAttribute("aria-expanded", String(below === "answer")); $("nmore").setAttribute("aria-expanded", String(below === "menu"));
+    if (now !== was) q?.rest?.(now !== "write", now === "rest");
+  }
+  /** The user writes. */
+  const write = () => { clearTimeout(plan); writing = true; under = ""; fold(false); state(); tall(); $("ask").focus(); };
+  /** Only its face, when the user goes on in another program and nothing waits for them. */
+  const settle = () => {
+    if (!notch() || mini || drag || taking || question || work || voice || document.body.classList.contains("folded")) return;
+    under = "";
+    if (now === "write" && !$("ask").value.trim()) fold(true); else line();
+  };
+  /** The answer stays in the line for a while. */
+  const rest = () => { clearTimeout(plan); plan = setTimeout(() => { if (now !== "done") return; if (under) return rest(); fold(true); }, 30_000); };
   const state = () => {
     strip();
     $("opts").hidden = !!work || !!question || (!q?.canPut && !q?.top);
@@ -99,9 +142,10 @@
     $("rest").hidden = !cutOff || !!work;
     if (!work) $("doing").hidden = true;
     if (!$("card").hidden) few();
+    line();
   };
-  const doing = (t) => { $("doing").textContent = t; $("doing").hidden = !t; $("where").textContent = t || "Writing the answer…"; };
-  const tall = () => { const a = $("ask"); a.style.height = "38px"; a.style.height = `${Math.min(110, Math.max(38, a.scrollHeight))}px`; };
+  const doing = (t) => { $("doing").textContent = t; $("doing").hidden = !t; $("where").textContent = t || "Writing the answer…"; line(); };
+  const tall = () => { const a = $("ask"); const [low, high] = notch() ? [20, 60] : [38, 110]; a.style.height = `${low}px`; a.style.height = `${Math.min(high, Math.max(low, a.scrollHeight))}px`; };
   const stop = () => { work?.abort(); work = null; question = null; };
   const tellServer = (id, ok) => void fetch("/api/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ok }) }).catch(() => {});
   /** The buttons of the last question, or none. kept: the big window has them now. */
@@ -132,7 +176,7 @@
   const clean = () => { $("time").textContent = ""; cutOff = false; offer(null); result = ""; files = []; question = null; $("out").replaceChildren(); $("out").className = ""; $("card").classList.remove("all"); $("all").textContent = "Show all"; $("all").hidden = true; $("files").replaceChildren(); $("asked").textContent = ""; $("from").hidden = true; old = false; };
 
   // It comes out of the edge each time it is called.
-  const come = () => { for (const e of [$("tab"), $("bubble")]) e.style.animation = "none", void e.offsetWidth, (e.style.animation = ""); document.body.classList.remove("away"); };
+  const come = () => { for (const e of [$("tab"), $("bubble"), $("notch")]) e.style.animation = "none", void e.offsetWidth, (e.style.animation = ""); document.body.classList.remove("away"); };
   const give = (t) => {
     text = t;
     turns = [];
@@ -154,10 +198,13 @@
     old = !$("card").hidden;
     state();
   }
-  const fold = (on) => { document.body.classList.toggle("folded", on); document.body.classList.remove("ready"); };
+  const fold = (on) => { document.body.classList.toggle("folded", on); document.body.classList.remove("ready"); line(); };
   function start(t, follow, top) {
     if (top !== undefined) $("top").setAttribute("aria-pressed", String(top));
     if (work) (wide = true), state();
+    writing = true;
+    under = "";
+    clearTimeout(plan);
     fold(false);
     if (follow !== undefined) $("follow").setAttribute("aria-pressed", String(follow));
     look();
@@ -240,7 +287,8 @@
     did = what;
     const mine = (work = new AbortController()), { signal } = mine;
     clean();
-    wide = acts = false;
+    wide = acts = writing = false;
+    under = "";
     $("card").hidden = false;
     $("asked").textContent = ask;
     if (!what) $("ask").value = "";
@@ -294,6 +342,7 @@
     question = null;
     unsaid = !!result;
     state();
+    if (notch()) rest();
     if (moved) back(false);
   }
   /**
@@ -301,7 +350,7 @@
    * voice: it is on; turn: what it does now (listening or speaking), cut when something else begins. unsaid: an answer nobody heard yet.
    */
   let voice = null, unsaid = false;
-  const tells = (now, note = "", over = "") => { const t = $("talk"); t.hidden = !now; t.querySelector("b").textContent = now; t.querySelector("small").textContent = note; $("over").textContent = over; $("over").hidden = !over; };
+  const tells = (now, note = "", over = "") => { const t = $("talk"); t.hidden = !now; t.querySelector("b").textContent = now; t.querySelector("small").textContent = note; $("over").textContent = over; $("over").hidden = !over; line(); };
   const quiet = () => { voice?.all.abort(); voice?.turn.abort(); voice = null; $("mic").setAttribute("aria-pressed", "false"); tells(""); };
   async function converse() {
     if (voice) return quiet();
@@ -349,6 +398,7 @@
     } catch (e) {
       if (!on()) return;
       quiet();
+      if (notch()) return void (clean(), ($("out").className = "bad"), ($("out").textContent = e.message), (writing = false), state(), rest());
       tells("Voice conversation stopped", e.message);
     }
   }
@@ -366,7 +416,7 @@
   $("yes").onclick = () => follow(true);
   $("nope").onclick = () => follow(false);
   $("copy").onclick = () => { q.copy(result); $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy"), 1200); };
-  $("put").onclick = async () => { if (!(await q.put(result))) { $("copy").textContent = "Copied: paste it with Ctrl+V"; setTimeout(() => ($("copy").textContent = "Copy"), 4000); } };
+  $("put").onclick = async () => { taking = true; const ok = await q.put(result); taking = false; if (!ok) { $("copy").textContent = "Copied: paste it with Ctrl+V"; setTimeout(() => ($("copy").textContent = "Copy"), 4000); } };
   /** To the big window, with what was said here. */
   const back = (show) => {
     if (show) quiet();
@@ -450,10 +500,10 @@
      document.body.classList.toggle("left", left); document.body.classList.toggle("up", up); $("up").setAttribute("aria-pressed", String(up)); $("box").style.setProperty("--from", `${from}px`); $("box").style.setProperty("--t", `${top}px`);
   });
   $("new").onclick = () => { stop(); turns = []; start(""); };
-  addEventListener("keydown", (e) => { if (e.key === "Escape") q?.hide(); });
+  addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!notch()) return void q?.hide(); if (under) return void ((under = ""), line()); if (!work && !voice && !question) fold(true); });
   // Beside the tab and the bubble, the clicks go to what is behind.
   let through = false;
-  addEventListener("mousemove", (e) => { if (drag) return; const out = !e.target.closest?.("#tab,#bubble"); if (out !== through) q?.through((through = out)); });
+  addEventListener("mousemove", (e) => { if (drag) return; const out = !e.target.closest?.("#tab,#bubble,#notch"); if (out !== through) q?.through((through = out)); });
   // Never an open microphone in a window that is not there.
   document.addEventListener("visibilitychange", () => { if (document.hidden && voice && !work && !taking) quiet(); });
   let taking = false;
@@ -466,10 +516,49 @@
   $("use").hidden = !q?.canPut;
   $("top").hidden = !q?.top;
   $("up").hidden = !q?.up;
-  const styled = (on) => { document.body.classList.toggle("black", on); glass(); $("black").setAttribute("aria-pressed", String(on)); };
+  const styled = (name) => {
+    const b = document.body.classList, was = notch(), on = name === "notch";
+    b.toggle("black", name !== "glass"); b.toggle("notch", on);
+    $("style").value = name;
+    if (on !== was) {
+      // The field to write in is in the line of the notch, or at the top of the bubble.
+      if (on) b.remove("left", "up"), $("line").after($("bar")); else $("talk").before($("bar")), b.remove("plain-ask", "wrong");
+      under = ""; tall();
+    }
+    glass(); state();
+  };
   q?.onStyle?.(styled);
-  $("black").hidden = !q?.black;
-  $("black").onclick = () => { const on = $("black").getAttribute("aria-pressed") !== "true"; styled(on); q.black(on); };
+  $("style").hidden = !q?.style;
+  const choose = (name) => { styled(name); q.style(name); };
+  $("style").onchange = () => choose($("style").value);
+  // ---- the notch: its buttons are those of the bubble
+  $("face").onpointerdown = me.onpointerdown; $("face").onpointermove = me.onpointermove; $("face").onpointerup = $("face").onpointercancel = me.onpointerup;
+  $("face").onclick = (e) => { e.stopPropagation(); if (dropped) return void (dropped = false); if (now === "write") fold(true); else if (/^(rest|done|offer)$/.test(now)) write(); };
+  $("notch").onclick = (e) => { if (now === "rest" && !e.target.closest("button")) write(); };
+  $("line").onclick = () => { if (now === "voice") return void voice?.over?.(); if (!$("nlong").hidden) $("nlong").onclick(); };
+  $("nlong").onclick = () => { under = under === "answer" ? "" : "answer"; line(); };
+  $("nmore").onclick = () => {
+    under = under === "menu" ? "" : "menu";
+    const b = (m) => $("menu").querySelector(`[data-m=${m}]`);
+    b("answer").disabled = b("copy").disabled = !result; b("use").hidden = !q?.canPut; b("top").setAttribute("aria-pressed", $("top").getAttribute("aria-pressed"));
+    put(b("use"), text ? "Don't use the selected text" : "Use selected text");
+    line();
+  };
+  $("nstop").onclick = () => { if (!work) return quiet(); $("stop").onclick(); rest(); };
+  $("nyes").onclick = () => { if (question) $("answers").firstChild.click(); else if (more) follow(true); else $("goon").onclick(); };
+  $("nno").onclick = () => { if (question) $("answers").lastChild.click(); else if (more) follow(false), rest(); };
+  $("nopen").onclick = () => $("files").lastChild?.click();
+  for (const b of $("menu").children) b.onclick = () => {
+    const m = b.dataset.m;
+    if (m !== "top") under = "";
+    if (m === "answer") (writing = false), (under = "answer"), line();
+    else if (m === "glass") choose("glass");
+    else if (m === "copy") q.copy(result), line();
+    else if (m === "use") (writing = true), void $("use").onclick();
+    else if (m === "top") $("top").onclick(), b.setAttribute("aria-pressed", $("top").getAttribute("aria-pressed"));
+    else $(m).onclick();
+  };
+  addEventListener("blur", settle);
   $("mic").hidden = !navigator.mediaDevices?.getUserMedia;
   $("mic").onclick = () => void converse();
   $("end").onclick = quiet;

@@ -1,5 +1,10 @@
 # What changed
 
+## 1.3.0 (2027-01-01)
+
+- The small window is a notch now: one thin black line at the top of the screen, no taller than the tabs of a browser. When it waits, only its face is there; click it or press the key to write. It shows one thing at a time: what you write, what it does, the answer, or Yes and No. A long answer opens when you click it, and the other buttons are in one small menu. Glass and all black are still there, in the menu and in the settings.
+- "دير weekend starboy" plays the song.
+
 ## 1.2.0 (2027-01-01)
 
 - A browser helper for Chrome and Edge (Settings, "Browser helper"): a small extension that you add once. With it Nabih looks through the whole page, also what loads while scrolling, brings what you asked for on the screen, and clicks and writes in the right place. It speaks only with Nabih on your computer, and never reads passwords or card numbers.

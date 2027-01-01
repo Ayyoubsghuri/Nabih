@@ -101,7 +101,12 @@ function webPlan(t: string): [string[], string] {
 
 /** A song or a video to play, said without the name of the site; not a file, a game or a program. */
 const PLAY = /^(?:(?:please|pls|hey|ok|nabih|can you|could you|s'il te pla[iî]t|stp|peux[- ]tu|عافاك|من فضلك|بغيت)[\s,،]+)*(?:play|listen to|put on|joue[rz]?|[ée]coute[rz]?|mets?(?= (?:moi |la |une |de la )*(?:chanson|musique))|شغ[ّ]?ل|سم[ّ]?عني|خد[ّ]?م)(?:\s+(?:me|moi|ليا|لي))?\s+(\S.*)$/iu;
+/** "دير weekend starboy": "do" and a name in Latin letters, nothing of the screen or of a file. One word alone can be anything. */
+const DO_PLAY = /^(?:(?:عافاك|من فضلك)[\s,،]+)*دير(?:\s+(?:ليا|لي))?\s+([a-zà-ÿ0-9][a-zà-ÿ0-9'’&.,-]*(?:\s+[a-zà-ÿ0-9'’&.,()-]+)+)[.!?]*$/iu;
+const NO_SONG = /\b(full|screen\w*|zoom|search|recherche|refresh|scroll|excel|word|pdf|power ?point|pptx?|docx?|xlsx?|csv|copy|paste|copi\w*|coll\w*|mail|e-?mail|message|table\w*|total\w*|sum|somme|download|upload|update|install\w*|tab|page|pause|stop|next|previous|log ?(in|out)|sign|click|open|close|save|print|imprim\w*|folder|dossier|document|report|rapport|sheet|graph\w*|chart|color|colou?r|bold|border\w*|font|size|test|backup|wifi|bluetooth|volume|mute|dark|mode|window\w*|google|chrome|analy\w*|summary|r[ée]sum\w*|translat\w*|traduc\w*)\b/i;
 export const playsSong = (t: string) => {
+  const named = DO_PLAY.exec(t.trim())?.[1];
+  if (named && named.length < 80 && !NO_SONG.test(named) && /[a-z]{3}/i.test(named)) return true;
   const what = PLAY.exec(t.trim())?.[1] ?? "";
   return what.length > 1 && what.length < 120 && !/\.\w{2,4}\b|\b(games?|jeux?|chess|cards?|roles?|r[ôo]le|with (me|it)|app|program(me)?|file|fichier|slides?|recording)\b|لعب|برنامج|تطبيق|ملف|تسجيل|الحاسوب|البيسي/iu.test(what) && !/^(it|this|that|the (first|second|next|last|other) (one)?|ça|le|la|هاد|هذا|هادي)[.!?]*$/i.test(what);
 };
@@ -110,7 +115,7 @@ const YOUTUBE = /\byou ?tube\b|youtu\.be|يوتيوب/i;
 const IN_BROWSER = /^(?:(?:please|can you|could you|nabih|svp|عافاك|من فضلك)[\s,،]+)*(?:open|launch|start|ouvre[zr]?|lance[zr]?|افتح|حل|فتح)\s+(?:up |my |the |mon |le |ليا |لي )*(?:(?:google )?chrome|(?:microsoft |ms )?edge|firefox|brave|opera|browser|navigateur|كروم|(?:ال)?متصفح)\s*(?:,|،|and then|and|then|et puis|et|puis|و)?\s*((?:play|listen to|put on|joue[rz]?|[ée]coute[rz]?|mets?|شغ[ّ]?ل|سم[ّ]?عني|خد[ّ]?م)(?!\p{L}).*)$/iu;
 export const playsInBrowser = (t: string) => {
   const what = IN_BROWSER.exec(t.trim())?.[1];
-  return what && playsSong(what.replace(/\s+(?:in|on|from|sur|dans|في|ف|من)\s*(?:you ?tube|اليوتيوب|يوتيوب)[.!]*$/i, "")) ? PLAY.exec(what.replace(/\s+(?:in|on|from|sur|dans|في|ف|من)\s*(?:you ?tube|اليوتيوب|يوتيوب)[.!]*$/i, ""))![1] : null;
+  return what && playsSong(what.replace(/\s+(?:in|on|from|sur|dans|في|ف|من)\s*(?:you ?tube|اليوتيوب|يوتيوب)[.!]*$/i, "")) ? (PLAY.exec(what.replace(/\s+(?:in|on|from|sur|dans|في|ف|من)\s*(?:you ?tube|اليوتيوب|يوتيوب)[.!]*$/i, "")) ?? DO_PLAY.exec(what.replace(/\s+(?:in|on|from|sur|dans|في|ف|من)\s*(?:you ?tube|اليوتيوب|يوتيوب)[.!]*$/i, "")))?.[1] ?? null : null;
 };
 /** A request about YouTube that says all that is needed: one call of the youtube tool. */
 function directYoutube(t: string, page: string): Direct | null {

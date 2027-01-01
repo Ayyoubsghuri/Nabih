@@ -62,7 +62,7 @@
   .mini.left #tab { border-radius:0 26px 26px 0; right:auto; left:0 }
   .mini #tab::before { display:none }
   .mini #tab .me { font-size:0; line-height:0; padding:2px 0 }
-  #up[aria-pressed=true], #use[aria-pressed=true], #top[aria-pressed=true], #black[aria-pressed=true] { border-color:var(--o2); color:#fff } #use, #top, #up, #black { color:var(--soft) }
+  #up[aria-pressed=true], #use[aria-pressed=true], #top[aria-pressed=true] { border-color:var(--o2); color:#fff } #use, #top, #up, #style { color:var(--soft) }
   /* At the top of the screen: the tab lies down, with the bubble under it. --from: where the tab starts in this window. */
   .up #box { padding:0 24px 24px }
   .up #box::before { display:none }
@@ -141,7 +141,30 @@
   #detail { max-height:130px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--soft); font:12.5px/1.5 inherit; font-family:inherit; margin:6px 0 }
   #word { width:100%; border:1px solid var(--line); border-radius:12px; background:#0006; padding:7px 11px; margin:4px 0 8px; outline-color:var(--o2) }
   .hint { color:var(--soft); font-size:12.5px; line-height:1.5; padding:0 6px }
-  @media (prefers-reduced-motion:reduce) { *,*::before { animation:none!important } }
+  /* The notch: one thin black line from the top edge, never taller than the tabs of a browser. What it shows now is data-now (quick.js). Under it, only when it is asked for: an answer, a menu, what is to be confirmed (data-under). */
+  #notch, #menu { display:none }
+  .notch #tab { display:none }
+  .notch #box { padding:0; align-items:center } .notch #box::before { display:none }
+  .notch #notch { --r:12px; position:relative; z-index:1; flex:none; display:flex; align-items:center; gap:8px; width:420px; min-height:34px; padding:0 9px 0 11px; background:#000; border-radius:0 0 var(--r) var(--r); pointer-events:auto; font-size:13px; line-height:20px; transition:width .36s cubic-bezier(.3,1.15,.45,1),min-height .3s; animation:down .22s ease-out both }
+  @keyframes down { from { transform:translateY(-36px) } } .notch.away #notch { animation:down .14s ease-in reverse both }
+  #notch::before, #notch::after { content:""; position:absolute; top:0; right:100%; width:10px; height:10px; background:radial-gradient(circle at 0 100%,#0000 9.5px,#000 10px) } #notch::after { right:auto; left:100%; background:radial-gradient(circle at 100% 100%,#0000 9.5px,#000 10px) }
+  #notch button { flex:none } #face { display:grid; place-items:center; touch-action:none; user-select:none } #face .bot { width:19px; height:19px }
+  #line { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis } #line b { font-weight:500 } #line small { font-size:inherit; color:#9c9ca4 } #line small:not(:empty)::before { content:" · " } .wrong #line b { color:#ff9d8a }
+  #notch .ic { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; color:#c9c9d0 } #notch .ic:hover, #notch .ic[aria-expanded=true] { background:#ffffff26; color:#fff } #notch .ic svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+  #nlong svg { transition:transform .2s } #nlong[aria-expanded=true] svg { transform:rotate(180deg) }
+  #notch .say { max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; line-height:18px; font-weight:600; padding:3px 13px; border-radius:12px; background:#ffffff24 } #notch .say.main { background:#fff; color:#000 } #notch .say:hover { filter:brightness(1.15) }
+  #notch #bar { flex:1; min-width:0; align-items:center; gap:4px; padding:0; border:0; background:none; box-shadow:none } #notch #ask { font-size:13px; line-height:20px; height:20px; max-height:60px; padding:0; margin:7px 0 } #notch .go { width:24px; height:24px; background:none; color:#c9c9d0 } #notch .go:hover { background:#ffffff26 } #notch .go svg { width:15px; height:15px } #notch #go { background:#fff; color:#000 } #notch #ask:placeholder-shown ~ #go { display:none } #notch #ask:not(:placeholder-shown) ~ #mic { display:none }
+  #bars { flex:none; display:flex; align-items:center; gap:2.5px; height:18px } #bars u { width:2.5px; height:5px; border-radius:2px; background:#fff; transform:scaleY(var(--loud,1)); transition:transform .08s linear } #bars u:nth-child(even) { height:8px } #bars u:nth-child(3) { height:10px }
+  /* One thing at a time. */
+  .notch[data-now=rest] #notch { width:64px; min-height:24px; justify-content:center; padding:0; cursor:pointer } .notch[data-now=rest] #notch > :not(#face), .notch:not([data-now=write]) #bar, .notch[data-now=write] #line, .notch:not([data-now=voice]) #bars, .notch:not([data-now=work],[data-now=voice]) #nstop, .notch[data-now=work] #nmore, .notch[data-now=voice] #nmore, .notch[data-now=ask] #nmore { display:none }
+  .notch.ready[data-now=rest] #face::after { content:""; position:absolute; top:4px; left:calc(50% + 7px); width:7px; height:7px; border-radius:50%; background:#35c46a }
+  .notch #bubble { width:420px; max-height:calc(100% - 40px); padding:4px 12px 12px; border-radius:0 0 18px 18px; background:#000; box-shadow:0 14px 26px -14px #000c; animation:seen .18s both; gap:8px } @keyframes seen { from { opacity:0 } }
+  .notch:not([data-under]) #bubble, .notch[data-now=rest] #bubble { display:none } .notch[data-under]:not([data-now=rest]) #notch { --r:0 }
+  .notch #bubble > * { display:none }
+  .notch[data-under=menu] #menu { display:grid; grid-template-columns:1fr 1fr; gap:2px } #menu button { padding:6px 10px; border-radius:9px; font-size:12.5px; line-height:18px; text-align:start; color:#dcdce1 } #menu button:hover:not(:disabled) { background:#ffffff1f } #menu [aria-pressed=true]::after { content:" ✓" }
+  .notch[data-under=answer] #card, .notch[data-under=ask] #question { display:block } .notch[data-under=answer] #foot, .notch[data-under=answer] #files, .notch[data-under=text] #does { display:flex } .notch[data-under=text] #given { display:block }
+  .notch #card { border:0; background:none; padding:2px 4px; font-size:13px; line-height:1.5 } .notch #card #out { max-height:none; -webkit-mask:none } .notch #card #all { display:none } .notch #question { border:0; background:none; padding:0 4px } .notch #question b { font-size:13px } .notch.plain-ask #answers, .notch.plain-ask:not(.long-ask) #question b { display:none } .notch .chip { font-size:12px; padding:4px 11px }
+  @media (prefers-reduced-motion:reduce) { *,*::before { animation:none!important; transition:none!important } }
 </style>
 </head>
 <body>
@@ -155,7 +178,17 @@
     <button id="open" title="Go on in the big window, with this conversation"><i><svg viewBox="0 0 24 24"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/></svg></i>Main</button>
     <button id="close" title="Close (Esc)"><i><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></i>Close</button>
   </nav>
+  <div id="notch" role="group" aria-label="Nabih">
+    <button id="face" title="Nabih. Drag: move it along the top"><svg class="bot" viewBox="72 88 368 368" aria-hidden="true"><path d="M176 104H336Q432 104 432 200V276Q432 372 336 372H252L176 434Q152 452 152 424V370Q80 356 80 276V200Q80 104 176 104Z" fill="var(--o2)"/><g class="eyes" fill="#fff"><rect x="170" y="190" width="52" height="100" rx="26"/><rect x="290" y="190" width="52" height="100" rx="26"/></g></svg></button>
+    <span id="line" role="status" dir="auto"><b></b><small></small></span>
+    <i id="bars" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i>
+    <button class="say" id="nopen"></button><button class="say main" id="nyes"></button><button class="say" id="nno"></button>
+    <button class="ic" id="nlong" title="Show the whole answer" aria-label="Show the whole answer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
+    <button class="ic" id="nstop" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
+    <button class="ic" id="nmore" title="More" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.4"/></svg></button>
+  </div>
   <div id="bubble">
+    <div id="menu"><button data-m="new">New conversation</button><button data-m="open">Open the main window</button><button data-m="answer">Last answer</button><button data-m="copy">Copy the answer</button><button data-m="use">Use selected text</button><button data-m="top">Stay in front</button><button data-m="glass">Glass style</button><button data-m="close">Close</button></div>
     <div id="bar">
       <textarea id="ask" dir="auto" rows="1" placeholder="Ask Nabih anything"></textarea>
       <button class="go" id="mic" aria-label="Voice conversation" aria-pressed="false" title="Voice conversation: speak, and hear the answer" hidden><svg viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 0-3 3V12a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
@@ -191,7 +224,7 @@
       <button class="chip" id="use" aria-pressed="false" title="Takes the text you selected in the other program, to translate, correct or explain it" hidden>Use selected text</button>
       <button class="chip" id="top" aria-pressed="true" title="This window stays above the other windows" hidden>Stay in front</button>
       <button class="chip" id="up" aria-pressed="false" title="Puts this window at the top of the screen, or back at the side. You can also drag Nabih there" hidden>Top of screen</button>
-      <button class="chip" id="black" aria-pressed="false" title="All black, or glass" hidden>Black</button>
+      <select class="chip" id="style" aria-label="Style of this window" title="Style of this window" hidden><option value="notch">Notch</option><option value="glass">Glass</option><option value="black">All black</option></select>
     </div>
   </div>
 </div>

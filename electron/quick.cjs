@@ -11,9 +11,11 @@ contextBridge.exposeInMainWorld("quick", {
   up: (on) => ipcRenderer.send("quick:up", on === true),
   /** In front of the other windows. */
   top: (on) => ipcRenderer.send("quick:top", on === true),
-  /** All black, or glass. */
-  black: (on) => ipcRenderer.send("quick:black", on === true),
-  onStyle: (cb) => ipcRenderer.on("quick:style", (_e, black) => cb(black === true)),
+  /** "notch", "glass" or "black". */
+  style: (name) => ipcRenderer.send("quick:look", String(name)),
+  onStyle: (cb) => ipcRenderer.on("quick:style", (_e, name) => cb(String(name))),
+  /** Nothing is written in the notch now: the key opens it. face: only its face is left. */
+  rest: (on, face) => ipcRenderer.send("quick:rest", on === true, face === true),
   /** While it works: a strip at the edge. */
   mini: (on) => ipcRenderer.send("quick:mini", on === true),
   hide: () => ipcRenderer.send("quick:hide"),

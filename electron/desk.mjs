@@ -10,7 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const KEYS = ["Control+Shift+Space", "Control+Alt+Space", "Alt+Shift+I", "Control+Shift+Y"];
-const FIRST = { keep: false, notify: true, quick: true, track: false, top: true, black: false, key: KEYS[0] };
+/** The small window: a notch (one thin line at the top of the screen), glass, or all black. */
+const STYLES = ["notch", "glass", "black"];
+const FIRST = { keep: false, notify: true, quick: true, track: false, top: true, style: "notch", key: KEYS[0] };
 
 /** Takes the selected text of the program in front, and writes in it: a small PowerShell that stays ready (Windows). */
 export function hands() {
@@ -64,6 +66,7 @@ export function desk({ window, url, icon, folder }) {
   let set = { ...FIRST }, problem = "", tray = null, small = null, leaving = false, block = -1, awake = 0;
   try {
     set = { ...FIRST, ...JSON.parse(fs.readFileSync(FILE, "utf-8")) };
+    if (!STYLES.includes(set.style)) set.style = FIRST.style;
   } catch {
     /* the first time */
   }
@@ -99,9 +102,10 @@ export function desk({ window, url, icon, folder }) {
   };
 
   // ---- the small window: a tab at the edge of the screen (the right one at first), with a bubble to write in
-  const WIDE = 540, TAB = 352, EDGE = 14, STRIP = { width: 78, height: 262 }, STRIP_UP = { width: 400, height: 74 };
+  const WIDE = 540, TAB = 352, EDGE = 14, STRIP = { width: 78, height: 262 }, STRIP_UP = { width: 400, height: 74 }, NOTCH = { width: 460, height: 44, open: 480 };
   /** mini: the strip. wanted: the user has it open (pc.ps1 can hide the strip for a moment). */
-  let mini = false, wanted = false;
+  let mini = false, wanted = false, rest = false;
+  const notch = () => set.style === "notch";
   /** The window beside the edge the user chose, with its tab at the height they chose. It is as high as the longest answer: what is empty lets the clicks through. */
   const place = (area) => {
     const fit = (n, to) => Math.round(Math.min(Math.max(0, n), Math.max(0, to))), up = set.up === true, left = !up && set.left === true;
@@ -111,6 +115,12 @@ export function desk({ window, url, icon, folder }) {
       const d = screen.getDisplayMatching(area);
       small.webContents.send("quick:place", { left, up, ...at, screen: String(d.id), x: area.x + x - d.bounds.x, y: area.y + y - d.bounds.y });
     };
+    // The notch hangs in the middle of the top, or where the user moved it along the top.
+    if (notch()) {
+      const { width } = NOTCH, height = mini ? NOTCH.height : Math.min(NOTCH.open, area.height), middle = Math.min(Math.max(share(set.middle, 0.5) * area.width, width / 2), Math.max(width / 2, area.width - width / 2));
+      put(Math.round(middle - width / 2), 0, width, height, { up: false, left: false, top: 0, from: 0 });
+      return { x: area.x + Math.round(middle), y: area.y };
+    }
     // While it works: only a strip at the edge, as big as what is seen of it.
     if (mini) {
       const { width, height } = up ? STRIP_UP : STRIP;
@@ -175,8 +185,8 @@ export function desk({ window, url, icon, folder }) {
    * only whole rectangles by itself. It stays in memory, on this computer; without it the glass is only darker.
    */
   const behind = async () => {
-    // The black style shows nothing of it: no picture is taken.
-    if (set.black || (process.platform !== "win32" && !process.env.NABIH_GLASS)) return;
+    // Only the glass shows something of it: no picture is taken.
+    if (set.style !== "glass" || (process.platform !== "win32" && !process.env.NABIH_GLASS)) return;
     const late = new Promise((ok) => setTimeout(ok, 300, []));
     const l = await Promise.race([desktopCapturer.getSources({ types: ["screen"], thumbnailSize: { width: 480, height: 480 } }).catch(() => []), late]), all = screen.getAllDisplays();
     if (!small || small.isDestroyed()) return;
@@ -199,9 +209,10 @@ export function desk({ window, url, icon, folder }) {
     wanted = true;
     if (!w.isFocused()) own.mark(w.getNativeWindowHandle().readUInt32LE(0)), await new Promise((ok) => setTimeout(ok, 40));
     if (w.isDestroyed()) return;
+    rest = false;
+    w.webContents.send("quick:style", set.style);
     shrink(false, area);
     w.setAlwaysOnTop(set.top !== false);
-    w.webContents.send("quick:style", set.black === true);
     w.webContents.send("quick:text", text, set.track, set.top !== false);
     w.show();
     w.focus();
@@ -212,7 +223,7 @@ export function desk({ window, url, icon, folder }) {
   let pressing = false, apart = false;
   const pressed = async () => {
     if (pressing) return;
-    if (small?.isVisible() && small.isFocused() && !going) return away();
+    if (small?.isVisible() && small.isFocused() && !going && !rest) return away();
     pressing = true;
     try {
       // What is selected is only taken when the user asks for it, with the button (quick:take).
@@ -245,18 +256,21 @@ export function desk({ window, url, icon, folder }) {
   /** At the top of the screen, or back at its side. */
   ipcMain.on("quick:up", (e, on) => { if (mine(e)) (set.up = on === true), keepSet(), place(screen.getDisplayMatching(small.getBounds()).workArea); });
   ipcMain.on("quick:top", (e, on) => { if (mine(e)) (set.top = on === true), keepSet(), small.setAlwaysOnTop(set.top); });
-  /** Glass, or all black. Back to glass: what is behind is taken, without this window in the picture. */
+  /** Another style. Back to glass: what is behind is taken, without this window in the picture. */
   const style = async () => {
     const w = small;
     if (!w) return;
-    w.webContents.send("quick:style", set.black === true);
-    if (set.black || mini || !w.isVisible()) return;
+    w.webContents.send("quick:style", set.style);
+    place(screen.getDisplayMatching(w.getBounds()).workArea);
+    if (set.style !== "glass" || mini || !w.isVisible()) return;
     w.setContentProtection(true);
     await new Promise((ok) => setTimeout(ok, 60));
     await behind();
     if (!w.isDestroyed()) w.setContentProtection(mini);
   };
-  ipcMain.on("quick:black", (e, on) => { if (mine(e)) (set.black = on === true), keepSet(), void style(); });
+  ipcMain.on("quick:look", (e, name) => { if (mine(e) && STYLES.includes(name)) (set.style = name), keepSet(), void style(); });
+  // The user does not write in the notch: the key opens it. Only its face is left: the keyboard goes back to the program behind.
+  ipcMain.on("quick:rest", (e, on, face) => { if (!mine(e)) return; rest = on === true; if (face === true && !mini && !pressing && small.isFocused()) small.blur(); });
   let asked = false;
   ipcMain.on("quick:mini", async (e, on) => {
     if (!mine(e)) return;
@@ -289,10 +303,12 @@ export function desk({ window, url, icon, folder }) {
     if (what === "start") {
       const tab = place(area);
       // Where Nabih is on the tab, for the edge it is not at yet.
+      if (notch()) return void (grab = { x: at.x - tab.x, y: 0 });
       return void (grab = set.up ? { x: at.x - tab.x, y: 75 } : { x: 82, y: at.y - tab.y });
     }
     const part = (n, all) => Math.min(1, Math.max(0, n / all));
-    if (what === "move") {
+    if (what === "move" && notch()) (set.middle = part(at.x - grab.x - area.x, area.width)), place(area);
+    else if (what === "move") {
       set.up = at.y < area.y + 60;
       if (set.up) set.across = part(at.x - grab.x - area.x, area.width);
       else (set.left = at.x < area.x + area.width / 2), (set.at = part(at.y - grab.y - area.y, area.height));
@@ -387,10 +403,11 @@ export function desk({ window, url, icon, folder }) {
   ipcMain.handle("desk:get", (e) => (fromWindow(e) ? state() : null));
   ipcMain.handle("desk:set", (e, patch) => {
     if (!fromWindow(e)) return null;
-    for (const k of ["keep", "notify", "quick", "black"]) if (typeof patch?.[k] === "boolean") set[k] = patch[k];
+    for (const k of ["keep", "notify", "quick"]) if (typeof patch?.[k] === "boolean") set[k] = patch[k];
     if (KEYS.includes(patch?.key)) set.key = patch.key;
+    if (STYLES.includes(patch?.style)) set.style = patch.style;
     keepSet();
-    if ("black" in patch) void style();
+    if ("style" in patch) void style();
     if ("quick" in patch || "key" in patch) listenKey(), tray?.destroy(), (tray = null);
     drawTray();
     return state();
