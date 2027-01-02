@@ -785,7 +785,7 @@ do {
                     $own = @($at, $handle) + (Popups $handle)
                     $r.count = [int](Draw $(if ($null -eq $step.area) { Find $own $step.id } else { $null }) $step.area $step.strokes $own)
                 }
-                'put' { Put-Picture ([string]$step.file) $handle }
+                'put_picture' { Put-Picture ([string]$step.file) $handle }
                 # The whole window in its true size, and where its corner is: a place in the picture is then a place on the screen.
                 'grab' {
                     Picture $at $step.file 100000
@@ -812,7 +812,7 @@ do {
                 'picture' { Picture $at $step.file $(if ($step.small) { 1024 } else { 1600 }) }
                 'wait' { if ($step.until -or $step.gone) { $r.count = [int](Until (@((Top $handle), $handle) + (Popups $handle)) ([string]$step.until + [string]$step.gone) ([bool]$step.gone) ([int]$step.ms)) } else { Start-Sleep -Milliseconds ([Math]::Min(30000, [int]$step.ms)) } }
             }
-            if (@('click', 'type', 'keys', 'scroll', 'hover', 'drag', 'draw', 'put') -contains $step.do) { Start-Sleep -Milliseconds 150 }
+            if (@('click', 'type', 'keys', 'scroll', 'hover', 'drag', 'draw', 'put_picture') -contains $step.do) { Start-Sleep -Milliseconds 150 }
         } catch {
             $r.ok = $false
             $r.why = [string]$_.Exception.Message

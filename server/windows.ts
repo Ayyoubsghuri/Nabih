@@ -412,7 +412,7 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
           if (!s.file || !f.startsWith(WORK + path.sep) || !/\.(png|jpe?g|gif|bmp)$/i.test(f) || !fs.existsSync(f)) return { text: 'ERROR: put needs chart: {kind, title, labels, series}, or file: a picture (png, jpg) that is in the folder of Nabih.' };
           told.push(`put the picture ${path.basename(f)} in it`);
         }
-        send.push({ do: "put", file: f });
+        send.push({ do: "put_picture", file: f });
         kept.push({ do: "put", ...(s.chart ? { chart: s.chart } : { file: s.file }) });
       } else if (/^(click|type|hover|drag|draw)$/.test(s.do)) {
         const [ref, ...more] = refsOf(s), it = known1(ref);
@@ -496,7 +496,7 @@ export async function control_windows(a: Record<string, any>, signal?: AbortSign
     if (!(await agreedFor(`window:${who}`, `the windows of ${who}`, `USE the window "${short(target.title, 80)}" (${who})`, told.join("\n"), strong))) return { text: REFUSED };
     say?.(`${program}: ${told.map((x) => stepWords(x)).find(Boolean) || (told.some((x) => /^read/.test(x)) ? "reading" : "looking")}…`);
     // Reading needs no room: the user goes on seeing the answer.
-    const room = send.some((s) => /^(hover|drag|draw|put|keys|picture)$/.test(String(s.do)) || (/^(click|type|scroll)$/.test(String(s.do)) && !(page && !s.mouse))) ? stepAside() : null;
+    const room = send.some((s) => /^(hover|drag|draw|put_picture|keys|picture)$/.test(String(s.do)) || (/^(click|type|scroll)$/.test(String(s.do)) && !(page && !s.mouse))) ? stepAside() : null;
     const done = await (page ? inPage(page, target, send, pc, signal) : pc({ window: target.id, program, steps: send }, signal)).finally(() => room?.());
     const out: string[] = [];
     const images: string[] = [];

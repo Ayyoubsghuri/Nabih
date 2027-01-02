@@ -45,7 +45,7 @@ let sent: any[] = [], seen = 97;
 const pcs = (program: string) => setPc(async (a: any) => a.steps.map((s: any) => {
   if (s.do === "windows" || s.do === "under") return { do: s.do, ok: true, own: [], windows: [{ id: "5", title: "Untitled - Paint", program, front: true }] };
   sent.push(s);
-  if (s.do === "put") s.there = fs.existsSync(s.file);
+  if (s.do === "put_picture") s.there = fs.existsSync(s.file);
   if (s.do === "grab") { fs.writeFileSync(s.file, screen(true).toBuffer("image/png")); return { do: "grab", ok: true, x: 100, y: 50 }; }
   return { do: s.do, ok: true, title: "Untitled - Paint", ...(s.do === "draw" ? { count: seen } : {}), elements: [{ id: "a", role: "Button", name: "Brushes", value: "", depth: 1, off: false, enabled: true, password: false }] };
 }) as any);
@@ -60,7 +60,7 @@ is("  and the work is not finished", notDrawn([{ name: "control_windows", args: 
 const png = createCanvas(40, 20).toBuffer("image/png");
 setChartDraw(async () => ({ png, width: 40, height: 20 }));
 const chart = { kind: "bar", title: "Sales", labels: ["Jan", "Feb"], series: [{ name: "2026", values: [12, 15] }] };
-sent = []; r = await use([{ do: "put", chart }]); const put = sent.find((s) => s.do === "put");
+sent = []; r = await use([{ do: "put", chart }]); const put = sent.find((s) => s.do === "put_picture");
 is("a chart is put in, its file is removed after", put?.there && !fs.existsSync(put.file) && /put the chart "Sales"/.test(r.text), [r.text, put]);
 is("  a picture from outside the folder is refused", /^ERROR/.test((await use([{ do: "put", file: "/etc/hosts" }])).text));
 
@@ -84,6 +84,11 @@ is("a chart in the document", q?.text === "The chart is in the document." && pw?
 
 // ---- how much of the lines is seen: the code of the script itself
 const shell = process.platform === "win32" ? "powershell.exe" : "pwsh", real = fs.readFileSync(path.join(DATA_DIR, "apps", "pc.ps1"), "utf-8");
+// PowerShell runs every part of a switch that fits: a name used twice does two things.
+for (const n of fs.readdirSync(path.join(DATA_DIR, "apps")).filter((f) => f.endsWith(".ps1"))) {
+  const names = [...fs.readFileSync(path.join(DATA_DIR, "apps", n), "utf-8").matchAll(/^ {12,16}'(\w+)' \{/gm)].map((m) => `${m[0].search(/'/)}${m[1]}`), twice = names.filter((x, i) => names.indexOf(x) !== i);
+  is(`${n}: each step has one meaning`, names.length > 3 && !twice.length, [names.length, twice]);
+}
 is("the script: only plain letters", /^[\x00-\x7f]*$/.test(real));
 if (!spawnSync(shell, ["-NoProfile", "-c", "1"]).error) {
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "nabih draw ")), "a.ps1"), code = /public static int Seen[\s\S]*?\n\}\n/.exec(real)![0];
