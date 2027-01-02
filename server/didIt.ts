@@ -8,6 +8,11 @@ export const DID_SCHEMA = {
   required: ["asked", "next"],
 };
 export interface Did { left: string[]; next: string }
+/** Told to draw, and no step drew: what is missing, without asking the model. A page stays white without a word of it in the window. */
+export const notDrawn = (log: Array<{ name: string; args: Record<string, any>; ok: boolean; text: string }>): Did | null => {
+  const made = log.some((l) => l.name === "control_windows" && !/NOTHING was drawn|of the lines are seen on the sheet: it was not/.test(l.text) && l.ok && Array.isArray(l.args.steps) && l.args.steps.some((s: any) => /^(draw|put|drag)$/i.test(String(s?.do ?? s?.action ?? ""))));
+  return made ? null : { left: ["the drawing (nothing is drawn on the sheet, it is still empty)"], next: 'choose a brush or the pencil and a dark colour, then control_windows with {do: "draw", strokes: […]} without ref: it finds the sheet' };
+};
 export interface Look { ask: string; parts: string[]; before: string; answer: string; steps: string[]; window: string }
 export const didPrompt = (o: Look) => `You check a work that was done on the user's computer. Believe only what the window shows and what the steps answered, not what the assistant says. JSON.
 
@@ -70,4 +75,4 @@ export function forgetOld(messages: Old[], most = 38_000) {
 }
 const GONE = "the rest of this earlier result is removed";
 /** Steps that change something: a window that was only read needs no check. */
-export const actsIn = (name: string, args: Record<string, any>) => name === "youtube" || name === "browser_open" || name === "chess" || (name === "control_windows" && Array.isArray(args.steps) && args.steps.some((s: any) => /^(open|click|type|fill|drag|draw|keys|back|forward|reload|tab|close_tab|media)$/i.test(String(s?.do ?? s?.action ?? ""))));
+export const actsIn = (name: string, args: Record<string, any>) => name === "youtube" || name === "browser_open" || name === "chess" || (name === "control_windows" && Array.isArray(args.steps) && args.steps.some((s: any) => /^(open|click|type|fill|drag|draw|put|keys|back|forward|reload|tab|close_tab|media)$/i.test(String(s?.do ?? s?.action ?? ""))));

@@ -135,9 +135,9 @@ r.oninput=()=>v.textContent="loud "+r.value;b.onclick=()=>h.textContent="chosen 
 // ---- Several things in one drag, and lines drawn with the mouse
 if (edge) {
   fs.writeFileSync(path.join(box, "many.html"), `<title>many page</title><style>div{border:1px solid;padding:10px;margin:5px;width:260px;user-select:none}.on{background:#9cf}</style>
-<div class=i>File one</div><div class=i>File two</div><div class=i>File three</div><div id=z>Folder place</div><p id=o>nothing moved</p><canvas id=c role=img aria-label="Drawing sheet" width=300 height=200 style="border:1px solid"></canvas><p id=n>no line</p>
+<div class=i>File one</div><div class=i>File two</div><div class=i>File three</div><div id=z>Folder place</div><p id=o>nothing moved</p><canvas id=c role=img aria-label="Drawing sheet" width=300 height=200 style="border:1px solid"></canvas><p id=n>no line</p><canvas id=dead role=img aria-label="Dead sheet" width=200 height=80 style="border:1px solid"></canvas>
 <script>const l=[...document.querySelectorAll(".i")];let on=0;for(const d of l)d.onmousedown=e=>{if(e.ctrlKey){d.classList.toggle("on");return}if(!d.classList.contains("on")){l.forEach(x=>x.classList.remove("on"));d.classList.add("on")}on=1};
-let far=0,k=0,p=[];onmousemove=e=>{if(on)far++;if(k)p.push([e.offsetX,e.offsetY])};onmouseup=e=>{if(on&&far>3&&e.target===z)o.textContent="moved: "+l.filter(x=>x.classList.contains("on")).map(x=>x.textContent).join(" + ");on=far=0;if(k){lines++;const w=Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0]));n.textContent="lines "+lines+" wide "+Math.round(w)+" points "+p.length}k=0};let lines=0;c.onmousedown=e=>{k=1;p=[[e.offsetX,e.offsetY]]}</script>`);
+let far=0,k=0,p=[];const g=c.getContext("2d");g.lineWidth=3;onmousemove=e=>{if(on)far++;if(k){const q=p[p.length-1];g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(e.offsetX,e.offsetY);g.stroke();p.push([e.offsetX,e.offsetY])}};onmouseup=e=>{if(on&&far>3&&e.target===z)o.textContent="moved: "+l.filter(x=>x.classList.contains("on")).map(x=>x.textContent).join(" + ");on=far=0;if(k){lines++;const w=Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0]));n.textContent="lines "+lines+" wide "+Math.round(w)+" points "+p.length}k=0};let lines=0;c.onmousedown=e=>{k=1;p=[[e.offsetX,e.offsetY]]}</script>`);
   spawn(edge, [`--user-data-dir=${path.join(box, "profile")}`, "--new-window", String(pathToFileURL(path.join(box, "many.html")))], { stdio: "ignore" });
   const { control_windows } = await import("../server/windows.ts"), { askIn } = await import("../server/folder.ts");
   const use = async (steps: object[]) => (await askIn.run((async () => ({ ok: true })) as any, () => control_windows({ window: "many page", steps }))).text;
@@ -148,6 +148,22 @@ let far=0,k=0,p=[];onmousemove=e=>{if(on)far++;if(k)p.push([e.offsetX,e.offsetY]
   is("two files are carried together", /moved: File one \+ File three/.test(await again()), [t.slice(0, 900), m.slice(0, 500)]);
   const w = await use([{ do: "draw", ref: ref("Drawing sheet"), strokes: [[[10, 10], [90, 10]], { shape: "circle", x: 50, y: 50, r: 25 }] }]), a = await again(), wide = Number(/lines 2 wide (\d+)/.exec(a)?.[1]);
   is("a line and a circle are drawn", wide > 80 && wide < 125, [wide, w.slice(0, 500), a.slice(-500)]);
+  is("  and seen on the sheet", /Drawn: (9\d|100)% of the lines/.test(w), w.slice(0, 500));
+  const x = await use([{ do: "draw", ref: ref("Dead sheet"), strokes: [[[10, 10], [90, 80]]] }]);
+  is("  a sheet that takes no line: said", /^ERROR[\s\S]*NOTHING was drawn/.test(x), x.slice(0, 500));
+}
+// ---- Paint itself: a house on its white sheet, nothing is told of where it is
+{
+  const { control_windows } = await import("../server/windows.ts"), { askIn } = await import("../server/folder.ts"), use = async (a: object) => (await askIn.run((async () => ({ ok: true })) as any, () => control_windows(a as any))).text;
+  const o = await use({ steps: [{ do: "open", what: "mspaint" }] });
+  if (/Paint" is open|Paint[^"]*"[^"]* is open/i.test(o)) {
+    await wait(2500);
+    const house = [[[20, 85], [20, 45], [50, 15], [80, 45], [80, 85], [20, 85]], { shape: "rect", x: 45, y: 62, w: 10, h: 23 }, { shape: "circle", x: 90, y: 12, r: 7 }], d = await use({ window: "Paint", steps: [{ do: "draw", strokes: house }] });
+    is("a house is drawn in Paint", /Drawn: (\d\d|100)% of the lines/.test(d), [o.slice(0, 300), d.slice(0, 1500)]);
+    const p = await use({ window: "Paint", steps: [{ do: "put", chart: { kind: "bar", title: "Sales", labels: ["Jan", "Feb"], series: [{ values: [12, 15] }] } }] });
+    is("a chart is put in Paint", !/^ERROR/.test(p), p.slice(0, 800));
+  } else console.log("--   Paint is not on this Windows: not tried", o.slice(0, 200));
+  spawn("taskkill", ["/im", "mspaint.exe", "/f"], { stdio: "ignore" });
 }
 // ---- Full screen with the key of the player, and out of it
 if (edge) {

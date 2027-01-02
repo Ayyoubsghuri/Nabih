@@ -24,7 +24,7 @@ export interface Understood { data: Buffer; pages: number; tables: number; chart
 
 // ------------------------------------------------------------------ the charts
 /** The chart as a picture, for the programs that do not draw the charts of Word. */
-function chartSvg(c: PdfChart): string {
+export function chartSvg(c: PdfChart): string {
   const w = 1280, h = 640, rtl = arabic(c.labels.join(" ")), top = c.series.length > 1 ? 70 : 34;
   const t = (x: number, y: number, s: string, more = "") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${more}>${xml(s)}</text>`;
   let g = "";

@@ -64,7 +64,7 @@ jobs:
       - name: PowerPoint, folders, settings of Windows, Outlook (stand-ins, and the true recycle bin)
         timeout-minutes: 8
         shell: bash
-        run: npx tsx scripts/test-slides.ts && npx tsx scripts/test-folders.ts && npx tsx scripts/test-pc-tools.ts && npx tsx scripts/test-routes.ts
+        run: npx tsx scripts/test-slides.ts && npx tsx scripts/test-folders.ts && npx tsx scripts/test-pc-tools.ts && npx tsx scripts/test-routes.ts && npx tsx scripts/test-draw.ts
 
       - name: The model leaves the memory when Nabih is closed
         shell: bash

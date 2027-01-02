@@ -7,9 +7,24 @@
 $ErrorActionPreference = 'Stop'
 # Named by their place: else Windows looks through every module of the computer first, which can take many seconds.
 foreach ($m in 'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management', 'CimCmdlets') { try { Import-Module "$PSHOME\Modules\$m\$m.psd1" -ErrorAction Stop } catch { } }
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
+Add-Type -AssemblyName WindowsBase, UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 Add-Type -Namespace Nabih -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+// How many places of the lines look different after, in percent: a line that was really drawn is seen at its places.
+public static int Seen(int[] before, int[] after, int w, int h, int[] xs, int[] ys, int near) {
+    int n = 0, hit = 0;
+    for (int i = 0; i < xs.Length; i++) {
+        if (xs[i] < 0 || ys[i] < 0 || xs[i] >= w || ys[i] >= h) continue;
+        n++; bool is_ = false;
+        for (int y = Math.Max(0, ys[i] - near); y <= Math.Min(h - 1, ys[i] + near) && !is_; y++)
+            for (int x = Math.Max(0, xs[i] - near); x <= Math.Min(w - 1, xs[i] + near); x++) {
+                int a = before[y * w + x], b = after[y * w + x];
+                if (Math.Abs((a >> 16 & 255) - (b >> 16 & 255)) + Math.Abs((a >> 8 & 255) - (b >> 8 & 255)) + Math.Abs((a & 255) - (b & 255)) > 40) { is_ = true; break; }
+            }
+        if (is_) hit++;
+    }
+    return n == 0 ? 0 : hit * 100 / n;
+}
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
@@ -372,9 +387,41 @@ function Carry($from, $to, [bool]$slow) {
         Glide $to $to 2 8
     } finally { [Nabih.Native]::mouse_event(0x04, 0, 0, 0, $zero) }
 }
-# Lines drawn with the mouse on an element (a sheet to draw on); the places are in percent of it.
-function Draw($element, $strokes, [IntPtr[]]$handles) {
-    IntoView $element
+# What a part of the screen looks like now, point by point.
+function Shot([int]$x, [int]$y, [int]$w, [int]$h) {
+    $b = New-Object System.Drawing.Bitmap($w, $h)
+    $g = [System.Drawing.Graphics]::FromImage($b)
+    try {
+        $g.CopyFromScreen($x, $y, 0, 0, $b.Size)
+        $d = $b.LockBits((New-Object System.Drawing.Rectangle(0, 0, $w, $h)), [System.Drawing.Imaging.ImageLockMode]::ReadOnly, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        $all = New-Object 'int[]' ($w * $h)
+        [Runtime.InteropServices.Marshal]::Copy($d.Scan0, $all, 0, $all.Length)
+        $b.UnlockBits($d)
+        return , $all
+    } finally { $g.Dispose(); $b.Dispose() }
+}
+# A picture put in the program in front, as with Ctrl+V. What was copied before comes back.
+function Put-Picture([string]$file, [IntPtr]$h) {
+    $kept = Keep
+    $i = [System.Drawing.Image]::FromFile($file)
+    try { [System.Windows.Forms.Clipboard]::SetImage($i) } finally { $i.Dispose() }
+    [void](InFront $h); Press 'ctrl+v'
+    Start-Sleep -Milliseconds 900
+    try { if ($kept.GetFormats().Length) { [System.Windows.Forms.Clipboard]::SetDataObject($kept, $true, 5, 60) } else { [System.Windows.Forms.Clipboard]::Clear() } } catch { }
+}
+# Lines drawn with the mouse on an element (a sheet to draw on), or on a place of the screen; the places are in percent of it.
+# Gives how much of the lines is really seen after, in percent: a program says nothing when its tool draws nothing.
+function Draw($element, $area, $strokes, [IntPtr[]]$handles) {
+    if ($null -ne $area) { $element = @{ Current = @{ BoundingRectangle = (New-Object System.Windows.Rect([double]$area.x, [double]$area.y, [double]$area.w, [double]$area.h)) } } }
+    else { IntoView $element }
+    $all = $element.Current.BoundingRectangle; $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    $left = [Math]::Max([int]$all.X, $screen.X); $top = [Math]::Max([int]$all.Y, $screen.Y)
+    $wide = [Math]::Min([int]$all.Right, $screen.Right) - $left; $high = [Math]::Min([int]$all.Bottom, $screen.Bottom) - $top
+    $xs = New-Object 'System.Collections.Generic.List[int]'; $ys = New-Object 'System.Collections.Generic.List[int]'
+    $start = New-Object Nabih.Native+Dot; $start.X = [int]($all.X + $all.Width / 2); $start.Y = [int]($all.Y + $all.Height / 2)
+    Clear-Way $start.X $start.Y
+    $old = $null
+    if ($wide -gt 0 -and $high -gt 0) { $old = Shot $left $top $wide $high }
     foreach ($stroke in @($strokes)) {
         # A circle stays round on a wide sheet: its places are counted from its middle, in percent of the shorter side.
         if ($null -ne $stroke.cx) {
@@ -383,6 +430,7 @@ function Draw($element, $strokes, [IntPtr[]]$handles) {
         } else { $dots = @(@($stroke.at) | ForEach-Object { Spot $element ([double]$_.x) ([double]$_.y) }) }
         if (-not $dots.Count) { continue }
         foreach ($d in $dots) { Mine $d $handles }
+        if ($dots.Count -eq 1) { $xs.Add($dots[0].X - $left); $ys.Add($dots[0].Y - $top) }
         [void][Nabih.Native]::SetCursorPos($dots[0].X, $dots[0].Y)
         [Nabih.Native]::mouse_event(0x0001, 0, 0, 0, $zero)
         Start-Sleep -Milliseconds 25
@@ -394,6 +442,7 @@ function Draw($element, $strokes, [IntPtr[]]$handles) {
                 $a = $dots[$i - 1]; $b = $dots[$i]
                 $parts = [Math]::Max(1, [int]([Math]::Sqrt([Math]::Pow($b.X - $a.X, 2) + [Math]::Pow($b.Y - $a.Y, 2)) / 14))
                 for ($j = 1; $j -le $parts; $j++) {
+                    $xs.Add([int]($a.X + ($b.X - $a.X) * $j / $parts) - $left); $ys.Add([int]($a.Y + ($b.Y - $a.Y) * $j / $parts) - $top)
                     [void][Nabih.Native]::SetCursorPos([int]($a.X + ($b.X - $a.X) * $j / $parts), [int]($a.Y + ($b.Y - $a.Y) * $j / $parts))
                     [Nabih.Native]::mouse_event(0x0001, 0, 0, 0, $zero)
                     if ((++$n % 3) -eq 0) { Start-Sleep -Milliseconds 1 }
@@ -403,6 +452,15 @@ function Draw($element, $strokes, [IntPtr[]]$handles) {
         } finally { [Nabih.Native]::mouse_event(0x04, 0, 0, 0, $zero) }
         Start-Sleep -Milliseconds 20
     }
+    if ($null -eq $old) { return -1 }
+    # A slow program shows its last line a moment later.
+    $seen = 0
+    for ($i = 0; $i -lt 4; $i++) {
+        Start-Sleep -Milliseconds 200
+        $seen = [Nabih.Native]::Seen($old, (Shot $left $top $wide $high), $wide, $high, $xs.ToArray(), $ys.ToArray(), 4)
+        if ($seen -ge 90) { break }
+    }
+    return $seen
 }
 # The wheel turns what is under the mouse: the mouse goes over the window when it is somewhere else, and back to its place after.
 function Wheel([IntPtr]$h, [int]$lines) {
@@ -723,7 +781,11 @@ do {
                 'click' { Click (Find (@($at, $handle) + (Popups $handle)) $step.id) $step }
                 'hover' { $all = @($at, $handle) + (Popups $handle); Hover (Find $all $step.id) $all; Start-Sleep -Milliseconds 400 }
                 'drag' { Drag $step.id ([string]$step.onto) $step (@($at, $handle) + (Popups $handle)) }
-                'draw' { Draw (Find (@($at, $handle) + (Popups $handle)) $step.id) $step.strokes (@($at, $handle) + (Popups $handle)) }
+                'draw' {
+                    $own = @($at, $handle) + (Popups $handle)
+                    $r.count = [int](Draw $(if ($null -eq $step.area) { Find $own $step.id } else { $null }) $step.area $step.strokes $own)
+                }
+                'put' { Put-Picture ([string]$step.file) $handle }
                 # The whole window in its true size, and where its corner is: a place in the picture is then a place on the screen.
                 'grab' {
                     Picture $at $step.file 100000
@@ -750,7 +812,7 @@ do {
                 'picture' { Picture $at $step.file $(if ($step.small) { 1024 } else { 1600 }) }
                 'wait' { if ($step.until -or $step.gone) { $r.count = [int](Until (@((Top $handle), $handle) + (Popups $handle)) ([string]$step.until + [string]$step.gone) ([bool]$step.gone) ([int]$step.ms)) } else { Start-Sleep -Milliseconds ([Math]::Min(30000, [int]$step.ms)) } }
             }
-            if (@('click', 'type', 'keys', 'scroll', 'hover', 'drag', 'draw') -contains $step.do) { Start-Sleep -Milliseconds 150 }
+            if (@('click', 'type', 'keys', 'scroll', 'hover', 'drag', 'draw', 'put') -contains $step.do) { Start-Sleep -Milliseconds 150 }
         } catch {
             $r.ok = $false
             $r.why = [string]$_.Exception.Message

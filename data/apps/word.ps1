@@ -259,6 +259,14 @@ for ($k = 0; $k -lt $steps.Count; $k++) {
                 if ((@($rows | ForEach-Object { $_ }) -join ' ') -match '[\u0600-\u06FF]') { $table.TableDirection = 0 }
                 $r.name = "$($rows.Count) rows, $wide columns"
             }
+            'picture' {
+                $place = RoomFor $d $after $where; $next = RoomFor $d $place ''; $end = Held $d ([int]$next.Start) ([int]$next.End)
+                $b = $d.InlineShapes.AddPicture([string]$step.file, $false, $true, $d.Range($place.Start, $place.Start))
+                $page = $d.PageSetup; $wide = [double]$page.PageWidth - [double]$page.LeftMargin - [double]$page.RightMargin
+                $b.LockAspectRatio = -1
+                if ($wide -gt 0 -and [double]$b.Width -gt $wide * 0.9) { $high = [double]$b.Height * $wide * 0.9 / [double]$b.Width; $b.Width = $wide * 0.9; $b.Height = $high }
+                $r.name = 'picture'
+            }
             'comment' { [void]$d.Comments.Add($piece, [string]$step.text) }
             'copy_to' {
                 $src = if ($null -ne $piece) { $piece } else { $d.Content }

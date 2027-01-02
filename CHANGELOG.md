@@ -1,5 +1,12 @@
 # What changed
 
+## 1.4.1
+
+- "Draw a house" in Paint: the sheet is looked at after drawing. When nothing is on it, Nabih draws again, and if it still does not work it says so. Before, it could say "I have drawn a house" over an empty sheet.
+- It finds the white sheet of Paint by itself, and its lines go to the right places.
+- Charts in what is open: say "add a chart of these figures" over a Word document or a PowerPoint presentation, or "put a chart in Paint". The bars are drawn to scale, from the figures you give or that are in the document.
+- "I have clicked", "I have filled in the form": said without a step that did it, this is checked in the window first.
+
 ## 1.4.0
 
 - Chess: it no longer waits for the other side when the other side has played already. A piece that was still sliding was taken for one that stands, and the game was followed wrongly from there. Now a move counts when its two squares are lit or the piece stands still, and a move that was read wrongly is put right.

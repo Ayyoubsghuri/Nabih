@@ -3,7 +3,11 @@
  * documents, the model says the steps, and Word does them, in the open documents. A copy of each one is kept before its first change, and
  * one Ctrl+Z in Word takes everything back. It is saved or closed only when the user asks for it.
  */
+import fs from "node:fs";
+import path from "node:path";
+import { WORK } from "./config.ts";
 import { agreed, agreedFor, isReadOnly } from "./folder.ts";
+import { CHART_HOW, CHART_SCHEMA, chartOf, chartPng } from "./liveChart.ts";
 import { saysChanged as saysDone } from "./followUp.ts";
 import { CLOSE, SAVE, keptAs, officeHand, sides } from "./office.ts";
 import { upTo } from "./room.ts";
@@ -36,14 +40,14 @@ export const setWordHand = (f: Wd) => (real = f);
 export const warmWord = () => (real === office.ask && !office.busy() ? hand({ window: "", steps: [] }).then(() => {}, () => {}) : Promise.resolve());
 
 // ------------------------------------------------------------------ the steps
-const DO = ["read", "write", "rewrite", "replace", "format", "delete", "table", "comment", "copy_to", "join", "compare", "open_doc", "side_by_side", "show", "save", "close_doc"] as const;
+const DO = ["read", "write", "rewrite", "replace", "format", "delete", "table", "chart", "picture", "comment", "copy_to", "join", "compare", "open_doc", "side_by_side", "show", "save", "close_doc"] as const;
 type Step = { do: (typeof DO)[number] } & Record<string, any>;
 const S = { type: "string" }, B = { type: "boolean" }, N = { type: "number" }, L = { type: "array", items: S };
 const SCHEMA = {
   type: "object",
   properties: {
     here: B,
-    steps: { type: "array", items: { type: "object", properties: { do: { type: "string", enum: DO }, doc: S, to_doc: S, docs: L, from: N, to: N, at: { type: ["string", "number"] }, text: S, find: S, value: S, case: B, whole: B, everywhere: B, values: { type: "array", items: { type: "array", items: { type: ["string", "number"] } } }, style: { type: "string", enum: ["normal", "title", "subtitle", "heading1", "heading2", "heading3", "bullet", "number", "quote"] }, bold: B, italic: B, underline: B, size: N, font: S, color: S, fill: S, align: { type: "string", enum: ["left", "center", "right", "justify"] }, spacing: N, rtl: B, page: B, name: S }, required: ["do"] } },
+    steps: { type: "array", items: { type: "object", properties: { do: { type: "string", enum: DO }, ...CHART_SCHEMA, file: S, doc: S, to_doc: S, docs: L, from: N, to: N, at: { type: ["string", "number"] }, text: S, find: S, value: S, case: B, whole: B, everywhere: B, values: { type: "array", items: { type: "array", items: { type: ["string", "number"] } } }, style: { type: "string", enum: ["normal", "title", "subtitle", "heading1", "heading2", "heading3", "bullet", "number", "quote"] }, bold: B, italic: B, underline: B, size: N, font: S, color: S, fill: S, align: { type: "string", enum: ["left", "center", "right", "justify"] }, spacing: N, rtl: B, page: B, name: S }, required: ["do"] } },
     done: B, say: S,
   },
   required: ["here", "steps", "done", "say"],
@@ -73,6 +77,8 @@ export function checkedWord(x: any): Step | string {
     case "delete": return need("from");
     case "comment": return need("from", "text");
     case "table": return Array.isArray(s.values) && s.values.length && s.values.every(Array.isArray) ? (s.values.length * Math.max(...s.values.map((l: any[]) => l.length)) > 3000 ? "too many cells in one step" : ((s.at ??= "end"), s)) : "table needs values: rows of cells, the titles first";
+    case "chart": { const c = chartOf(s); if (typeof c === "string") return c; for (const k of ["kind", "labels", "series", "title"]) delete s[k]; s.made = c; s.at ??= "end"; return s; }
+    case "picture": { const f = path.resolve(WORK, String(s.file ?? "")); return s.file && f.startsWith(WORK + path.sep) && /\.(png|jpe?g|gif|bmp|svg)$/i.test(f) && fs.existsSync(f) ? ((s.file = f), (s.at ??= "end"), s) : "picture needs file: a picture that is in the folder of Nabih, by its name"; }
     case "copy_to": return s.to_doc || s.at ? ((s.at ??= "end"), s) : "copy_to needs to_doc: the name of the other document, or new";
     case "compare": return need("to_doc");
     case "open_doc": s.name = String(s.name ?? s.doc ?? "").trim(); delete s.doc; return /[\\/]/.test(s.name) ? "name is the name of the file, without its folder" : need("name");
@@ -137,7 +143,7 @@ Steps. from, to = numbers of paragraphs as above (they stay right for all the st
 - rewrite: from, to, text = the new text in place of these paragraphs, their look stays. To correct, shorten, translate: only the paragraphs that change.
 - replace: find, value: a word everywhere in the document (docs = names of several, everywhere = true for all the open ones; whole = true for whole words). For a name, a date, a price that changes: this ONE step.
 - format: from, to (left out: all), or find = the words themselves; style, bold, italic, underline, size, font, color, fill, align, spacing (1, 1.5, 2), rtl.
-- delete: from, to. table: values = rows of cells, titles first, at. comment: from, text.
+- delete: from, to. table: values = rows of cells, titles first, at. chart: at, ${CHART_HOW}. picture: at, file. comment: from, text.
 - copy_to: from, to (left out: all) of doc go with their look into to_doc ("new" = a new document), at = the place there. Never write again a text that is in a document already.
 - join: docs in their order (left out: all the open ones) into one new document, each on a new page (page = false: not).
 - compare: doc and to_doc: Word shows the differences in a new document and you get them. done = false, then say them.
@@ -190,7 +196,8 @@ Rules: do only what is asked, nothing more. Write in the language of the documen
       if (!copy || d === doc) copy = k.name;
     }
     w.say(`Working in ${[...touched][0] === "new" || !touched.size ? doc : [...touched][0]}`);
-    const did = await hand({ window: win.id, doc, steps: steps.map((s) => (s.do === "read" ? { ...s, letters: room } : s)) }, w.signal);
+    const charts = await Promise.all(steps.map((s) => (s.do === "chart" ? chartPng(s.made) : null)));
+    const did = await hand({ window: win.id, doc, steps: steps.map((s, i) => (s.do === "read" ? { ...s, letters: room } : charts[i] ? { ...s, made: undefined, do: "picture", file: charts[i]!.file } : s)) }, w.signal).finally(() => charts.forEach((c) => c?.forget()));
     trouble = "";
     for (const [i, s] of steps.entries()) {
       const d = did[i], name = `${s.do}${s.doc ? ` "${s.doc}"` : ""}${s.from ? ` ${s.from}${s.to ? `-${s.to}` : ""}` : ""}${s.find ? ` "${s.find}"` : ""}`;

@@ -62,7 +62,7 @@ import { DETAILED, askedLength, askedPages, researchAnswer, workKind, workMore }
 import { CAN, usesProgram, CONTROL_TOOLS, SKILLS, controlPlan, controlPrompt, keepConversation, removeSkill, skills, withControl } from "./control.ts";
 import { answersIt, beforeText, excelInFront, forExcel, noExcel, goesOnInExcel, onExcel, warmExcel } from "./excelLive.ts";
 import { freeName, isMine, notMine, ownFiles } from "./ownFiles.ts";
-import { followUp, saysChanged, yesTo } from "./followUp.ts";
+import { followUp, saysChanged, saysDone, yesTo } from "./followUp.ts";
 import { SMALL_ANSWER, followAbout, isOrder, offersAtEnd, plainly, withoutOffer } from "./plainAsk.ts";
 import { helperInstead, inTheirBrowser } from "./ownBrowser.ts";
 import { helperState, listenHelper, prepareHelper } from "./browserHelper.ts";
@@ -70,6 +70,7 @@ import { FULL_SAID, GIVES_BACK, NO_HANDS, IN_PANEL, ON_PC, doMedia, fullAsk, ful
 import { folderInFront, forFolder, onFolder, undoFolder } from "./foldersLive.ts";
 import { hasOutlook, outlookAsk } from "./outlook.ts";
 import { forSettings } from "./settings.ts";
+import { DRAW_HOW, PAINTS, drawAsk } from "./sheet.ts";
 import { beforeSlides, forSlides, onSlides, slidesInFront, warmSlides } from "./slidesLive.ts";
 import { beforeWord, forWord, onWord, warmWord, wordInFront } from "./wordLive.ts";
 import { NEW_FILE, OWN_FILES, aboutWindow, commentHow, forScreen, forWindow, onScreen, type ScreenWork, theirPlace, windowBehind } from "./screen.ts";
@@ -104,7 +105,7 @@ import { loaded, newClock, timed as clocked, took } from "./clock.ts";
 import { given, modelIsApi, spend, spent, upTo, whole } from "./room.ts";
 import { MORE, REST, Toolbox, inParts, lighten, readRest, wantedTools } from "./toolbox.ts";
 import { keepTalk, recall, toolsOf } from "./kept.ts";
-import { DID_SCHEMA, type Did, IN_VAIN, actsIn, forgetOld, inVain, didOf, didPrompt, goOn, notDone } from "./didIt.ts";
+import { DID_SCHEMA, type Did, IN_VAIN, actsIn, notDrawn, forgetOld, inVain, didOf, didPrompt, goOn, notDone } from "./didIt.ts";
 import { TAKES_FOR_EXAM, practiceAsk, practiceHow } from "./practice.ts";
 import { onlySays, sameAgain, sameNote, withoutPlans } from "./sameAgain.ts";
 import { asksLeave, checkMessage, folderList } from "./apiWork.ts";
@@ -1425,7 +1426,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
     // The same file written 5 times: no more tools, the agent must answer.
     let stuckOn = "";
     /** A game of chess on the screen is what this answer is about. */
-    let playsChess = false;
+    let playsChess = false, drawsNow = false;
     /** The tools of an API model. */
     let box: Toolbox | null = null;
     /** The designs beside the chat: the user chooses while the facts are gathered. In cmd, the words of the request say it. */
@@ -2042,6 +2043,9 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
       if (seenWin) off.delete("control_windows");
       if (takenUp && seenWin && lastMsg?.role === "user") lastMsg.content += FROM_HERE;
       if (seenWin && lastMsg?.role === "user") lastMsg.content += commentHow(question, seenWin);
+      /** A drawing in Paint: it is judged by what is seen on the sheet, never by words. */
+      drawsNow = useTools && pcReady() && drawAsk(question) && (seenWin ? PAINTS.test(seenWin.program) || /\bpaint\b|الرسام/i.test(question) : /\b(?:in|on|with|using|open|dans|avec|ouvre) (?:(?:ms|microsoft|the) )?paint\b|الرسام/i.test(question));
+      if (drawsNow && lastMsg?.role === "user") lastMsg.content += `\n\n${DRAW_HOW}`;
       // Over an open window a local model has the hands for that window, not Nabih's own files and makers: it would take those instead. A file of Nabih that is named keeps them.
       // From the small window it is the same with nothing open: only the hands on the computer, unless a file is spoken of.
       const onlyHere = small && useTools && !body.board && !hasFiles && !lastHasFiles && !OWN_FILES.test(question) && (!NEW_FILE.test(question) || REMARK_ASK.test(question)) && !namedFiles(question).length;
@@ -2482,7 +2486,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
         /** An API model is asked once to look at what it made before the user does. */
         const willCheck = api && !keeps && reviewOn && !reviews && toolLog.some((l) => l.ok && l.files.length) && !sureResult(toolLog);
         const mayAsk = api && Boolean(target) && !nudged && !toolLog.some((l) => l.ok && l.files.length);
-        const holdBack = light || quiz || same || told || (hands && toolLog.some((l) => actsIn(l.name, l.args))) || Boolean(seeks && further < 2 && (goFurther() || (looks && !toolLog.length))) || Boolean(plan && !toolsRan && !nudged) || willReview || willCheck || mayAsk || (!api && useTools && forced < 3 && (!made() || sources.length > 0));
+        const holdBack = light || quiz || drawsNow || same || told || (hands && toolLog.some((l) => actsIn(l.name, l.args))) || Boolean(seeks && further < 2 && (goFurther() || (looks && !toolLog.length))) || Boolean(plan && !toolsRan && !nudged) || willReview || willCheck || mayAsk || (!api && useTools && forced < 3 && (!made() || sources.length > 0));
         let held = "";
         const emit = (t: string) => {
           if (!t) return;
@@ -2688,7 +2692,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
             continue;
           }
           // The work in a window: looked at on the screen before it is said to be done, and gone on with until it is.
-          if (hands && !chessNow && (toolLog.some((l) => actsIn(l.name, l.args)) || (seenWin && !toolLog.some((l) => l.ok && l.name === "outlook") && (saysChanged(shown) || GIVES_BACK.test(shown)))) && screenLooks < 5) {
+          if (hands && !chessNow && (drawsNow || toolLog.some((l) => actsIn(l.name, l.args)) || (seenWin && !toolLog.some((l) => l.ok && l.name === "outlook") && ((toolLog.length ? saysChanged : saysDone)(shown) || GIVES_BACK.test(shown)))) && screenLooks < 5) {
             const idle = lookedAt === toolLog.length;
             if (!idle) {
               screenLooks++;
@@ -2700,7 +2704,9 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
               // The page may have another name after the work: then what is in front, under the small window.
               const now: string = (used ? await read(used) : "") || (await titleInFront(abort.signal).then(read, () => "")) || (seenWin && (await read(seenWin.title))) || "";
               const shot = now.slice(0, upTo(7000, 30_000));
-              const did = now ? didOf(await askJson(didPrompt({ ask: question, parts, before: asksBefore.slice(-2).join("\n"), answer: shown, steps: toolLog.slice(-upTo(12, 40)).map((l) => `- ${l.name} ${JSON.stringify(l.args).slice(0, 250)}: ${l.ok ? "" : "FAILED: "}${l.text.replace(/\s+/g, " ").slice(0, 300)}`), window: shot }), DID_SCHEMA, 1200).catch(() => null)) : null;
+              // A drawing has no words: its picture is looked at, and whether a step drew at all.
+              const empty = drawsNow ? notDrawn(toolLog) : null, art = drawsNow && !empty && modelInfo.vision !== false ? await askIn.run(askUser, () => executeTool("control_windows", { ...(used ? { window: used } : {}), steps: [{ do: "picture" }] }, abort.signal)).then((r) => r.images ?? [], () => []) : [];
+              const did = empty ?? (now ? didOf(await askJson(didPrompt({ ask: question, parts, before: asksBefore.slice(-2).join("\n"), answer: shown, steps: toolLog.slice(-upTo(12, 40)).map((l) => `- ${l.name} ${JSON.stringify(l.args).slice(0, 250)}: ${l.ok ? "" : "FAILED: "}${l.text.replace(/\s+/g, " ").slice(0, 300)}`), window: shot + (art.length ? "\n(Its picture is with this message: judge the drawing by it. An empty sheet, or lines that are not what was asked, is not done.)" : "") }), DID_SCHEMA, 1200, art).catch(() => null)) : null);
               if (abort.signal.aborted) break;
               lacks = did?.left.length ? did : null;
               writeSse(res, { type: "tool_result", toolCall: { ...base, status: "completed", result: { output: lacks ? `Missing:\n${lacks.left.join("\n")}` : did ? "All of it is there" : "The window could not be read", files: [] }, durationMs: Date.now() - startedAt } });
@@ -2714,7 +2720,7 @@ export async function startServer(opts: StartOptions = {}): Promise<number> {
             // It was told what is missing and did nothing more, or it did not manage: said as it is.
             if (lacks) {
               const text = notDone(lacks, lang ?? "");
-              if (holdBack) held = GIVES_BACK.test(shown) || saysChanged(shown) ? text : `${held}\n\n${text}`;
+              if (holdBack) held = drawsNow || GIVES_BACK.test(shown) || saysDone(shown) ? text : `${held}\n\n${text}`;
               else writeSse(res, { type: "text_delta", text: `\n\n${text}` });
               release();
               break;

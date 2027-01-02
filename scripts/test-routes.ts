@@ -3,6 +3,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { createCanvas } from "@napi-rs/canvas";
 const box = fs.mkdtempSync(path.join(os.tmpdir(), "nabih routes "));
 process.env.NABIH_WORK_DIR = box;
 process.env.NABIH_PHONE_FILE = path.join(box, "phone.json");
@@ -27,7 +28,9 @@ process.env.OLLAMA_HOST_URL = `http://127.0.0.1:${(model.address() as any).port}
 const { startServer } = await import("../server/app.ts"), W = await import("../server/windows.ts"), F = await import("../server/foldersLive.ts"), P = await import("../server/slidesLive.ts"), S = await import("../server/settings.ts"), O = await import("../server/outlook.ts");
 let front = { id: "7", title: "offer.pptx - PowerPoint", program: "POWERPNT", front: true };
 const hands: any[] = [];
-W.setPc(async (a) => a.steps.map((s: any) => (s.do === "under" || s.do === "windows" ? { do: s.do, ok: true, own: [], windows: [front] } : { do: s.do, ok: true, title: front.title, elements: [] })) as any);
+let inked = 0;
+const white = (() => { const c = createCanvas(900, 700), x = c.getContext("2d"); x.fillStyle = "#222"; x.fillRect(0, 0, 900, 700); x.fillStyle = "#fff"; x.fillRect(100, 150, 700, 450); return c.toBuffer("image/png"); })();
+W.setPc(async (a) => a.steps.map((s: any) => (s.do === "under" || s.do === "windows" ? { do: s.do, ok: true, own: [], windows: [front] } : { do: s.do, ok: true, title: front.title, elements: [], ...(s.do === "draw" ? (hands.push(["paint", s]), { count: inked }) : {}), ...(s.do === "grab" ? (fs.writeFileSync(s.file, white), { x: 0, y: 0 }) : {}), ...(s.do === "picture" ? (fs.writeFileSync(s.file, white), {}) : {}) })) as any);
 P.setSlidesHand(async (a) => a.steps.map((s: any) => (hands.push(["slides", s]), s.do === "look" ? { do: "look", ok: true, doc: "offer.pptx", current: 1, slides: [{ n: 1, shapes: [{ ref: "1", kind: "title", text: "Our offer", size: 30, at: [5, 5, 90, 15] }] }] } : s.do === "copy" ? { do: "copy", ok: true, name: path.join(box, "before.pptx") } : { do: s.do, ok: true })));
 const home = path.join(box, "home"), at = path.join(home, "Downloads"); fs.mkdirSync(at, { recursive: true }); for (const n of ["a.pdf", "b.pdf", "c.txt"]) fs.writeFileSync(path.join(at, n), n);
 F.setFilesHand(async (a) => a.steps.map((s: any) => (hands.push(["files", s]), { do: s.do, ok: true, path: at, known: { home, downloads: at }, selected: [] })));
@@ -56,6 +59,13 @@ try {
   front = { id: "10", title: "Inbox - me - Outlook", program: "outlook", front: true };
   r = await say("reply to this message that I agree", { calls: [{ name: "outlook", arguments: { action: "find" } }] });
   is("Outlook in front: its own tool too", r.tools.includes("outlook") && r.hands.startsWith("outlook:find"), r);
+  front = { id: "9", title: "Some film - YouTube - Google Chrome", program: "chrome", front: true };
+  front = { id: "11", title: "Untitled - Paint", program: "mspaint", front: true };
+  const draw = { name: "control_windows", arguments: { window: "Paint", steps: [{ do: "draw", strokes: [[[20, 80], [50, 20], [80, 80], [20, 80]]] }] } }, good = { asked: [{ part: "a house", seen: "a house", done: true }], next: "" };
+  inked = 98; r = await say("draw a house", { calls: [null, draw], json: [good] });
+  is("Paint: it says that it drew and did not: sent back, then it draws", r.hands === "paint:draw" && !/⚠️/.test(r.text) && /done/.test(r.text), r);
+  inked = 0; r = await say("draw a house", { calls: [draw], json: [good, good, good] });
+  is("  the sheet stays empty: never told as drawn", /still empty/.test(r.text) && !/It is done/.test(r.text), r);
   front = { id: "9", title: "Some film - YouTube - Google Chrome", program: "chrome", front: true };
   r = await say("what is this about"); is("other work: these tools are not in the list", !r.tools.includes("windows_settings") && !r.tools.includes("outlook"), r);
 } catch (e: any) { is("no error", false, String(e?.stack ?? e)); }

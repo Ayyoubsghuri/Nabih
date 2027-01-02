@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { WORK } from "./config.ts";
 import { agreedFor } from "./folder.ts";
+import { CHART_HOW, CHART_SCHEMA, chartOf, chartPng } from "./liveChart.ts";
 import { type LiveDid, liveWork } from "./liveWork.ts";
 import { keptAs, officeHand } from "./office.ts";
 import { upTo } from "./room.ts";
@@ -36,10 +37,10 @@ export const setSlidesHand = (f: Hand) => (real = f);
 export const warmSlides = () => (real === office.ask && !office.busy() ? hand({ window: "", steps: [] }).then(() => {}, () => {}) : Promise.resolve());
 
 // ------------------------------------------------------------------ the steps
-const DO = ["text", "cell", "format", "place", "replace", "add_slide", "add_text", "table", "picture", "background", "notes", "duplicate", "move_slide", "delete_slide", "delete", "go", "show", "end_show", "save", "read"] as const;
+const DO = ["text", "cell", "format", "place", "replace", "add_slide", "add_text", "table", "chart", "picture", "background", "notes", "duplicate", "move_slide", "delete_slide", "delete", "go", "show", "end_show", "save", "read"] as const;
 type Step = { do: (typeof DO)[number] } & Record<string, any>;
 const S = { type: "string" }, B = { type: "boolean" }, N = { type: "number" };
-const STEPS = { type: "object", properties: { do: { type: "string", enum: DO }, slide: N, shape: S, everywhere: B, text: S, title: S, find: S, value: S, row: N, col: N, values: { type: "array", items: { type: "array", items: { type: ["string", "number"] } } }, size: N, grow: N, bold: B, italic: B, underline: B, font: S, color: S, fill: S, align: { type: "string", enum: ["left", "center", "right", "justify"] }, rtl: B, x: N, y: N, w: N, h: N, after: N, layout: { type: "string", enum: ["title", "content", "section", "two", "title_only", "blank"] }, file: S }, required: ["do"] };
+const STEPS = { type: "object", properties: { ...CHART_SCHEMA, do: { type: "string", enum: DO }, slide: N, shape: S, everywhere: B, text: S, title: S, find: S, value: S, row: N, col: N, values: { type: "array", items: { type: "array", items: { type: ["string", "number"] } } }, size: N, grow: N, bold: B, italic: B, underline: B, font: S, color: S, fill: S, align: { type: "string", enum: ["left", "center", "right", "justify"] }, rtl: B, x: N, y: N, w: N, h: N, after: N, layout: { type: "string", enum: ["title", "content", "section", "two", "title_only", "blank"] }, file: S }, required: ["do"] };
 const COLORS: Record<string, string> = { red: "#C00000", green: "#2E7D32", blue: "#1F5FBF", yellow: "#FFD54A", orange: "#F4B183", black: "#000000", white: "#FFFFFF", gray: "#808080", grey: "#808080", purple: "#7B4FB5", pink: "#F8C8DC", navy: "#1B2A49" };
 const has = (v: unknown) => v !== undefined && v !== null && v !== "";
 const LOOK_OF = ["size", "grow", "bold", "italic", "underline", "font", "color", "fill", "align", "rtl"];
@@ -65,6 +66,13 @@ export function checkedSlide(x: any, slides: number, current: number): Step | st
     case "add_slide": s.lines = lines(s.text); delete s.text; s.after ??= current; s.layout ??= s.lines.length || !s.title ? "content" : "title_only"; return s;
     case "add_text": s.lines = lines(s.text); delete s.text; return s.lines.length ? s : "add_text needs text";
     case "table": return Array.isArray(s.values) && s.values.length && s.values.every(Array.isArray) && s.values.length <= 30 && Math.max(...s.values.map((l: any[]) => l.length)) <= 12 ? s : "table needs values: at most 30 rows of 12 cells, the titles first";
+    case "chart": {
+      const c = chartOf(s);
+      if (typeof c === "string") return c;
+      for (const k of ["kind", "labels", "series", "title"]) delete s[k];
+      s.made = c;
+      return s;
+    }
     case "picture": {
       const f = path.resolve(WORK, String(s.file ?? ""));
       return s.file && f.startsWith(WORK + path.sep) && /\.(png|jpe?g|gif|bmp|svg|webp)$/i.test(f) && fs.existsSync(f) ? ((s.file = f), s) : "picture needs file: a picture that is in the folder of Nabih, by its name";
@@ -118,7 +126,7 @@ Steps. slide = its number (left out: the one in front), shape = the number in [ 
 - format: slide, shape (left out: every text of the slide; everywhere = true: of all the slides), then what changes: grow (points more or less: bigger = 8, smaller = -6), size, bold, italic, underline, font, color (letters), fill (behind), align, rtl.
 - place: slide, shape, x, y, w, h in percent of the slide. replace: find, value: a word in the whole presentation.
 - add_slide: after = the number of the slide it comes after (left out: the one in front; 0 = first), title, text (one line per point), layout: content, title, section, two, title_only, blank. ONE step for each new slide, with real content about the subject.
-- add_text: slide, text, x, y, w, h. table: slide, values (rows, titles first), x, y, w, h. picture: slide, file. background: slide or everywhere, color. notes: slide, text: what the speaker says.
+- add_text: slide, text, x, y, w, h. table: slide, values (rows, titles first), x, y, w, h. chart: slide, ${CHART_HOW}; x, y, w, h. picture: slide, file. background: slide or everywhere, color. notes: slide, text: what the speaker says.
 - duplicate: slide. move_slide: slide, after. delete_slide: slide. delete: slide, shape. go: slide: to show it. show: slide: start the slide show there. end_show. save: only when the user asks to save. read: slide: all of a slide that is not shown whole.
 Write in the language of the presentation, unless the user wants another. No invented names, dates or amounts.`,
     check: (x, d) => checkedSlide(x, d.slides!.length, d.current!),
@@ -128,7 +136,8 @@ Write in the language of the presentation, unless the user wants another. No inv
     },
     before: async () => { const [k] = await hand({ window: win.id, doc, steps: [{ do: "copy", file: keptAs(doc, "") }] }, w.signal); if (k?.ok) copy = k.name; return k?.ok ? "" : k?.why ?? "no copy of the file could be kept, so nothing was changed"; },
     run: async (steps, d) => {
-      const did = await hand({ window: win.id, doc, steps: steps.map((s) => (s.do === "read" ? { do: "go", slide: d.current, quiet: true } : s)) }, w.signal);
+      const charts = await Promise.all(steps.map((s) => (s.do === "chart" ? chartPng(s.made) : null)));
+      const did = await hand({ window: win.id, doc, steps: steps.map((s, i) => (s.do === "read" ? { do: "go", slide: d.current, quiet: true } : charts[i] ? { ...s, made: undefined, do: "picture", file: charts[i]!.file } : s)) }, w.signal).finally(() => charts.forEach((c) => c?.forget()));
       return did.map((x, i): LiveDid => ({ ...x, do: steps[i].do, ...(steps[i].do === "read" ? { told: shown(d.slides!.find((s) => s.n === steps[i].slide)!, steps[i].slide, room) } : {}) }));
     },
   });
