@@ -83,7 +83,7 @@ const q = await yes(() => onWord(work("add a chart of the sales: Jan 12, Feb 15"
 is("a chart in the document", q?.text === "The chart is in the document." && pw?.there && pw.at === "1" && !fs.existsSync(pw.file), [q, got]);
 
 // ---- how much of the lines is seen: the code of the script itself
-const shell = process.platform === "win32" ? "powershell.exe" : "pwsh", real = fs.readFileSync(path.join(DATA_DIR, "apps", "pc.ps1"), "utf-8");
+const shell = process.platform === "win32" ? "powershell.exe" : "pwsh", real = fs.readFileSync(path.join(DATA_DIR, "apps", "pc.ps1"), "utf-8").replace(/\r\n/g, "\n");
 // PowerShell runs every part of a switch that fits: a name used twice does two things.
 for (const n of fs.readdirSync(path.join(DATA_DIR, "apps")).filter((f) => f.endsWith(".ps1"))) {
   const names = [...fs.readFileSync(path.join(DATA_DIR, "apps", n), "utf-8").matchAll(/^ {12,16}'(\w+)' \{/gm)].map((m) => `${m[0].search(/'/)}${m[1]}`), twice = names.filter((x, i) => names.indexOf(x) !== i);
